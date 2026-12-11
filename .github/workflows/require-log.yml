@@ -1,0 +1,167 @@
+name: Require Log on Bug Reports
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  check-log:
+    name: Verify bug report includes a log
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for attached log
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            if (!issue || issue.pull_request) return;
+
+            const labels = (issue.labels || []).map(l => (typeof l === 'string' ? l : l.name).toLowerCase());
+            if (!labels.includes('bug')) return;
+
+            // Let repo owners / collaborators file quick bug notes without a log.
+            const bypassRoles = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+            if (bypassRoles.has(issue.author_association)) return;
+
+            // Extract the "### Logs" section from the Issue Form body.
+            function extractLogsSection(body) {
+              if (!body) return '';
+              const match = body.match(/###\s+Logs\s*\r?\n([\s\S]*?)(?:\r?\n###\s+|$)/i);
+              return (match ? match[1] : '').trim();
+            }
+
+            // Detect a file attachment, paste link, or stack-trace / logcat signature anywhere.
+            function hasLogAttachmentOrSignature(text) {
+              if (!text) return false;
+              const cleaned = text.trim();
+              if (!cleaned || /^_no response_$/i.test(cleaned)) return false;
+
+              // GitHub uploaded file attachment (e.g. .txt, .log, .zip)
+              if (/github\.com\/user-attachments\/files\//i.test(cleaned)) return true;
+              if (/github\.com\/[^/\s]+\/[^/\s]+\/files\//i.test(cleaned)) return true;
+              if (/https?:\/\/\S+\.(?:log|txt|zip|gz)(?:\b|\?)/i.test(cleaned)) return true;
+
+              // Common log/paste hosts
+              if (/https?:\/\/(?:gist\.github\.com|pastebin\.com|paste\.rs|dpaste\.|hastebin\.|0x0\.st|mclo\.gs|privatebin|catbox\.moe|drive\.google\.com)/i.test(cleaned)) {
+                return true;
+              }
+
+              // Pasted logcat / Dial log / stack trace
+              const looksLikeStackOrLog =
+                /(?:Exception|Error:|Caused by:|\bat\s+[a-z0-9_.]+\(|^\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}|^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}|[VDIWEF]\/[A-Za-z0-9_.-]+\s*\(\s*\d+\s*\):)/m.test(cleaned);
+              return looksLikeStackOrLog;
+            }
+
+            // Inside the dedicated Logs section (or a reply comment), also accept a multi-line pasted log block.
+            function hasRealLog(text) {
+              if (hasLogAttachmentOrSignature(text)) return true;
+              if (!text) return false;
+              const cleaned = text.trim();
+              if (!cleaned || /^_no response_$/i.test(cleaned)) return false;
+              const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              return lines.length >= 4 && cleaned.length >= 120;
+            }
+
+            const hasNeedsLogLabel = labels.includes('needs-log');
+
+            // Case 1: Author commented on a closed `needs-log` issue — reopen if they attached a log.
+            if (context.eventName === 'issue_comment') {
+              const comment = context.payload.comment;
+              if (!comment || comment.user?.type === 'Bot') return;
+              if (issue.state !== 'closed' || !hasNeedsLogLabel) return;
+              if (!hasRealLog(comment.body || '')) return;
+
+              await github.rest.issues.removeLabel({
+                owner,
+                repo,
+                issue_number: issue.number,
+                name: 'needs-log',
+              }).catch(() => {});
+
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issue.number,
+                state: 'open',
+                state_reason: 'reopened',
+              });
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issue.number,
+                body: 'Thanks for attaching a log! This issue has been automatically reopened.',
+              });
+              return;
+            }
+
+            // Case 2: Issue opened or edited.
+            const logsSection = extractLogsSection(issue.body || '');
+            const logPresent = hasRealLog(logsSection) || hasLogAttachmentOrSignature(issue.body || '');
+
+            if (logPresent) {
+              // If the author edited the issue to add a log after it was auto-closed, reopen it.
+              if (issue.state === 'closed' && hasNeedsLogLabel) {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  name: 'needs-log',
+                }).catch(() => {});
+
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  state: 'open',
+                  state_reason: 'reopened',
+                });
+
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  body: 'Thanks for adding a log! This issue has been automatically reopened.',
+                });
+              }
+              return;
+            }
+
+            // No real log found on an open bug report -> label, comment, and close.
+            if (issue.state === 'open') {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issue.number,
+                labels: ['needs-log'],
+              });
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issue.number,
+                body: [
+                  'Thanks for reporting this! This issue was automatically closed because it does not include a debug log.',
+                  '',
+                  '**How to capture a log in Dial:**',
+                  '1. Open **Settings → Advanced → Debug Logging** and turn it **on**.',
+                  '2. Reproduce the issue.',
+                  '3. Return to **Settings → Advanced → Debug Logging** and turn it **off** to save or share the log file.',
+                  '4. Reply to this issue (or edit the original post) with the `.txt` / `.log` file attached, and this issue will be **automatically reopened**.',
+                ].join('\n'),
+              });
+
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issue.number,
+                state: 'closed',
+                state_reason: 'not_planned',
+              });
+            }

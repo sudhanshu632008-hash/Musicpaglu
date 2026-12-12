@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Dial</string>
+    <string name="app_name">Music Paglu</string>
     <string name="playback_channel_name">Відтворення зараз</string>
     <string name="download_channel_name">Завантаження</string>
     <string name="download_channel_description">Пісні, що зберігаються у вашу теку «Музика»</string>

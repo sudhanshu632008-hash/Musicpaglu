@@ -1,48 +1,40 @@
 <div align="center">
+🎵 Music Paglu
 
-# 🎵 Music Paglu · V3.0.0 A Redesigned Version of Dial . All credit to Dial developer
+An independently maintained modified version of Dial
 
-**Liquid Glass · Droplet Elasticity · Tidal & Qobuz Lossless · Heart Likes**
+Liquid Glass UI · Droplet Elastic Physics · Tidal & Qobuz Sources · Universal Likes & Saved Songs
 
-[![Version](https://img.shields.io/badge/Version-V3.0.0-ff2d55?style=for-the-badge)](https://github.com/sudhanshu632008-hash/MusicpagluNew/releases)
-[![Latest APK](https://img.shields.io/github/v/release/sudhanshu632008-hash/MusicpagluNew?style=for-the-badge&label=Release&color=7c4dff)](https://github.com/sudhanshu632008-hash/MusicpagluNew/releases/latest)
-[![License](https://img.shields.io/badge/License-GPLv3-0d1117?style=for-the-badge)](LICENSE)
+Music Paglu is an independently redesigned and modified music player based on the open-source "Dial project" (https://github.com/shteeeb/Dial), originally developed by shteeeb.
 
-[**Download V3.0.0 APK**](https://github.com/sudhanshu632008-hash/MusicpagluNew/releases/latest) · [**Screenshots**](#screenshots) · [**Features**](#features) · [**Build & CI**](#build--github-actions)
+This project builds upon Dial and includes additional design changes, features, integrations and modifications maintained by Sudhanshu Singh.
 
-</div>
+What's New in Music Paglu?
 
----
+- Liquid Glass Interface: Refractive glass surfaces, adjustable blur and transparency, and fluid visual effects.
+- Droplet Elastic Physics: Elastic interactions and animated UI elements.
+- Tidal & Qobuz Sources: Additional music-source integrations. Availability and audio quality depend on the provider and supported stream.
+- Universal Likes: Like songs using the heart button.
+- Saved Songs: Keep liked tracks organised in your library.
+- Redesigned Experience: A distinct Music Paglu identity and customised interface.
 
-## Screenshots
+Original Project & Credits
 
-<div align="center">
+Music Paglu is based on "Dial" (https://github.com/shteeeb/Dial) by shteeeb.
 
-<img src="https://raw.githubusercontent.com/sudhanshu632008-hash/MusicpagluNew/main/docs/screenshots/01-overview.jpg" width="100%" alt="Music Paglu V3.0.0 Overview" />
+Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.
 
-<table>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sudhanshu632008-hash/MusicpagluNew/main/docs/screenshots/02-quick-themes.jpg" width="100%" alt="Quick Themes" /></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sudhanshu632008-hash/MusicpagluNew/main/docs/screenshots/03-light-dark-vibrant.jpg" width="100%" alt="Light, Dark & Vibrant" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sudhanshu632008-hash/MusicpagluNew/main/docs/screenshots/04-glass-frost-solid.jpg" width="100%" alt="Glass, Frost & Solid" /></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/sudhanshu632008-hash/MusicpagluNew/main/docs/screenshots/05-player-themes.jpg" width="100%" alt="Player Themes" /></td>
-  </tr>
-</table>
+Maintained and modified by: Sudhanshu Singh
+Project: Music Paglu
+Modification status: Modified derivative work
+Last modification: [Insert actual date]
 
-</div>
+Music Paglu is an independent project and is not affiliated with, endorsed by, or sponsored by the original Dial developer or any music service providers.
 
----
+License
 
-## Features
+This project is distributed under the GNU General Public License v3.0. See "LICENSE" (LICENSE) and "NOTICE.md" (NOTICE.md) for licensing and attribution information.
 
-* **Tidal & Qobuz Lossless Playback:** Built-in lossless / Hi-Res FLAC streaming sources alongside YouTube Music, Spotify, Plex, Jellyfin, and local files.
-* **Liquid Glass & 3×4 `P` Identity:** Refractive optical glass surfaces, adjustable blur/transparency/saturation, and custom 3×4 `P` Liquid Glass styling.
-* **Heart Likes & Library Sync:** Universal Heart like button saving tracks directly to **Liked Songs**.
+Disclaimer
 
----
-
-## Credits & License
-
-* Redesigned by **Sudhanshu** ([`sudhanshu632008-hash/MusicpagluNew`](https://github.com/sudhanshu632008-hash/MusicpagluNew)).
+Music Paglu is an independent open-source project. Third-party services and integrations are subject to their respective terms, availability and licensing conditions.

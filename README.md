@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎵 Music Paglu · V3.0.0
+# 🎵 Music Paglu · V3.0.0 A Redesigned Version of Dial . All credit to Dial developer
 
 **Liquid Glass · Droplet Elasticity · Tidal & Qobuz Lossless · Heart Likes**
 

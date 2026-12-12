@@ -1,0 +1,90 @@
+name: Build Music Paglu V3.0.0 APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*', 'V*' ]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v3.0.0)'
+        required: false
+        default: 'v3.0.0'
+      publish_release:
+        description: 'Publish GitHub Release with APK asset?'
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Music Paglu
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build R8 Release-Speed APK (arm64-v8a, com.sudhanshu.musicpaglu)
+        run: |
+          set -e
+          for attempt in 1 2 3; do
+            echo "=== Build attempt $attempt ==="
+            if ./gradlew :app:assembleProdBenchmark -Parm64Only -PnoBenchmarkSuffix --no-daemon --stacktrace; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Retrying after 15s..."
+            sleep 15
+          done
+
+      - name: Prepare Release APK Artifact
+        id: prep_apk
+        run: |
+          set -e
+          APK_SRC=$(find app/build/outputs/apk/prod/benchmark -name "*.apk" | head -n 1)
+          test -n "$APK_SRC"
+          mkdir -p build/release-assets
+          cp "$APK_SRC" "build/release-assets/MusicPaglu-V3.0.0-arm64-v8a.apk"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="${inputs.tag_name:-v3.0.0}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Music Paglu APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicPaglu-${{ steps.prep_apk.outputs.tag }}-arm64-APK
+          path: build/release-assets/MusicPaglu-V3.0.0-arm64-v8a.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.prep_apk.outputs.tag }}
+          name: Music Paglu ${{ steps.prep_apk.outputs.tag }}
+          body: |
+            ### Music Paglu ${{ steps.prep_apk.outputs.tag }} — Redesigned by Sudhanshu
+            - Built-in **Tidal** & **Qobuz** Lossless / Hi-Res FLAC playback with in-app Cloudflare verification, signed Zarz broker sessions, DASH `.mpd` manifest playback, and automatic session renewal
+            - New package name `com.sudhanshu.musicpaglu` & full branding cleanup
+            - Exact 3x4 rounded-square **P** Liquid Glass default icon + full Liquid Glass color variants
+            - Fixed stuck blank circle button on playlist pages
+            - Universal Heart like icon with bouncy animation, smooth bouncy menu pop & refined Liquid Glass refraction
+          files: build/release-assets/MusicPaglu-V3.0.0-arm64-v8a.apk
+          draft: false
+          prerelease: false

@@ -425,9 +425,9 @@
     <string name="rss_copy_link">Copia link del feed</string>
     <string name="rss_remove">Rimuovi feed</string>
     <string name="rss_remove_title">Rimuovere questo feed?</string>
-    <string name="legal_notice_copyright_prefix">Dial · Copyright © 2026 </string>
-    <string name="legal_notice_body">Basato su Music Paglu. Software libero sotto licenza GNU GPL v3.0: puoi copiarlo, modificarlo e ridistribuirlo secondo i suoi termini, senza alcuna garanzia.</string>
-    <string name="legal_notice_attribution_prefix">I fork devono conservare questa attribuzione.</string>
+    <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
+    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
     <string name="legal_notice_view_license">Visualizza licenza</string>
     <string name="legal_notice_credits">Crediti e avvisi</string>
     <plurals name="stats_day_count">

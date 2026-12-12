@@ -425,9 +425,9 @@
     <string name="rss_copy_link">피드 링크 복사</string>
     <string name="rss_remove">피드 제거</string>
     <string name="rss_remove_title">이 피드를 제거할까요?</string>
-    <string name="legal_notice_copyright_prefix">Dial · Copyright © 2026 </string>
-    <string name="legal_notice_body">Music Paglu 기반. GNU GPL v3.0 라이선스 하의 자유 소프트웨어로, 무보증 조건으로 해당 약관에 따라 복제, 수정 및 재배포할 수 있습니다.</string>
-    <string name="legal_notice_attribution_prefix">포크는 이 저작자 표시를 유지해야 합니다.</string>
+    <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
+    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
     <string name="legal_notice_view_license">라이선스 보기</string>
     <string name="legal_notice_credits">크레딧 및 고지</string>
     <plurals name="stats_day_count">

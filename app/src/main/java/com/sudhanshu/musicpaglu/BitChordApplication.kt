@@ -330,7 +330,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "BitChordDial/${BuildConfig.VERSION_NAME} (Android; +https://github.com/shteeeb/Dial)",
+                            "MusicPaglu/${BuildConfig.VERSION_NAME} (Android; +https://github.com/sudhanshu632008-hash/MusicpagluNew)",
                         )
                         .build(),
                 )

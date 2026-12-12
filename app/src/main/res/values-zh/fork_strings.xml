@@ -425,9 +425,9 @@
     <string name="rss_copy_link">复制订阅源链接</string>
     <string name="rss_remove">移除订阅源</string>
     <string name="rss_remove_title">移除此订阅源？</string>
-    <string name="legal_notice_copyright_prefix">Dial · 版权所有 © 2026 </string>
-    <string name="legal_notice_body">基于 Music Paglu 开发。本软件为遵循 GNU GPL v3.0 协议的自由软件：你可在协议条款下复制、修改和再分发，但不提供任何担保。</string>
-    <string name="legal_notice_attribution_prefix">衍生分支必须保留此署名声明。</string>
+    <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
+    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
     <string name="legal_notice_view_license">查看许可证</string>
     <string name="legal_notice_credits">致谢与声明</string>
     <plurals name="stats_day_count">

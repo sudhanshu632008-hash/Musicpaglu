@@ -179,7 +179,7 @@ class LayaLosslessSource(
                 if (directUrl != null) {
                     return@withContext SourceStream(
                         url = directUrl,
-                        format = StreamFormat(codec = "flac", label = "${kind.label} FLAC"),
+                        format = StreamFormat(codec = "flac"),
                     )
                 }
                 val manifestB64 = obj?.get("data")?.let { it as? JsonObject }?.str("manifest").orEmpty()
@@ -190,7 +190,7 @@ class LayaLosslessSource(
                     if (!mUrl.isNullOrBlank()) {
                         return@withContext SourceStream(
                             url = mUrl,
-                            format = StreamFormat(codec = "flac", label = "${kind.label} FLAC"),
+                            format = StreamFormat(codec = "flac"),
                         )
                     }
                 }

@@ -45,4 +45,15 @@
 
 ## Credits & License
 
-* Redesigned by **Sudhanshu** ([`sudhanshu632008-hash/MusicpagluNew`](https://github.com/sudhanshu632008-hash/MusicpagluNew)).
+**Music Paglu** is a modified version of [Dial](https://github.com/shteeeb/Dial),
+which is based on [BitChord](https://github.com/kushagrasinghx/BitChord).
+
+* **Music Paglu modifications:** Sudhanshu Singh — [Music Paglu repository](https://github.com/sudhanshu632008-hash/MusicpagluNew).
+* **Dial:** Original upstream project by shteeeb.
+* **BitChord:** Upstream project by Kushagra Singh.
+
+> Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.
+
+This version is modified for Music Paglu. Modification notice date: 2026-12-12.
+
+Licensed under GNU GPL v3.0. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full license, attribution, third-party notices and additional terms.

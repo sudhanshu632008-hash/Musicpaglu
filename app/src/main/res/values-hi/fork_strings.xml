@@ -425,9 +425,9 @@
     <string name="rss_copy_link">फ़ीड लिंक कॉपी करें</string>
     <string name="rss_remove">फ़ीड हटाएं</string>
     <string name="rss_remove_title">यह फ़ीड हटाएं?</string>
-    <string name="legal_notice_copyright_prefix">Music Paglu · कॉपीराइट © 2026 </string>
-    <string name="legal_notice_body">Music Paglu पर आधारित। GNU GPL v3.0 के अंतर्गत मुक्त सॉफ़्टवेयर: आप इसकी शर्तों के तहत बिना किसी वारंटी के इसे कॉपी, संशोधित और पुनर्वितरित कर सकते हैं।</string>
-    <string name="legal_notice_attribution_prefix">फ़ॉर्क को यह श्रेय सुरक्षित रखना होगा।</string>
+    <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
+    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
     <string name="legal_notice_view_license">लाइसेंस देखें</string>
     <string name="legal_notice_credits">श्रेय और सूचनाएं</string>
     <plurals name="stats_day_count">

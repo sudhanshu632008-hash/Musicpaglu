@@ -1,5 +1,17 @@
 # Attribution & Legal Notices
 
+## Music Paglu — Modification Notice
+
+Music Paglu is a modified version of Dial, which is itself based on BitChord.
+This version has been modified for the Music Paglu project and is maintained
+by Sudhanshu Singh. Modification notice date: 2026-12-12.
+
+Music Paglu is a distinct application. Original upstream copyright notices,
+license texts, and the Dial attribution requirements below are preserved.
+
+---
+
+
 **Dial** — Copyright (C) 2026 shteeeb (<https://github.com/shteeeb/Dial>)  
 Licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)).
 

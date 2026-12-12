@@ -28,7 +28,7 @@ object JellyfinConfig {
     /** A Jellyfin playlist's page: `local:jellyfinlist:<itemId>`. */
     const val PLAYLIST_PREFIX = "local:jellyfinlist:"
 
-    const val CLIENT = "Dial"
+    const val CLIENT = "Music Paglu"
 
     /** Jellyfin's own port for plain http, used when an address has no port and no scheme. */
     const val DEFAULT_HTTP_PORT = 8096
@@ -40,7 +40,7 @@ object JellyfinConfig {
     private const val TICKS_PER_MS = 10_000L
 
     /** Where the listener reports a problem with the beta. */
-    const val ISSUES_URL = "https://github.com/shteeeb/Dial/issues"
+    const val ISSUES_URL = "https://github.com/sudhanshu632008-hash/MusicpagluNew/issues"
 
     fun idFor(serverId: String, itemId: String): String = "$ID_PREFIX$serverId:$itemId"
 

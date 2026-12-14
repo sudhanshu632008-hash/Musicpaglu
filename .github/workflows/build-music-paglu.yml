@@ -1,15 +1,27 @@
-name: Build Music Paglu V3.1.1 QuickFix Test APK (No Release)
+name: Build and Release v3.1.1 Quick Fix
 
 on:
   push:
-    branches:
-      - audio-engine-upgrade
-      - main
+    tags:
+      - "v*"
+      - "V*"
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag (e.g. v3.1.1)
+        required: false
+        default: v3.1.1
+      publish_release:
+        description: Publish GitHub Release with APK asset?
+        required: false
+        type: boolean
+        default: true
 
 jobs:
-  build-test-apk:
+  build-and-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -25,7 +37,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Configure Persistent Keystore
+      - name: Configure Persistent Release Keystore
         id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -47,7 +59,7 @@ jobs:
             echo "SIGNING WARNING: Release secrets missing; falling back to debug key."
           fi
 
-      - name: Build R8 Optimized arm64 Test APK
+      - name: Build R8 Optimized arm64 APK
         env:
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
@@ -67,8 +79,10 @@ jobs:
             sleep 15
           done
 
-      - name: Prepare Test APK Artifact
+      - name: Prepare Release APK Asset
+        id: prep_apk
         env:
+          RELEASE_TAG_INPUT: ${{ inputs.tag_name }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           set -e
@@ -76,11 +90,29 @@ jobs:
           [ "$SIGNED" = "true" ] && DIR="app/build/outputs/apk/prod/release"
           APK_SRC=$(find "$DIR" -name "*.apk" | head -n 1)
           test -n "$APK_SRC"
-          mkdir -p build/test-artifacts
-          cp "$APK_SRC" "build/test-artifacts/MusicPaglu-V3.1.1-QuickFix-arm64-v8a.apk"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="${RELEASE_TAG_INPUT:-v3.1.1}"
+          fi
+          mkdir -p build/release-assets
+          cp "$APK_SRC" "build/release-assets/app-${TAG}-arm64-v8a.apk"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_path=build/release-assets/app-${TAG}-arm64-v8a.apk" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Test APK Artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MusicPaglu-V3.1.1-QuickFix-Test-APK
-          path: build/test-artifacts/MusicPaglu-V3.1.1-QuickFix-arm64-v8a.apk
+          name: release-${{ steps.prep_apk.outputs.tag }}-arm64-APK
+          path: ${{ steps.prep_apk.outputs.apk_path }}
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.prep_apk.outputs.tag }}
+          name: ${{ steps.prep_apk.outputs.tag }} Quick Fix
+          body_path: RELEASE_NOTES.md
+          files: ${{ steps.prep_apk.outputs.apk_path }}
+          draft: false
+          prerelease: false

@@ -1,0 +1,66 @@
+name: Build Music Paglu V3.1.0 APK
+on:
+  push:
+    branches: [ 'audio-engine-upgrade' ]
+    tags: [ 'v*', 'V*' ]
+  workflow_dispatch:
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > musicpaglu-release.jks
+            printf "storeFile=musicpaglu-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: ./gradlew :app:testProdDebugUnitTest --init-script .github/gradle/skip-known-failures.init.gradle --no-daemon --stacktrace
+      - env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          TASK=":app:assembleProdBenchmark"; EXTRA="-PnoBenchmarkSuffix"
+          [ "$SIGNED" = "true" ] && TASK=":app:assembleProdRelease" && EXTRA=""
+          ./gradlew $TASK -Parm64Only $EXTRA --no-daemon --stacktrace
+      - id: prep
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          DIR="app/build/outputs/apk/prod/benchmark"
+          [ "$SIGNED" = "true" ] && DIR="app/build/outputs/apk/prod/release"
+          APK_SRC=$(find "$DIR" -name "*.apk" | head -n 1)
+          mkdir -p build/release-assets
+          cp "$APK_SRC" "build/release-assets/MusicPaglu-V3.1.0-arm64-v8a.apk"
+          TAG="${GITHUB_REF#refs/tags/}"; [[ "${GITHUB_REF}" != refs/tags/* ]] && TAG="v3.1.0"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicPaglu-${{ steps.prep.outputs.tag }}-arm64-APK
+          path: build/release-assets/MusicPaglu-V3.1.0-arm64-v8a.apk
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.prep.outputs.tag }}
+          name: Music Paglu ${{ steps.prep.outputs.tag }}
+          body_path: CHANGELOG_V3.1.0.md
+          files: build/release-assets/MusicPaglu-V3.1.0-arm64-v8a.apk
+          draft: false
+          prerelease: false

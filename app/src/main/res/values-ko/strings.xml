@@ -306,7 +306,7 @@
     <string name="equalizer_bitstream_footer">이퀄라이저는 디코딩된 음원에만 적용됩니다. 이 곡은 비트스트림 형태로 기기에 곧바로 전달된 뒤에 디코딩되므로, 필터링할 수 있는 샘플이 없습니다.</string>
     <string name="system_equalizer">시스템 이퀄라이저</string>
     <string name="system_equalizer_subtitle">기기 자체 설정</string>
-    <string name="system_equalizer_footer">Dial 설정 이후, 전체 오디오 세션에 적용됩니다. 두 설정 모두 쓰면 동시에 적용됩니다.</string>
+    <string name="system_equalizer_footer">Music Paglu 설정 이후, 전체 오디오 세션에 적용됩니다. 두 설정 모두 쓰면 동시에 적용됩니다.</string>
     <string name="eq_preset_flat">플랫</string>
     <string name="eq_preset_acoustic">어쿠스틱</string>
     <string name="eq_preset_bass_boost">베이스 강화</string>
@@ -606,7 +606,7 @@
     <string name="undo">실행취소</string>
     <string name="could_not_undo">실행취소할 수 없습니다</string>
     <string name="hide_folder_art">Google 포토에서 숨기기</string>
-    <string name="hide_folder_art_subtitle">Music/Dial의 Canvas 동영상과 커버를 숨김 이름으로 저장해 Google 포토 같은 갤러리 앱이 건너뛰게 합니다. 음악은 그대로 보이며, 다른 플레이어는 이 커버를 볼 수 없습니다.</string>
+    <string name="hide_folder_art_subtitle">Music/MusicPaglu의 Canvas 동영상과 커버를 숨김 이름으로 저장해 Google 포토 같은 갤러리 앱이 건너뛰게 합니다. 음악은 그대로 보이며, 다른 플레이어는 이 커버를 볼 수 없습니다.</string>
     <string name="hide_folder_art_needs_export">내보낸 다운로드에만 적용됩니다. 먼저 호환 다운로드 내보내기를 켜세요.</string>
     <string name="logging_notification_channel">로깅</string>
     <string name="logging_notification_title">로깅이 켜져 있음</string>
@@ -1010,7 +1010,7 @@
     <string name="listen_together_custom_server_dialog_message">이 파티는 외부 서버에서 호스팅합니다.\n\n%1$s\n\n파티 서버를 전환하고 %2$s 파티에 참여하시겠습니까?</string>
     <string name="listen_together_custom_server_switch_and_join">전환 및 참여</string>
     <string name="listen_together_official_server_dialog_title">공식 서버로 전환하시겠습니까?</string>
-    <string name="listen_together_official_server_dialog_message">이 파티는 공식 Dial 서버에서 호스팅합니다.\n\n공식 서버로 되돌아가고 %1$s 파티에 참여하시겠습니까?</string>
+    <string name="listen_together_official_server_dialog_message">이 파티는 공식 Music Paglu 서버에서 호스팅합니다.\n\n공식 서버로 되돌아가고 %1$s 파티에 참여하시겠습니까?</string>
     <string name="listen_together_switch_failed_stayed_in_party">파티 참여 불가: %1$s. 파티 %2$s에 남습니다.</string>
     <string name="listen_together_switch_failed">파티 참여 불가: %1$s.</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -1189,8 +1189,8 @@
     <string name="version_switch_in_party">모두 같은 버전을 듣습니다</string>
     <string name="bit_perfect_output">비트 퍼펙트 출력</string>
     <string name="bit_perfect_bypassed_footer">비트 퍼펙트 출력이 준비되어 흐리게 표시된 설정은 우회되고 Dolby Atmos 버전은 요청되지 않습니다. DAC를 분리하거나 모드를 끄면 다시 작동합니다.</string>
-    <string name="bit_perfect_sheet_warning">트랙을 변경 없이 DAC로 보냅니다. 이퀄라이저, 체감 음량 평준화, 크로스페이드, 자동 믹스, 재생 속도, Dial 음량은 우회됩니다.</string>
-    <string name="bit_perfect_mode_off_subtitle">오디오가 Android 믹서와 Dial 효과를 거칩니다.</string>
+    <string name="bit_perfect_sheet_warning">트랙을 변경 없이 DAC로 보냅니다. 이퀄라이저, 체감 음량 평준화, 크로스페이드, 자동 믹스, 재생 속도, Music Paglu 음량은 우회됩니다.</string>
+    <string name="bit_perfect_mode_off_subtitle">오디오가 Android 믹서와 Music Paglu 효과를 거칩니다.</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14가 믹싱이나 리샘플링 없이 각 트랙의 샘플레이트와 비트 심도로 DAC를 엽니다.</string>
     <string name="bit_perfect_requires_android_14">Android 14 이상 필요</string>
@@ -1294,7 +1294,7 @@
     <string name="episode_filter_played">재생함</string>
     <string name="episode_filter_none">이 필터에 해당하는 에피소드가 없습니다.</string>
     <string name="spotify_dial_seeds">Spotify 추천 기준</string>
-    <string name="spotify_dial_seeds_plays">Dial 재생 기록</string>
+    <string name="spotify_dial_seeds_plays">Music Paglu 재생 기록</string>
     <string name="spotify_dial_seeds_top">Spotify 상위 항목</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">무료</string>
@@ -1317,7 +1317,7 @@
     <string name="top_bar_blur">상단 바 아래 흐림 효과</string>
     <string name="canvas_cover_thumbnail">Canvas 위 제목 옆에 커버 표시</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas가 재생되는 동안 앨범 커버를 곡 이름 옆에 작게 표시합니다.</string>
-    <string name="downloads_kept_private">다운로드는 Dial 안에 보관됩니다</string>
+    <string name="downloads_kept_private">다운로드는 Music Paglu 안에 보관됩니다</string>
     <string name="addon_disclaimer">Dial은 서드파티 애드온을 제공하거나 보증하거나 지원하지 않습니다.</string>
     <string name="ui_flip">UI 반전</string>
     <string name="ui_flip_subtitle">밝은 커버 위에서는 글자와 버튼이 어두워집니다</string>
@@ -1351,7 +1351,7 @@
     <string name="monochrome_copy_unmatched">Monochrome에서 %1$d곡을 찾지 못했습니다:</string>
     <string name="monochrome_copy_failed">복사가 중지됨: %1$s</string>
     <string name="monochrome_like_sync">좋아요 동기화</string>
-    <string name="monochrome_like_sync_summary">Dial, Monochrome 또는 Spotify에서 노래에 좋아요를 누르면 Dial이 모든 곳에서 좋아요를 누릅니다.</string>
+    <string name="monochrome_like_sync_summary">Music Paglu, Monochrome 또는 Spotify에서 노래에 좋아요를 누르면 Dial이 모든 곳에서 좋아요를 누릅니다.</string>
     <string name="monochrome_sync_now">지금 동기화</string>
     <string name="monochrome_last_sync">마지막 동기화: %1$s</string>
     <string name="monochrome_never_synced">아직 동기화하지 않음</string>

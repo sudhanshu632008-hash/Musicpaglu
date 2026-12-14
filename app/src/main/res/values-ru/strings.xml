@@ -182,7 +182,7 @@
     <string name="cancel_all">Отменить всё</string>
     <string name="language">Язык</string>
     <string name="app_language">Язык приложения</string>
-    <string name="app_language_description">Выберите язык, используемый в Dial.</string>
+    <string name="app_language_description">Выберите язык, используемый в Music Paglu.</string>
     <string name="english">Английский</string>
     <string name="spanish">Испанский</string>
     <string name="french">Французский</string>
@@ -279,12 +279,12 @@
     <string name="high_performance_active">Запрошена частота %1$d Гц. Android может снизить её при необходимости.</string>
     <string name="beta">Бета</string>
     <string name="refresh_rate">Частота обновления</string>
-    <string name="high_performance_battery_needed">Установите для использования батареи Dial значение «Без ограничений». Нажмите здесь, чтобы открыть настройки.</string>
+    <string name="high_performance_battery_needed">Установите для использования батареи Music Paglu значение «Без ограничений». Нажмите здесь, чтобы открыть настройки.</string>
     <string name="disable_haptics">Отключить виброотклик</string>
-    <string name="disable_haptics_subtitle">Отключает все вибрации в Dial</string>
+    <string name="disable_haptics_subtitle">Отключает все вибрации в Music Paglu</string>
     <string name="hide_ai_music">Скрывать музыку ИИ</string>
     <string name="hide_ai_music_subtitle" formatted="false">Убирает песни известных ИИ-исполнителей из поиска, главной, миксов и радио. Этот фильтр не на 100% эффективен.</string>
-    <string name="hide_ai_music_sources">Списки: Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Dial обновляет списки раз в день.</string>
+    <string name="hide_ai_music_sources">Списки: Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Music Paglu обновляет списки раз в день.</string>
     <string name="static_background">Статичные цвета фона</string>
     <string name="static_background_subtitle">Сохраняет цвета фонового оформления, но останавливает их движение</string>
     <string name="enable">Включить</string>
@@ -320,7 +320,7 @@
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_show_audio_quality">Показывать качество звука</string>
     <string name="discord_show_audio_quality_subtitle">Характеристики Hi-Res, lossless и Dolby в карточке статуса</string>
-    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Dial ничего не вводится.</string>
+    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Music Paglu ничего не вводится.</string>
     <string name="discord_token">Токен Discord</string>
     <string name="discord_token_description">Вставьте токен своего аккаунта Discord. Он хранится в зашифрованном виде на этом устройстве и отправляется только в Discord.</string>
     <string name="discord_token_rejected">Discord отклонил этот токен.</string>
@@ -355,7 +355,7 @@
     <string name="downloads_finished">Загрузки · завершено</string>
     <string name="downloading_progress">Загрузка · %1$d%%</string>
     <string name="starting">Начало</string>
-    <string name="saved_to_bitchord_folder">Сохранено в Музыка/Dial</string>
+    <string name="saved_to_bitchord_folder">Сохранено в Музыка/MusicPaglu</string>
     <string name="nothing_downloading">Ничего не загружается</string>
     <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
     <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
@@ -430,8 +430,8 @@
     <string name="lastfm_api_key">Ключ API</string>
     <string name="lastfm_shared_secret">Общий секрет</string>
     <string name="lastfm_own_api_description">В этой сборке нет API-аккаунта Last.fm. Создайте его бесплатно на last.fm/api/account/create и вставьте сюда ключ API и общий секрет.</string>
-    <string name="lastfm_browser_description">Вы перейдёте на last.fm, чтобы разрешить Dial скробблинг. Ваш пароль остаётся у Last.fm.</string>
-    <string name="lastfm_browser_waiting">Нажмите «Разрешить» на last.fm и вернитесь сюда. Dial сам завершит вход.</string>
+    <string name="lastfm_browser_description">Вы перейдёте на last.fm, чтобы разрешить Music Paglu скробблинг. Ваш пароль остаётся у Last.fm.</string>
+    <string name="lastfm_browser_waiting">Нажмите «Разрешить» на last.fm и вернитесь сюда. Music Paglu сам завершит вход.</string>
     <string name="lastfm_browser_sign_in">Продолжить на last.fm</string>
     <string name="lastfm_browser_done">Я разрешил доступ</string>
     <string name="lastfm_use_password">Войти по паролю</string>
@@ -505,7 +505,7 @@
     <string name="sleep_timer_custom">Свой</string>
     <string name="start_sleep_timer">Запустить таймер</string>
     <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
-    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Dial пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
+    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Music Paglu пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
     <string name="sources_order_header">Источники и дополнения</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
     <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
@@ -574,7 +574,7 @@
     <string name="not_enough_listening">Пока недостаточно данных о прослушивании</string>
     <string name="not_enough_this_month">Прослушайте ещё немного песен в этом месяце, чтобы открыть свой Replay.</string>
     <string name="pinned">Закреплено</string>
-    <string name="replay_empty_description">Слушайте немного больше, и Dial превратит вашу историю в Replay.</string>
+    <string name="replay_empty_description">Слушайте немного больше, и Music Paglu превратит вашу историю в Replay.</string>
     <string name="replay_minutes_value">%1$s</string>
     <string name="replay_mostly_around">, в основном около %1$s.</string>
     <string name="saved">Сохранено</string>
@@ -615,7 +615,7 @@
     <string name="webdav_subtitle">Музыка на вашем сервере</string>
     <string name="webdav_not_configured">Подключите сервер в разделе «Источники»</string>
     <string name="webdav_empty">На сервере WebDAV не найдено аудиофайлов. Проверьте URL в настройках.</string>
-    <string name="webdav_description">Укажите Dial музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
+    <string name="webdav_description">Укажите Music Paglu музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
     <string name="webdav_server_url">URL сервера</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Отключить</string>
@@ -632,7 +632,7 @@
     <string name="smb_subtitle">Музыка в общей папке</string>
     <string name="smb_not_configured">Подключите общую папку в разделе «Источники»</string>
     <string name="smb_empty">В общей папке SMB не найдено аудиофайлов. Проверьте сервер в разделе «Источники».</string>
-    <string name="smb_description">Укажите Dial общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
+    <string name="smb_description">Укажите Music Paglu общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
     <string name="smb_server_hint">nas.local или 192.168.1.10:4445</string>
     <string name="smb_share_hint">Имя ресурса, например Music</string>
     <string name="smb_folder_hint">Папка (необязательно)</string>
@@ -680,7 +680,7 @@
         <item quantity="many">%1$d месяцев прослушивания</item>
     </plurals>
     <string name="no_local_albums">Здесь пока ничего нет из альбома или плейлиста. Загрузите полный альбом или плейлист, и он появится здесь.</string>
-    <string name="counted_on_device_with_bitchord">Подсчитано на этом устройстве с помощью Dial</string>
+    <string name="counted_on_device_with_bitchord">Подсчитано на этом устройстве с помощью Music Paglu</string>
     <string name="this_month">Этот месяц</string>
     <string name="stats_period_week">Неделя</string>
     <string name="stats_period_month">Месяц</string>
@@ -736,7 +736,7 @@
     <string name="listen_together_code">Код вечеринки</string>
     <string name="listen_together_code_footer">Продиктуйте или отправьте его. Буквы O и I не используются, поэтому «о» — это всегда ноль.</string>
     <string name="copy_code">Копировать код</string>
-    <string name="listen_together_share_text">Слушай со мной в Dial — код вечеринки %1$s</string>
+    <string name="listen_together_share_text">Слушай со мной в Music Paglu — код вечеринки %1$s</string>
     <string name="listen_together_now_playing">Сейчас играет</string>
     <string name="listen_together_nothing_playing">Пока ничего не играет</string>
     <string name="listen_together_listening">Слушают · %1$d из %2$d</string>
@@ -773,7 +773,7 @@
     <string name="listen_together_custom_server_dialog_message">Эта вечеринка размещена на внешнем сервере:\n\n%1$s\n\nСменить сервер вечеринок и присоединиться к вечеринке %2$s?</string>
     <string name="listen_together_custom_server_switch_and_join">Сменить и войти</string>
     <string name="listen_together_official_server_dialog_title">Перейти на официальный сервер?</string>
-    <string name="listen_together_official_server_dialog_message">Эта вечеринка размещена на официальном сервере Dial.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$s?</string>
+    <string name="listen_together_official_server_dialog_message">Эта вечеринка размещена на официальном сервере Music Paglu.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$s?</string>
     <string name="listen_together_switch_failed_stayed_in_party">Не удалось присоединиться: %1$s. Вы остаётесь на вечеринке %2$s.</string>
     <string name="listen_together_switch_failed">Не удалось присоединиться: %1$s.</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -813,7 +813,7 @@
 
     <string name="add_addon">Добавить плагин</string>
 
-    <string name="add_addon_detail">Подключите Dial к серверу плагина</string>
+    <string name="add_addon_detail">Подключите Music Paglu к серверу плагина</string>
 
 
     <string name="advanced_options">Расширенные настройки</string>
@@ -893,12 +893,12 @@
     <string name="match_files_progress">Проверено %1$d из %2$d</string>
     <string name="match_files_result">Найдено: %1$d · Проверить: %2$d</string>
     <string name="match_files_failed">Сканирование остановлено. Проверьте подключение.</string>
-    <string name="match_files_access">Нажмите, чтобы Dial мог читать ваши музыкальные файлы</string>
+    <string name="match_files_access">Нажмите, чтобы Music Paglu мог читать ваши музыкальные файлы</string>
     <string name="match_files_none">Нет файлов для сопоставления. Каждый файл уже сопоставлен.</string>
     <string name="song_fix_compare_link">Использовать как этот трек YT Music</string>
     <string name="song_fix_compare_link_about">Показывает его лайки и комментарии и открывает страницы альбома и исполнителя. Воспроизводится по-прежнему файл.</string>
     <string name="match_review">Совпадения для проверки</string>
-    <string name="match_review_about">Dial не уверен в этих совпадениях. Нажмите «Тот же трек», если это один и тот же трек.</string>
+    <string name="match_review_about">Music Paglu не уверен в этих совпадениях. Нажмите «Тот же трек», если это один и тот же трек.</string>
     <string name="match_doubt_runtime">Другая длительность</string>
     <string name="match_doubt_artist">Другой исполнитель</string>
     <string name="match_doubt_version">Другая версия</string>
@@ -1061,7 +1061,7 @@
 
     <string name="source_skipped_by_quality">Не используется на %1$s · качество установлено на %2$s</string>
 
-    <string name="source_unrecognised">Dial не удалось распознать ссылку</string>
+    <string name="source_unrecognised">Music Paglu не удалось распознать ссылку</string>
 
     <string name="start_radio">Запустить радио</string>
 
@@ -1096,7 +1096,7 @@
 
     <string name="auto_login_title">Войдите в YouTube на телефоне</string>
 
-    <string name="auto_login_subtitle">Откройте Dial на телефоне, чтобы войти</string>
+    <string name="auto_login_subtitle">Откройте Music Paglu на телефоне, чтобы войти</string>
 
     <string name="auto_empty_recents_title">Нет недавних треков</string>
 
@@ -1130,7 +1130,7 @@
     <string name="smart_version_alignment">Умное выравнивание аудио</string>
     <string name="smart_version_alignment_subtitle">Анализирует звуковые волны, чтобы найти точно соответствующий момент воспроизведения</string>
 
-    <string name="equalizer_footer">Настраивает звук внутри Dial до его передачи системе.</string>
+    <string name="equalizer_footer">Настраивает звук внутри Music Paglu до его передачи системе.</string>
 
     <string name="equalizer_dynamic">Динамический</string>
 
@@ -1173,7 +1173,7 @@
 
     <string name="system_equalizer_subtitle">Встроенная панель устройства</string>
 
-    <string name="system_equalizer_footer">Работает после эквалайзера Dial на всей аудиосессии. Если включены оба, применяются оба.</string>
+    <string name="system_equalizer_footer">Работает после эквалайзера Music Paglu на всей аудиосессии. Если включены оба, применяются оба.</string>
 
     <string name="eq_preset_flat">Ровный</string>
 
@@ -1300,7 +1300,7 @@
     <string name="undo">Отменить</string>
     <string name="could_not_undo">Не удалось отменить</string>
     <string name="hide_folder_art">Скрыть из Google Фото</string>
-    <string name="hide_folder_art_subtitle">Сохраняет видео Canvas и обложки в Music/Dial под скрытыми именами, чтобы галереи вроде Google Фото их пропускали. Музыка остаётся видимой; другие плееры не увидят эти обложки.</string>
+    <string name="hide_folder_art_subtitle">Сохраняет видео Canvas и обложки в Music/MusicPaglu под скрытыми именами, чтобы галереи вроде Google Фото их пропускали. Музыка остаётся видимой; другие плееры не увидят эти обложки.</string>
     <string name="hide_folder_art_needs_export">Только для экспортированных загрузок. Сначала включите «Экспорт совместимых загрузок».</string>
     <string name="logging_notification_channel">Журнал</string>
     <string name="logging_notification_title">Журналирование включено</string>
@@ -1452,8 +1452,8 @@
     <string name="version_switch_in_party">Одна версия для всех</string>
     <string name="bit_perfect_output">Вывод bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Вывод bit-perfect готов, поэтому затенённые настройки не применяются, а версии Dolby Atmos не запрашиваются. Они снова заработают, когда ЦАП будет отключён или режим выключен.</string>
-    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Dial не применяются.</string>
-    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Dial.</string>
+    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Music Paglu не применяются.</string>
+    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Music Paglu.</string>
     <string name="bit_perfect_mode_usb_android">USB-ЦАП</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 открывает ЦАП с частотой и разрядностью каждого трека, без микширования и передискретизации.</string>
     <string name="bit_perfect_requires_android_14">Требуется Android 14 или новее</string>
@@ -1461,13 +1461,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Для музыкальных плееров с собственным ЦАП. Открывает выход на наушники или линейный выход эксклюзивно с частотой каждого трека. Эксклюзивный режим доступен не на всех устройствах.</string>
     <string name="bit_perfect_requires_android_8_1">Требуется Android 8.1 или новее</string>
     <string name="bit_perfect_mode_usb_direct">USB-ЦАП (прямой драйвер)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Dial сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Music Paglu сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
     <string name="dac_volume">Громкость ЦАП</string>
     <string name="dac_volume_subtitle">Задаётся на самом ЦАП; музыка не масштабируется</string>
     <string name="usb_allow_fixed_volume">Разрешить ЦАП без регулировки громкости</string>
     <string name="usb_allow_fixed_volume_subtitle">Иначе такой ЦАП играет через обычный вывод</string>
     <string name="usb_allow_fixed_volume_confirm_title">Воспроизводить на полной шкале?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Dial не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Music Paglu не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
     <string name="convert_for_limited_dac">Преобразование для слабых ЦАП</string>
     <string name="convert_for_limited_dac_subtitle">Преобразует треки сверх предела вашего ЦАП в его наивысший формат. Треки могут запускаться дольше и не будут bit-perfect относительно оригинала.</string>
     <string name="bit_perfect_confirm_title">Включить вывод bit-perfect?</string>
@@ -1557,7 +1557,7 @@
     <string name="episode_filter_played">Прослушаны</string>
     <string name="episode_filter_none">Нет выпусков с этим фильтром.</string>
     <string name="spotify_dial_seeds">Подборка Spotify на основе</string>
-    <string name="spotify_dial_seeds_plays">Прослушивания в Dial</string>
+    <string name="spotify_dial_seeds_plays">Прослушивания в Music Paglu</string>
     <string name="spotify_dial_seeds_top">Топ Spotify</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">Бесплатный</string>
@@ -1580,8 +1580,8 @@
     <string name="top_bar_blur">Размытие под верхней панелью</string>
     <string name="canvas_cover_thumbnail">Обложка рядом с названием поверх Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">Обложка альбома показывается в уменьшенном виде рядом с названием трека, пока воспроизводится Canvas.</string>
-    <string name="downloads_kept_private">Загрузки хранятся внутри Dial</string>
-    <string name="addon_disclaimer">Dial не предоставляет, не одобряет и не поддерживает сторонние дополнения.</string>
+    <string name="downloads_kept_private">Загрузки хранятся внутри Music Paglu</string>
+    <string name="addon_disclaimer">Music Paglu не предоставляет, не одобряет и не поддерживает сторонние дополнения.</string>
     <string name="ui_flip">Инверсия интерфейса</string>
     <string name="ui_flip_subtitle">Текст и кнопки темнеют поверх светлой обложки</string>
     <string name="toggle_visibility">Видимость</string>
@@ -1605,7 +1605,7 @@
     <string name="monochrome_copy">Копировать мою медиатеку YouTube Music в Monochrome</string>
     <string name="monochrome_copy_summary">Копирует понравившиеся треки и плейлисты. Повторная копия добавляет только недостающие треки.</string>
     <string name="monochrome_copy_confirm_title">Копировать медиатеку?</string>
-    <string name="monochrome_copy_confirm_body">Dial находит в Monochrome каждый понравившийся трек и каждый трек из плейлистов и добавляет его в ваш аккаунт Monochrome. Dial ничего не удаляет. Это может занять несколько минут.</string>
+    <string name="monochrome_copy_confirm_body">Music Paglu находит в Monochrome каждый понравившийся трек и каждый трек из плейлистов и добавляет его в ваш аккаунт Monochrome. Music Paglu ничего не удаляет. Это может занять несколько минут.</string>
     <string name="monochrome_copy_start">Копировать</string>
     <string name="monochrome_copy_loading">Чтение медиатеки YouTube Music…</string>
     <string name="monochrome_copy_matching">Поиск треков: %1$d из %2$d</string>
@@ -1614,15 +1614,15 @@
     <string name="monochrome_copy_unmatched">В Monochrome нет совпадений для %1$d треков:</string>
     <string name="monochrome_copy_failed">Копирование остановлено: %1$s</string>
     <string name="monochrome_like_sync">Синхронизация лайков</string>
-    <string name="monochrome_like_sync_summary">Когда вы ставите лайк треку в Dial, Monochrome или Spotify, Dial ставит лайк везде.</string>
+    <string name="monochrome_like_sync_summary">Когда вы ставите лайк треку в Music Paglu, Monochrome или Spotify, Music Paglu ставит лайк везде.</string>
     <string name="monochrome_sync_now">Синхронизировать</string>
     <string name="monochrome_last_sync">Последняя синхронизация: %1$s</string>
     <string name="monochrome_never_synced">Ещё не синхронизировано</string>
     <string name="monochrome_last_error">Последняя ошибка: %1$s</string>
     <string name="monochrome_syncing">Синхронизация…</string>
     <string name="monochrome_social_failed">Не удалось войти: %1$s</string>
-    <string name="spotify_likes_in">Переносить лайки из Spotify в Dial</string>
-    <string name="spotify_likes_in_summary">Когда вы ставите лайк треку в Spotify, Dial ставит лайк и в YouTube Music.</string>
+    <string name="spotify_likes_in">Переносить лайки из Spotify в Music Paglu</string>
+    <string name="spotify_likes_in_summary">Когда вы ставите лайк треку в Spotify, Music Paglu ставит лайк и в YouTube Music.</string>
     <string name="bluetooth_delay">Задержка Bluetooth</string>
     <string name="bluetooth_delay_subtitle">Сколько видео и текст ждут звук в Bluetooth-наушниках. Увеличьте, если звук идёт после картинки.</string>
     <string name="bluetooth_delay_auto">Авто</string>
@@ -1631,7 +1631,7 @@
     <string name="unblock_artist">Разблокировать исполнителя</string>
     <string name="artist_blocked">%1$s заблокирован</string>
     <string name="artist_unblocked">%1$s разблокирован</string>
-    <string name="download_canvases_subtitle">Нужно дать Dial полный доступ к файлам, чтобы сохранять видео в папку «Музыка».</string>
+    <string name="download_canvases_subtitle">Нужно дать Music Paglu полный доступ к файлам, чтобы сохранять видео в папку «Музыка».</string>
     <string name="app_icon_color_glass">Стекло</string>
     <string name="app_font">Шрифт</string>
     <string name="app_font_classic">Классический</string>
@@ -1774,30 +1774,30 @@
     <string name="fx_lock_desc">Всегда применять к этому треку</string>
     <string name="fx_chain_desc">Сохранять между треками</string>
     <string name="add_likes_to_library">Добавлять лайки в библиотеку</string>
-    <string name="add_likes_to_library_subtitle">Когда вам нравится трек, Dial также добавляет его в вашу библиотеку YouTube Music. Если убрать лайк, Dial уберёт трек из библиотеки.</string>
+    <string name="add_likes_to_library_subtitle">Когда вам нравится трек, Music Paglu также добавляет его в вашу библиотеку YouTube Music. Если убрать лайк, Music Paglu уберёт трек из библиотеки.</string>
     <string name="song_added_to_library">Добавлено в библиотеку</string>
     <string name="song_removed_from_library">Убрано из библиотеки</string>
     <string name="song_library_change_failed">Не удалось изменить библиотеку</string>
     <string name="sync_likes_to_library">Синхронизировать лайки с библиотекой</string>
     <string name="sync_likes_to_library_subtitle">Добавить в библиотеку YouTube Music треки, которые вам нравятся в YouTube Music, Spotify, Plex и Jellyfin.</string>
-    <string name="sync_likes_confirm">Dial находит треки, которые вам нравятся в YouTube Music, Spotify, Plex и Jellyfin. Затем Dial добавляет их в вашу библиотеку YouTube Music. Dial не удаляет треки и лайки. Для Plex и Jellyfin Dial берёт только треки, найденные сканированием совпадений. Длинный список может занять много минут. Этот экран можно закрыть во время синхронизации.</string>
+    <string name="sync_likes_confirm">Music Paglu находит треки, которые вам нравятся в YouTube Music, Spotify, Plex и Jellyfin. Затем Music Paglu добавляет их в вашу библиотеку YouTube Music. Music Paglu не удаляет треки и лайки. Для Plex и Jellyfin Music Paglu берёт только треки, найденные сканированием совпадений. Длинный список может занять много минут. Этот экран можно закрыть во время синхронизации.</string>
     <string name="sync_likes_start">Начать</string>
     <string name="sync_likes_reading_library">Чтение библиотеки YouTube Music.</string>
     <string name="sync_likes_reading">Чтение лайков из %1$s.</string>
     <string name="sync_likes_checking">Проверка %1$s: %2$d из %3$d.</string>
-    <string name="sync_likes_waiting">Слишком много запросов. Dial ждёт и пробует снова.</string>
+    <string name="sync_likes_waiting">Слишком много запросов. Music Paglu ждёт и пробует снова.</string>
     <string name="sync_likes_totals">Добавлено: %1$d. Уже в библиотеке: %2$d. Не найдено: %3$d. Ошибок: %4$d.</string>
     <string name="sync_likes_source_result">%1$s: добавлено %2$d, уже в библиотеке %3$d, не найдено %4$d, ошибок %5$d.</string>
-    <string name="sync_likes_source_read_failed">%1$s: Dial не может прочитать лайки.</string>
+    <string name="sync_likes_source_read_failed">%1$s: Music Paglu не может прочитать лайки.</string>
     <string name="sync_likes_done">Синхронизация завершена.</string>
-    <string name="sync_likes_cancelled">Вы остановили синхронизацию. Треки, которые добавил Dial, остаются в библиотеке.</string>
+    <string name="sync_likes_cancelled">Вы остановили синхронизацию. Треки, которые добавил Music Paglu, остаются в библиотеке.</string>
     <string name="sync_likes_too_many_errors">Синхронизация остановлена из-за слишком большого числа ошибок. Попробуйте позже.</string>
     <string name="sync_likes_toast_errors">Синхронизация прервана: ошибки</string>
     <string name="sync_likes_sign_in">Сначала войдите в YouTube Music.</string>
     <string name="sync_likes_toast_done">Лайки синхронизированы: +%1$d</string>
     <string name="sync_likes_results_title">Результаты синхронизации</string>
-    <string name="sync_likes_results_about">Dial не смог добавить эти треки. Нажмите на трек, чтобы найти его в YouTube Music и выбрать совпадение. Повторить поиск проверяет только эти треки.</string>
-    <string name="sync_likes_results_empty">Нет треков для показа. Dial добавил все найденные треки.</string>
+    <string name="sync_likes_results_about">Music Paglu не смог добавить эти треки. Нажмите на трек, чтобы найти его в YouTube Music и выбрать совпадение. Повторить поиск проверяет только эти треки.</string>
+    <string name="sync_likes_results_empty">Нет треков для показа. Music Paglu добавил все найденные треки.</string>
     <string name="sync_likes_sync_again">Снова синхронизировать все лайки</string>
     <string name="sync_likes_missed_no_match">Нет совпадения</string>
     <string name="sync_likes_missed_failed">Ошибка</string>

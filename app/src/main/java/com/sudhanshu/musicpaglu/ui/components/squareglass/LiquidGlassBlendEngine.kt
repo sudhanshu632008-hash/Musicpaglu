@@ -325,7 +325,18 @@ fun GlassBlendGroup(
     val userSaturation by options.saturation.collectAsStateWithLifecycle()
     val userDarkness by options.darkness.collectAsStateWithLifecycle()
     val pickedTint by options.tint.collectAsStateWithLifecycle()
-    val resolvedTint = pickedTint.color()
+    val followsArtwork by CustomizationSettings.ambientFollowsArtwork.collectAsStateWithLifecycle()
+    val dynamicSongColor = com.sudhanshu.musicpaglu.ui.components.LocalAmbientAccent.current
+        ?: com.sudhanshu.musicpaglu.ui.theme.LocalNowPlayingTint.current
+    val isNeutralDefault = pickedTint == com.sudhanshu.musicpaglu.ui.components.GlassTint.themeNeutral(dark)
+    val resolvedTint = when {
+        pickedTint == com.sudhanshu.musicpaglu.ui.components.GlassTint.SONG -> dynamicSongColor
+        isNeutralDefault && followsArtwork && dynamicSongColor != null -> dynamicSongColor
+        else -> pickedTint.color()
+    }
+    val hasDynamicTint = resolvedTint != null &&
+        (pickedTint == com.sudhanshu.musicpaglu.ui.components.GlassTint.SONG || (isNeutralDefault && followsArtwork && dynamicSongColor != null))
+    val backdropFloor = androidx.compose.material3.MaterialTheme.colorScheme.background
 
     val baseSettings = if (dark) LiquidGlassSettings.Ios27Dark else LiquidGlassSettings.Ios27Light
     val effectiveBlurDp = if (followsOptions) userBlurDp.coerceAtLeast(0f).dp else blurDp
@@ -339,28 +350,37 @@ fun GlassBlendGroup(
         userSaturation,
         userDarkness,
         resolvedTint,
+        hasDynamicTint,
         effectiveBlurDp,
     ) {
-        if (!followsOptions) {
+        val baseColor = baseSettings.glassColor
+        if (!followsOptions && !hasDynamicTint) {
             baseSettings
         } else {
             val opacity = (1f - userTransparency).coerceIn(0f, 1f)
-            val baseColor = baseSettings.glassColor
             val tinted = if (resolvedTint != null) {
-                val mix = if (dark) 0.30f else 0.22f
+                val anchor = if (hasDynamicTint && dark) Color(0xFF141418) else baseColor
+                val mix = when {
+                    hasDynamicTint && dark -> 0.78f
+                    hasDynamicTint -> 0.45f
+                    dark -> 0.38f
+                    else -> 0.28f
+                }
                 Color(
-                    red = baseColor.red * (1f - mix) + resolvedTint.red * mix,
-                    green = baseColor.green * (1f - mix) + resolvedTint.green * mix,
-                    blue = baseColor.blue * (1f - mix) + resolvedTint.blue * mix,
+                    red = anchor.red * (1f - mix) + resolvedTint.red * mix,
+                    green = anchor.green * (1f - mix) + resolvedTint.green * mix,
+                    blue = anchor.blue * (1f - mix) + resolvedTint.blue * mix,
                     alpha = baseColor.alpha,
                 )
             } else {
                 baseColor
             }
             val safeAlpha = if (dark) {
-                (baseColor.alpha + opacity * 0.28f).coerceIn(0.10f, 0.42f)
+                val baseA = if (hasDynamicTint) (0.24f + opacity * 0.24f) else (baseColor.alpha + opacity * 0.28f)
+                baseA.coerceIn(0.14f, 0.50f)
             } else {
-                (baseColor.alpha * (0.72f + opacity * 0.50f)).coerceIn(0.36f, 0.78f)
+                val baseA = if (hasDynamicTint) (0.34f + opacity * 0.30f) else (baseColor.alpha * (0.72f + opacity * 0.50f))
+                baseA.coerceIn(0.32f, 0.78f)
             }
             baseSettings.copy(
                 glassColor = tinted.copy(alpha = safeAlpha),
@@ -392,7 +412,7 @@ fun GlassBlendGroup(
                     backdrop = backdrop,
                     shape = { zeroShape },
                     onDrawBackdrop = { draw ->
-                        drawRect(if (dark) Color(0xFF0A0A0C) else Color(0xFFEDEDED))
+                        drawRect(backdropFloor)
                         draw()
                     },
                     effects = {

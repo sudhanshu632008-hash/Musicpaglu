@@ -164,7 +164,7 @@ suspend fun renderWrappedBentoPoster(
         }
 
         var y = if (isSquare) 96f else 148f
-        c.drawText("DIAL WRAPPED", pad, y, kickerPaint)
+        c.drawText("MUSIC PAGLU WRAPPED", pad, y, kickerPaint)
         y += if (isSquare) 60f else 82f
         c.drawText(summary.localizedLabel(context), pad, y, titlePaint)
         if (holder.isNotBlank()) {
@@ -301,7 +301,7 @@ suspend fun renderWrappedBentoPoster(
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.RIGHT
         }
-        c.drawText("DIAL", footerRect.right - 32f, footerY, brandPaint)
+        c.drawText("MUSIC PAGLU", footerRect.right - 32f, footerY, brandPaint)
 
         out
     }

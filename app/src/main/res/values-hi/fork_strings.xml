@@ -159,7 +159,7 @@
     <string name="stats_persona_evening">शाम के श्रोता</string>
     <string name="stats_persona_night">रात के श्रोता</string>
     <string name="dial_wrapped">Music Paglu Wrapped</string>
-    <string name="dial_wrapped_mark">DIAL Wrapped</string>
+    <string name="dial_wrapped_mark">MUSIC PAGLU Wrapped</string>
     <string name="wrapped_intro_for_holder">%1$s के लिए बनाया गया</string>
     <string name="wrapped_intro_subtitle">ध्वनि में आपका वर्ष, विस्तार से</string>
     <string name="wrapped_loading_stats">आपका सुनने का इतिहास खंगाला जा रहा है…</string>
@@ -426,8 +426,8 @@
     <string name="rss_remove">फ़ीड हटाएं</string>
     <string name="rss_remove_title">यह फ़ीड हटाएं?</string>
     <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
-    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
-    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
+    <string name="legal_notice_body">Open-source music player licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Licensed under the GNU GPL v3.0. See License and Credits &amp; Notices below.</string>
     <string name="legal_notice_view_license">लाइसेंस देखें</string>
     <string name="legal_notice_credits">श्रेय और सूचनाएं</string>
     <plurals name="stats_day_count">

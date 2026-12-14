@@ -397,8 +397,8 @@
     <string name="lastfm_api_key">APIキー</string>
     <string name="lastfm_shared_secret">共有シークレット</string>
     <string name="lastfm_own_api_description">このビルドには Last.fm API アカウントがありません。last.fm/api/account/create で無料作成し、APIキーと共有シークレットをここに貼り付けてください。</string>
-    <string name="lastfm_browser_description">Dial のスクロブルを許可するため last.fm に移動します。パスワードは Last.fm 内にとどまります。</string>
-    <string name="lastfm_browser_waiting">last.fm で「許可」をタップしてからここに戻ってください。Dial が自動でログインを完了します。</string>
+    <string name="lastfm_browser_description">Music Paglu のスクロブルを許可するため last.fm に移動します。パスワードは Last.fm 内にとどまります。</string>
+    <string name="lastfm_browser_waiting">last.fm で「許可」をタップしてからここに戻ってください。Music Paglu が自動でログインを完了します。</string>
     <string name="lastfm_browser_sign_in">last.fm で続ける</string>
     <string name="lastfm_browser_done">アクセスを許可しました</string>
     <string name="lastfm_use_password">パスワードを使う</string>
@@ -697,7 +697,7 @@
     <string name="listen_together_code">パーティーコード</string>
     <string name="listen_together_code_footer">読み上げるか送ってください。O と I は使われないので、「オー」は必ずゼロです。</string>
     <string name="copy_code">コードをコピー</string>
-    <string name="listen_together_share_text">Dial で一緒に聴こう — パーティーコード %1$s</string>
+    <string name="listen_together_share_text">Music Paglu で一緒に聴こう — パーティーコード %1$s</string>
     <string name="listen_together_now_playing">再生中</string>
     <string name="listen_together_nothing_playing">まだ何も再生していません</string>
     <string name="listen_together_listening">参加中 · %1$d / %2$d</string>
@@ -910,7 +910,7 @@
 
     <string name="add_addon">アドオンを追加</string>
 
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Dial に指定します</string>
+    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Music Paglu に指定します</string>
 
 
     <string name="automix_mode_balanced">バランス</string>
@@ -967,12 +967,12 @@
     <string name="match_files_progress">%2$d 件中 %1$d 件を確認</string>
     <string name="match_files_result">%1$d 件一致 · %2$d 件要確認</string>
     <string name="match_files_failed">スキャンが停止しました。接続を確認してください。</string>
-    <string name="match_files_access">タップして Dial に音楽ファイルの読み取りを許可</string>
+    <string name="match_files_access">タップして Music Paglu に音楽ファイルの読み取りを許可</string>
     <string name="match_files_none">照合するファイルはありません。すべてのファイルが一致済みです。</string>
     <string name="song_fix_compare_link">この YT Music の曲として使う</string>
     <string name="song_fix_compare_link_about">高評価数とコメントを表示し、アルバムとアーティストのページを開きます。再生はこのファイルのままです。</string>
     <string name="match_review">確認が必要な一致</string>
-    <string name="match_review_about">Dial はこれらに確信がありません。同じ曲の場合は「同じ曲」をタップしてください。</string>
+    <string name="match_review_about">Music Paglu はこれらに確信がありません。同じ曲の場合は「同じ曲」をタップしてください。</string>
     <string name="match_doubt_runtime">長さが違う</string>
     <string name="match_doubt_artist">アーティストが違う</string>
     <string name="match_doubt_version">バージョンが違う</string>
@@ -1028,7 +1028,7 @@
 
     <string name="source_skipped_by_quality">%1$s では使用されていません · 音質は %2$s に設定されています</string>
 
-    <string name="source_unrecognised">Dial はそのリンクを認識できませんでした</string>
+    <string name="source_unrecognised">Music Paglu はそのリンクを認識できませんでした</string>
 
     <string name="start_radio">ラジオを開始</string>
 
@@ -1055,7 +1055,7 @@
 
     <string name="auto_login_title">スマートフォンで YouTube にログイン</string>
 
-    <string name="auto_login_subtitle">スマートフォンで Dial を開いてログインしてください</string>
+    <string name="auto_login_subtitle">スマートフォンで Music Paglu を開いてログインしてください</string>
 
     <string name="auto_empty_recents_title">最近再生した曲はありません</string>
 
@@ -1089,7 +1089,7 @@
     <string name="smart_version_alignment">スマート音声同期</string>
     <string name="smart_version_alignment_subtitle">波形を解析して、対応する再生位置を正確に合わせます</string>
 
-    <string name="equalizer_footer">システムに渡る前に、Dial 内で音質を調整します。</string>
+    <string name="equalizer_footer">システムに渡る前に、Music Paglu 内で音質を調整します。</string>
 
     <string name="equalizer_dynamic">ダイナミック</string>
 
@@ -1132,7 +1132,7 @@
 
     <string name="system_equalizer_subtitle">デバイス標準のイコライザー画面</string>
 
-    <string name="system_equalizer_footer">Dial のイコライザーの後にオーディオセッション全体へ適用されます。両方オンにすると両方適用されます。</string>
+    <string name="system_equalizer_footer">Music Paglu のイコライザーの後にオーディオセッション全体へ適用されます。両方オンにすると両方適用されます。</string>
 
     <string name="eq_preset_flat">フラット</string>
 
@@ -1259,7 +1259,7 @@
     <string name="undo">元に戻す</string>
     <string name="could_not_undo">元に戻せませんでした</string>
     <string name="hide_folder_art">Google フォトに表示しない</string>
-    <string name="hide_folder_art_subtitle">Music/Dial の Canvas 動画とカバーを隠し名で保存し、Google フォトなどのギャラリーアプリが読み込まないようにします。音楽は表示されたままです。他のプレーヤーではこれらのカバーが見えなくなります。</string>
+    <string name="hide_folder_art_subtitle">Music/MusicPaglu の Canvas 動画とカバーを隠し名で保存し、Google フォトなどのギャラリーアプリが読み込まないようにします。音楽は表示されたままです。他のプレーヤーではこれらのカバーが見えなくなります。</string>
     <string name="hide_folder_art_needs_export">エクスポートしたダウンロードのみ。先に「互換ダウンロードをエクスポート」をオンにしてください。</string>
     <string name="logging_notification_channel">ログ記録</string>
     <string name="logging_notification_title">ログ記録がオンです</string>
@@ -1405,8 +1405,8 @@
     <string name="version_switch_in_party">全員が同じバージョンです</string>
     <string name="bit_perfect_output">ビットパーフェクト出力</string>
     <string name="bit_perfect_bypassed_footer">ビットパーフェクト出力の準備ができているため、淡色表示の設定はバイパスされ、Dolby Atmos 版はリクエストされません。DAC を取り外すかモードをオフにすると、再び機能します。</string>
-    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Dial の音量はバイパスされます。</string>
-    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Dial のエフェクトを通ります。</string>
+    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Music Paglu の音量はバイパスされます。</string>
+    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Music Paglu のエフェクトを通ります。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 が各トラックのサンプルレートとビット深度で DAC を開きます。ミキシングやリサンプリングは行いません。</string>
     <string name="bit_perfect_requires_android_14">Android 14 以降が必要です</string>
@@ -1414,13 +1414,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">独自の DAC を備えた音楽プレーヤー向けです。ヘッドホン出力またはライン出力を各トラックのサンプルレートで排他的に開きます。排他モードを許可しないデバイスもあります。</string>
     <string name="bit_perfect_requires_android_8_1">Android 8.1 以降が必要です</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC（ダイレクトドライバー）</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも Dial が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも Music Paglu が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
     <string name="dac_volume">DAC の音量</string>
     <string name="dac_volume_subtitle">DAC 本体で設定します。音楽データは変更されません</string>
     <string name="usb_allow_fixed_volume">音量調節のない DAC を許可</string>
     <string name="usb_allow_fixed_volume_subtitle">許可しない場合、そのような DAC は通常の出力で再生します</string>
     <string name="usb_allow_fixed_volume_confirm_title">フルスケールで再生しますか？</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Dial はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Music Paglu はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
     <string name="convert_for_limited_dac">低スペック DAC 向けに変換</string>
     <string name="convert_for_limited_dac_subtitle">DAC の上限を超えるトラックを、DAC の最高フォーマットに変換します。再生開始に時間がかかることがあり、元の音源に対してビットパーフェクトにはなりません。</string>
     <string name="bit_perfect_confirm_title">ビットパーフェクト出力をオンにしますか？</string>
@@ -1510,7 +1510,7 @@
     <string name="episode_filter_played">再生済み</string>
     <string name="episode_filter_none">この条件のエピソードはありません。</string>
     <string name="spotify_dial_seeds">Spotify のおすすめの元</string>
-    <string name="spotify_dial_seeds_plays">Dial での再生</string>
+    <string name="spotify_dial_seeds_plays">Music Paglu での再生</string>
     <string name="spotify_dial_seeds_top">Spotify のトップ</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">無料</string>
@@ -1534,7 +1534,7 @@
     <string name="canvas_cover_thumbnail">Canvas 再生中にタイトルの横にカバーを表示</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas の再生中にアルバムカバーを曲名の横に小さく表示します。</string>
     <string name="downloads_kept_private">ダウンロードはDial内に保存されます</string>
-    <string name="addon_disclaimer">Dial はサードパーティ製アドオンの提供、推奨、サポートを行いません。</string>
+    <string name="addon_disclaimer">Music Paglu はサードパーティ製アドオンの提供、推奨、サポートを行いません。</string>
     <string name="ui_flip">UI の反転</string>
     <string name="ui_flip_subtitle">明るいカバーの上では文字とボタンが暗くなります</string>
     <string name="toggle_visibility">表示の切り替え</string>
@@ -1558,7 +1558,7 @@
     <string name="monochrome_copy">YouTube Music のライブラリを Monochrome にコピー</string>
     <string name="monochrome_copy_summary">高く評価した曲とプレイリストをコピーします。2 回目は足りない曲だけを追加します。</string>
     <string name="monochrome_copy_confirm_title">ライブラリをコピーしますか？</string>
-    <string name="monochrome_copy_confirm_body">Dial は高く評価した曲とプレイリストの曲を Monochrome で探し、Monochrome アカウントに追加します。Dial は何も削除しません。数分かかることがあります。</string>
+    <string name="monochrome_copy_confirm_body">Music Paglu は高く評価した曲とプレイリストの曲を Monochrome で探し、Monochrome アカウントに追加します。Music Paglu は何も削除しません。数分かかることがあります。</string>
     <string name="monochrome_copy_start">コピー</string>
     <string name="monochrome_copy_loading">YouTube Music のライブラリを読み込み中…</string>
     <string name="monochrome_copy_matching">曲を検索中: %1$d / %2$d</string>
@@ -1567,15 +1567,15 @@
     <string name="monochrome_copy_unmatched">Monochrome で見つからない曲が %1$d 曲あります:</string>
     <string name="monochrome_copy_failed">コピーが止まりました: %1$s</string>
     <string name="monochrome_like_sync">高評価を同期</string>
-    <string name="monochrome_like_sync_summary">Dial、Monochrome、Spotify のどこかで曲を高く評価すると、Dial はすべてで高く評価します。</string>
+    <string name="monochrome_like_sync_summary">Music Paglu、Monochrome、Spotify のどこかで曲を高く評価すると、Music Paglu はすべてで高く評価します。</string>
     <string name="monochrome_sync_now">今すぐ同期</string>
     <string name="monochrome_last_sync">前回の同期: %1$s</string>
     <string name="monochrome_never_synced">まだ同期していません</string>
     <string name="monochrome_last_error">前回のエラー: %1$s</string>
     <string name="monochrome_syncing">同期中…</string>
     <string name="monochrome_social_failed">ログインに失敗しました: %1$s</string>
-    <string name="spotify_likes_in">Spotify の高評価を Dial に取り込む</string>
-    <string name="spotify_likes_in_summary">Spotify で曲を高く評価すると、Dial は YouTube Music でも高く評価します。</string>
+    <string name="spotify_likes_in">Spotify の高評価を Music Paglu に取り込む</string>
+    <string name="spotify_likes_in_summary">Spotify で曲を高く評価すると、Music Paglu は YouTube Music でも高く評価します。</string>
     <string name="bluetooth_delay">Bluetoothの遅延</string>
     <string name="bluetooth_delay_subtitle">Bluetoothヘッドホンで動画と歌詞が音を待つ時間。音が映像より遅れるときは長くします。</string>
     <string name="bluetooth_delay_auto">自動</string>
@@ -1584,7 +1584,7 @@
     <string name="unblock_artist">アーティストのブロックを解除</string>
     <string name="artist_blocked">%1$sをブロックしました</string>
     <string name="artist_unblocked">%1$s のブロックを解除しました</string>
-    <string name="download_canvases_subtitle">音楽フォルダに動画ファイルを保存するには、Dial にすべてのファイルへのアクセスを許可する必要があります。</string>
+    <string name="download_canvases_subtitle">音楽フォルダに動画ファイルを保存するには、Music Paglu にすべてのファイルへのアクセスを許可する必要があります。</string>
     <string name="app_icon_color_glass">ガラス</string>
     <string name="app_font">フォント</string>
     <string name="app_font_classic">クラシック</string>
@@ -1727,30 +1727,30 @@
     <string name="fx_lock_desc">この曲にいつも適用</string>
     <string name="fx_chain_desc">曲が変わっても保持</string>
     <string name="add_likes_to_library">高く評価した曲をライブラリに追加</string>
-    <string name="add_likes_to_library_subtitle">曲を高く評価すると、Dial が YouTube Music のライブラリにも追加します。評価を取り消すと、Dial がライブラリから削除します。</string>
+    <string name="add_likes_to_library_subtitle">曲を高く評価すると、Music Paglu が YouTube Music のライブラリにも追加します。評価を取り消すと、Music Paglu がライブラリから削除します。</string>
     <string name="song_added_to_library">ライブラリに追加しました</string>
     <string name="song_removed_from_library">ライブラリから削除しました</string>
     <string name="song_library_change_failed">ライブラリを変更できません</string>
     <string name="sync_likes_to_library">高く評価した曲をライブラリと同期</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music、Spotify、Plex、Jellyfin で高く評価した曲を YouTube Music のライブラリに追加します。</string>
-    <string name="sync_likes_confirm">Dial は YouTube Music、Spotify、Plex、Jellyfin で高く評価した曲を探します。次に、それらの曲を YouTube Music のライブラリに追加します。Dial は曲も評価も削除しません。Plex と Jellyfin では、照合スキャンで見つかった曲だけを使います。長いリストには数分以上かかることがあります。同期中にこの画面を閉じても問題ありません。</string>
+    <string name="sync_likes_confirm">Music Paglu は YouTube Music、Spotify、Plex、Jellyfin で高く評価した曲を探します。次に、それらの曲を YouTube Music のライブラリに追加します。Music Paglu は曲も評価も削除しません。Plex と Jellyfin では、照合スキャンで見つかった曲だけを使います。長いリストには数分以上かかることがあります。同期中にこの画面を閉じても問題ありません。</string>
     <string name="sync_likes_start">開始</string>
     <string name="sync_likes_reading_library">YouTube Music のライブラリを読み込んでいます。</string>
     <string name="sync_likes_reading">%1$s の評価した曲を読み込んでいます。</string>
     <string name="sync_likes_checking">%1$s を確認中: %2$d / %3$d</string>
-    <string name="sync_likes_waiting">リクエストが多すぎます。Dial は待ってから再試行します。</string>
+    <string name="sync_likes_waiting">リクエストが多すぎます。Music Paglu は待ってから再試行します。</string>
     <string name="sync_likes_totals">追加: %1$d。追加済み: %2$d。見つからない: %3$d。失敗: %4$d。</string>
     <string name="sync_likes_source_result">%1$s: 追加 %2$d、追加済み %3$d、見つからない %4$d、失敗 %5$d</string>
     <string name="sync_likes_source_read_failed">%1$s: 評価した曲を読み込めません。</string>
     <string name="sync_likes_done">同期が完了しました。</string>
-    <string name="sync_likes_cancelled">同期を停止しました。Dial が追加した曲はライブラリに残ります。</string>
+    <string name="sync_likes_cancelled">同期を停止しました。Music Paglu が追加した曲はライブラリに残ります。</string>
     <string name="sync_likes_too_many_errors">エラーが多すぎるため、同期を停止しました。後でもう一度お試しください。</string>
     <string name="sync_likes_toast_errors">エラー多発で同期を停止しました</string>
     <string name="sync_likes_sign_in">先に YouTube Music にログインしてください。</string>
     <string name="sync_likes_toast_done">高評価を同期、%1$d曲追加</string>
     <string name="sync_likes_results_title">同期の結果</string>
-    <string name="sync_likes_results_about">Dial はこれらの曲を追加できませんでした。曲をタップして YouTube Music で検索し、一致する曲を選んでください。再スキャンはこれらの曲だけを再確認します。</string>
-    <string name="sync_likes_results_empty">表示する曲はありません。Dial は見つかったすべての曲を追加しました。</string>
+    <string name="sync_likes_results_about">Music Paglu はこれらの曲を追加できませんでした。曲をタップして YouTube Music で検索し、一致する曲を選んでください。再スキャンはこれらの曲だけを再確認します。</string>
+    <string name="sync_likes_results_empty">表示する曲はありません。Music Paglu は見つかったすべての曲を追加しました。</string>
     <string name="sync_likes_sync_again">すべての評価した曲をもう一度同期</string>
     <string name="sync_likes_missed_no_match">一致なし</string>
     <string name="sync_likes_missed_failed">失敗</string>

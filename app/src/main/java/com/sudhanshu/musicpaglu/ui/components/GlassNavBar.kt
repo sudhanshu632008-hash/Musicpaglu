@@ -216,7 +216,12 @@ fun GlassNavBar(
 
     val standaloneTabItem = tabs.getOrNull(standaloneIndex)
     val backdrop = LocalAppBackdrop.current
-    val puckColor = glassIndicatorColor()
+    val basePuckColor = glassIndicatorColor()
+    val puckColor = androidx.compose.ui.graphics.lerp(
+        basePuckColor,
+        selectedColor.copy(alpha = basePuckColor.alpha.coerceAtLeast(0.24f)),
+        0.45f,
+    )
 
     // Full liquid-droplet melting blend group with live Appearance sync, diagonal corner shine & safe backdrop floor.
     GlassBlendGroup(

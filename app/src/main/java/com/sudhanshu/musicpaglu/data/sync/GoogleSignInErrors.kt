@@ -77,7 +77,7 @@ object GoogleSignInErrors {
     /** What reading Google's answer from the consent screen's intent gave. */
     sealed interface Consent {
         data class Granted(val token: String) : Consent
-        /** A token, but Dial's Drive folder was not among the granted scopes. */
+        /** A token, but Music Paglu's Drive folder was not among the granted scopes. */
         data object ScopeMissing : Consent
         /** Google wants the user again right after the user answered: not given. */
         data object AskedAgain : Consent
@@ -109,10 +109,10 @@ object GoogleSignInErrors {
         }
     }
 
-    /** A token came back, but not for Dial's Drive folder: the box was unticked. */
+    /** A token came back, but not for Music Paglu's Drive folder: the box was unticked. */
     fun scopeNotGranted(): RemoteStoreException = RemoteStoreException(
         RemoteStoreException.Kind.SCOPE_NOT_GRANTED,
-        "Google gave no access to Dial's Drive folder",
+        "Google gave no access to Music Paglu's Drive folder",
     )
 
     private fun blocked(message: String): Boolean {
@@ -132,7 +132,7 @@ object GoogleSignInErrors {
         return when {
             code == 401 -> RemoteStoreException(
                 RemoteStoreException.Kind.NEEDS_SIGN_IN,
-                "Google Drive no longer accepts Dial's access",
+                "Google Drive no longer accepts Music Paglu's access",
                 code = code,
             )
             code != 403 -> null
@@ -148,7 +148,7 @@ object GoogleSignInErrors {
                 body.contains("insufficient authentication scopes", ignoreCase = true) ->
                 RemoteStoreException(
                     RemoteStoreException.Kind.SCOPE_NOT_GRANTED,
-                    "Google gave no access to Dial's Drive folder",
+                    "Google gave no access to Music Paglu's Drive folder",
                     code = code,
                 )
             else -> RemoteStoreException(

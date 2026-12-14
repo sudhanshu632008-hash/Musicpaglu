@@ -57,8 +57,8 @@
     <string name="spotify_algorithm">Spotify 추천 사용</string>
     <string name="spotify_algorithm_subtitle">라디오와 자동 재생에 Spotify 추천을 사용하고 YouTube Music에서 재생합니다. 끄면 Dial은 YouTube Music 추천을 사용합니다.</string>
     <string name="spotify_like_sync_summary">Dial에서 곡에 좋아요를 누르거나 취소하면 Spotify 좋아요 표시한 곡에도 자동으로 추가되거나 삭제됩니다</string>
-    <string name="spotify_played_playlist">\"Played in Dial\" 재생목록</string>
-    <string name="spotify_played_playlist_subtitle">Spotify 계정에 비공개 \"Played in Dial\" 재생목록을 만들고 여기서 재생한 곡을 추가해 Spotify 추천을 개선합니다. 이 앱에서는 숨겨집니다.</string>
+    <string name="spotify_played_playlist">\"Played in Music Paglu\" 재생목록</string>
+    <string name="spotify_played_playlist_subtitle">Spotify 계정에 비공개 \"Played in Music Paglu\" 재생목록을 만들고 여기서 재생한 곡을 추가해 Spotify 추천을 개선합니다. 이 앱에서는 숨겨집니다.</string>
     <string name="spotify_played_playlist_summary">탭하여 세부 정보를 확인하고 유지할 곡 수를 설정하세요</string>
     <string name="spotify_played_keep">유지할 곡 수</string>
     <string name="spotify_played_keep_note">재생목록이 가득 차면 새 곡이 추가될 때 가장 오래된 곡이 삭제됩니다.</string>
@@ -100,7 +100,7 @@
     <string name="hide_dial_title">다이얼 제목 숨기기</string>
     <string name="show_dial_title">다이얼 제목 표시</string>
     <string name="dial_pin_icon">고정된 타일에 핀 아이콘 표시</string>
-    <string name="dial_settings">Dial</string>
+    <string name="dial_settings">Music Paglu</string>
     <string name="dial_labels_default">타일 이름 표시</string>
     <string name="dial_tile_style">타일 스타일</string>
     <string name="dial_tile_style_none">없음</string>
@@ -158,8 +158,8 @@
     <string name="stats_persona_afternoon">오후의 그루브</string>
     <string name="stats_persona_evening">저녁 리스너</string>
     <string name="stats_persona_night">올빼미족</string>
-    <string name="dial_wrapped">Dial Wrapped</string>
-    <string name="dial_wrapped_mark">DIAL Wrapped</string>
+    <string name="dial_wrapped">Music Paglu Wrapped</string>
+    <string name="dial_wrapped_mark">MUSIC PAGLU Wrapped</string>
     <string name="wrapped_intro_for_holder">%1$s님을 위한 요약</string>
     <string name="wrapped_intro_subtitle">소리로 풀어낸 당신의 한 해</string>
     <string name="wrapped_loading_stats">감상 기록을 분석하는 중…</string>
@@ -214,7 +214,7 @@
     <string name="wrapped_share_card">Bento 카드 공유</string>
     <string name="wrapped_create_top50_playlist">Top %1$d 재생목록 저장</string>
     <string name="wrapped_playlist_created">내 재생목록에 저장됨</string>
-    <string name="wrapped_top50_playlist_title">Dial Wrapped · %1$s</string>
+    <string name="wrapped_top50_playlist_title">Music Paglu Wrapped · %1$s</string>
     <string name="wrapped_aspect_story">9:16 스토리</string>
     <string name="wrapped_aspect_square">1:1 정사각형</string>
     <string name="wrapped_save_image">이미지 저장</string>
@@ -359,7 +359,7 @@
     <string name="onboarding_theme_apple_tag">글래스 · 클래식</string>
     <string name="onboarding_theme_google_tag">비비드 · M3</string>
     <string name="onboarding_theme_appearance_note">언제든 설정 › 모양에서 테마를 바꾸고 세부 옵션을 조정할 수 있습니다.</string>
-    <string name="onboarding_dial_title">나만의 Dial 만나기</string>
+    <string name="onboarding_dial_title">나만의 Music Paglu 만나기</string>
     <string name="onboarding_dial_mixes_body">좋아하는 음악을 한 번의 탭으로 감상하세요. Dial에서 오른쪽으로 스와이프하면 믹스 다이얼로 이동합니다.</string>
     <string name="onboarding_dial_pins_body">곡, 앨범, 재생목록 또는 아티스트를 길게 눌러 Dial에 고정하고, 고정된 타일을 길게 눌러 드래그해 순서를 바꿀 수 있습니다.</string>
     <string name="onboarding_beat_mixes">믹스 스와이프</string>
@@ -370,7 +370,7 @@
     <string name="onboarding_dial_menu_body">⋯을 탭해 Dial의 그리드, 소스, 라벨 등을 맞춤 설정하세요. Dial의 모든 페이지에는 각자의 설정이 여기에 있습니다.</string>
     <string name="onboarding_dial_menu_tap_hint">페이지 설정 여는 중…</string>
     <string name="onboarding_foryou_title">맞춤 추천 및 분위기 배지</string>
-    <string name="onboarding_foryou_body">Dial 아래로 스크롤해 맞춤 추천 피드를 둘러보고, 상단의 분위기 배지를 탭해 즉시 필터링하세요.</string>
+    <string name="onboarding_foryou_body">Music Paglu 아래로 스크롤해 맞춤 추천 피드를 둘러보고, 상단의 분위기 배지를 탭해 즉시 필터링하세요.</string>
     <string name="onboarding_mood_tap_hint">분위기 배지를 탭해 필터링</string>
     <string name="onboarding_navbar_title">빠른 전환 탐색 바</string>
     <string name="onboarding_navbar_body">탐색 바의 탭을 길게 누르면 메뉴가 열립니다. 상단 옵션으로 해당 탭을 교체하고, 하단의 빠른 바로가기를 이용할 수 있습니다.</string>
@@ -426,8 +426,8 @@
     <string name="rss_remove">피드 제거</string>
     <string name="rss_remove_title">이 피드를 제거할까요?</string>
     <string name="legal_notice_copyright_prefix">Music Paglu · Copyright © 2026\u0020</string>
-    <string name="legal_notice_body">Modified version of Dial, which is based on BitChord. Licensed under the GNU GPL v3.0 and provided without warranty.</string>
-    <string name="legal_notice_attribution_prefix">Includes code from Dial (https://github.com/shteeeb/Dial) by shteeeb, licensed under GPL-3.0.</string>
+    <string name="legal_notice_body">Open-source music player licensed under the GNU GPL v3.0 and provided without warranty.</string>
+    <string name="legal_notice_attribution_prefix">Licensed under the GNU GPL v3.0. See License and Credits &amp; Notices below.</string>
     <string name="legal_notice_view_license">라이선스 보기</string>
     <string name="legal_notice_credits">크레딧 및 고지</string>
     <plurals name="stats_day_count">

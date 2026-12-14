@@ -147,7 +147,7 @@ data class WrappedDeck(
     val discoverySplit: DiscoveryComfortSplit?,
     val telemetry: WrappedTelemetrySnapshot,
     val milestones: TrackMilestones,
-    /** Top 50 tracks ready for the One-Tap "Dial Wrapped Top 50" playlist. */
+    /** Top 50 tracks ready for the One-Tap "Music Paglu Wrapped Top 50" playlist. */
     val top50Songs: List<Song>,
 ) {
     /** Distinct tracks that should have their audio & video/canvas preloaded. */

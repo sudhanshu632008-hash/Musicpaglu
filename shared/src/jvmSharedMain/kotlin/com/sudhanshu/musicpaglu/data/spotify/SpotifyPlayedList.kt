@@ -13,7 +13,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * "Played in Dial": a private playlist on the listener's Spotify account that the songs played
+ * "Played in Music Paglu": a private playlist on the listener's Spotify account that the songs played
  * here are added to, so Spotify's recommendations have something to learn this listening from.
  *
  * Spotify takes no listening history from outside its own apps, and reporting plays that never

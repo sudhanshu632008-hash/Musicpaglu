@@ -167,7 +167,7 @@
     <string name="cancel_all">取消全部</string>
     <string name="language">語言</string>
     <string name="app_language">應用語言</string>
-    <string name="app_language_description">選擇 Dial 使用的語言。</string>
+    <string name="app_language_description">選擇 Music Paglu 使用的語言。</string>
     <string name="english">英語</string>
     <string name="spanish">西班牙語</string>
     <string name="french">法語</string>
@@ -265,12 +265,12 @@
     <string name="high_performance_active">已請求 %1$d Hz。Android 可能會在需要時降低此數值。</string>
     <string name="beta">測試版</string>
     <string name="refresh_rate">重新整理率</string>
-    <string name="high_performance_battery_needed">請將 Dial 的電量使用設定為“不受限制”。點選這裡開啟設定。</string>
+    <string name="high_performance_battery_needed">請將 Music Paglu 的電量使用設定為“不受限制”。點選這裡開啟設定。</string>
     <string name="disable_haptics">停用觸覺回饋</string>
-    <string name="disable_haptics_subtitle">停止 Dial 中的所有震動回饋</string>
+    <string name="disable_haptics_subtitle">停止 Music Paglu 中的所有震動回饋</string>
     <string name="hide_ai_music">隱藏 AI 音樂</string>
     <string name="hide_ai_music_subtitle" formatted="false">從搜尋、首頁、合輯和電台中移除已知 AI 藝人的歌曲。此篩選器並非 100% 有效。</string>
-    <string name="hide_ai_music_sources">清單：Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist。Dial 每天更新一次清單。</string>
+    <string name="hide_ai_music_sources">清單：Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist。Music Paglu 每天更新一次清單。</string>
     <string name="static_background">靜態背景顏色</string>
     <string name="static_background_subtitle">保留環境背景的顏色，但停止其流動</string>
     <string name="enable">啟用</string>
@@ -306,7 +306,7 @@
     <string name="discord_presence_footer">當曲目、播放進度或播放狀態發生變化時，卡片會隨之更新；播放停止時會清除。</string>
     <string name="discord_show_audio_quality">顯示音質</string>
     <string name="discord_show_audio_quality_subtitle">在狀態卡片上顯示 Hi-Res、無損和 Dolby 規格</string>
-    <string name="discord_sign_in_footer">登入會開啟 Discord 的登入頁面，你不會在 Dial 中輸入任何內容。</string>
+    <string name="discord_sign_in_footer">登入會開啟 Discord 的登入頁面，你不會在 Music Paglu 中輸入任何內容。</string>
     <string name="discord_token">Discord 令牌</string>
     <string name="discord_token_description">貼上你的 Discord 賬號令牌。它會在此裝置上加密儲存，且只會傳送給 Discord。</string>
     <string name="discord_token_rejected">Discord 拒絕了該令牌。</string>
@@ -398,8 +398,8 @@
     <string name="lastfm_api_key">API 金鑰</string>
     <string name="lastfm_shared_secret">共用密鑰</string>
     <string name="lastfm_own_api_description">此版本沒有 Last.fm API 帳戶。請在 last.fm/api/account/create 免費建立一個，然後在此貼上其 API 金鑰和共用密鑰。</string>
-    <string name="lastfm_browser_description">你將前往 last.fm 授權 Dial 進行 Scrobbling。你的密碼只會留在 Last.fm。</string>
-    <string name="lastfm_browser_waiting">在 last.fm 上點按「允許」，然後返回這裡。Dial 會自動完成登入。</string>
+    <string name="lastfm_browser_description">你將前往 last.fm 授權 Music Paglu 進行 Scrobbling。你的密碼只會留在 Last.fm。</string>
+    <string name="lastfm_browser_waiting">在 last.fm 上點按「允許」，然後返回這裡。Music Paglu 會自動完成登入。</string>
     <string name="lastfm_browser_sign_in">在 last.fm 上繼續</string>
     <string name="lastfm_browser_done">我已允許存取</string>
     <string name="lastfm_use_password">改用密碼</string>
@@ -473,7 +473,7 @@
     <string name="sleep_timer_custom">自訂</string>
     <string name="start_sleep_timer">開始計時</string>
     <string name="sources_no_lossless">已啟用的來源均無法提供無損音訊。新增自定義模組即可播放可用的無損檔案，而無需轉碼。</string>
-    <string name="sources_order_footer">如果某個來源沒有該曲目或無法訪問，Dial 會嘗試下一個來源。排在 YouTube 之前的來源如果返回更好的版本，可以替換其錄音。</string>
+    <string name="sources_order_footer">如果某個來源沒有該曲目或無法訪問，Music Paglu 會嘗試下一個來源。排在 YouTube 之前的來源如果返回更好的版本，可以替換其錄音。</string>
     <string name="sources_order_header">來源和外掛程式</string>
     <string name="sources_quality_capped">此連線的設定低於高品質，因此串流會被轉碼以符合該限制，下載不受影響。</string>
     <string name="jiosaavn_mismatch_warning">可能匹配到歌曲的錯誤版本。啟用風險自負。</string>
@@ -540,7 +540,7 @@
     <string name="not_enough_listening">收聽記錄還不夠多</string>
     <string name="not_enough_this_month">本月再多播放幾首歌曲即可解鎖你的 Replay。</string>
     <string name="pinned">已固定</string>
-    <string name="replay_empty_description">再多聽一會兒，Dial 就會把你的收聽記錄變成一份 Replay。</string>
+    <string name="replay_empty_description">再多聽一會兒，Music Paglu 就會把你的收聽記錄變成一份 Replay。</string>
     <string name="replay_minutes_value">%1$s</string>
     <string name="replay_mostly_around">，主要集中在%1$s左右。</string>
     <string name="saved">已儲存</string>
@@ -579,7 +579,7 @@
     <string name="webdav_subtitle">你伺服器上的音樂</string>
     <string name="webdav_not_configured">請在“來源”中連線伺服器</string>
     <string name="webdav_empty">WebDAV 伺服器上沒有找到音訊檔案。請在設定中檢查 URL。</string>
-    <string name="webdav_description">將 Dial 指向一個 WebDAV 音樂資料夾 — 你的 Nextcloud 音樂目錄或任何支援 WebDAV 的伺服器。</string>
+    <string name="webdav_description">將 Music Paglu 指向一個 WebDAV 音樂資料夾 — 你的 Nextcloud 音樂目錄或任何支援 WebDAV 的伺服器。</string>
     <string name="webdav_server_url">伺服器 URL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">斷開連線</string>
@@ -596,7 +596,7 @@
     <string name="smb_subtitle">共享資料夾中的音樂</string>
     <string name="smb_not_configured">請在“來源”中連線共享</string>
     <string name="smb_empty">SMB 共享中沒有找到音訊檔案。請在“來源”中檢查伺服器。</string>
-    <string name="smb_description">將 Dial 指向一個共享音樂資料夾 — 支援 SMB 的 NAS 或 Windows 共享。</string>
+    <string name="smb_description">將 Music Paglu 指向一個共享音樂資料夾 — 支援 SMB 的 NAS 或 Windows 共享。</string>
     <string name="smb_server_hint">nas.local 或 192.168.1.10:4445</string>
     <string name="smb_share_hint">共享名稱，例如 Music</string>
     <string name="smb_folder_hint">資料夾（可選）</string>
@@ -642,7 +642,7 @@
         <item quantity="other">%1$d 個月的收聽記錄</item>
     </plurals>
     <string name="no_local_albums">這裡還沒有任何屬於專輯或播放列表的內容。下載完整的專輯或播放列表後，它們會顯示在這裡。</string>
-    <string name="counted_on_device_with_bitchord">由 Dial 在此裝置上統計</string>
+    <string name="counted_on_device_with_bitchord">由 Music Paglu 在此裝置上統計</string>
     <string name="this_month">本月</string>
     <string name="stats_period_week">週</string>
     <string name="stats_period_month">月</string>
@@ -698,7 +698,7 @@
     <string name="listen_together_code">派對程式碼</string>
     <string name="listen_together_code_footer">讀出來或發出去。字母 O 和 I 不會用到，所以“歐”永遠是零。</string>
     <string name="copy_code">複製程式碼</string>
-    <string name="listen_together_share_text">在 Dial 上和我一起聽 — 派對程式碼 %1$s</string>
+    <string name="listen_together_share_text">在 Music Paglu 上和我一起聽 — 派對程式碼 %1$s</string>
     <string name="listen_together_now_playing">正在播放</string>
     <string name="listen_together_nothing_playing">還沒有播放任何內容</string>
     <string name="listen_together_listening">正在收聽 · %1$d / %2$d</string>
@@ -735,7 +735,7 @@
     <string name="listen_together_custom_server_dialog_message">此派對託管在外部伺服器上：\n\n%1$s\n\n要切換派對伺服器並加入派對 %2$s 嗎？</string>
     <string name="listen_together_custom_server_switch_and_join">切換並加入</string>
     <string name="listen_together_official_server_dialog_title">切換到官方伺服器？</string>
-    <string name="listen_together_official_server_dialog_message">此派對託管在 Dial 官方伺服器上。\n\n要切換回官方伺服器並加入派對 %1$s 嗎？</string>
+    <string name="listen_together_official_server_dialog_message">此派對託管在 Music Paglu 官方伺服器上。\n\n要切換回官方伺服器並加入派對 %1$s 嗎？</string>
     <string name="listen_together_switch_failed_stayed_in_party">無法加入派對：%1$s。仍留在派對 %2$s 中。</string>
     <string name="listen_together_switch_failed">無法加入派對：%1$s。</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -772,7 +772,7 @@
 
     <string name="add_addon">新增外掛</string>
 
-    <string name="add_addon_detail">將 Dial 指向你自建或獲取連結的外掛伺服器</string>
+    <string name="add_addon_detail">將 Music Paglu 指向你自建或獲取連結的外掛伺服器</string>
 
 
     <string name="advanced_options">高階選項</string>
@@ -852,12 +852,12 @@
     <string name="match_files_progress">已檢查 %1$d／%2$d</string>
     <string name="match_files_result">已配對 %1$d 首 · 待確認 %2$d 首</string>
     <string name="match_files_failed">掃描已停止。請檢查網路連線。</string>
-    <string name="match_files_access">點選即可允許 Dial 讀取你的音樂檔案</string>
+    <string name="match_files_access">點選即可允許 Music Paglu 讀取你的音樂檔案</string>
     <string name="match_files_none">沒有要配對的檔案。每個檔案都已配對。</string>
     <string name="song_fix_compare_link">作為 YT Music 上的這首歌</string>
     <string name="song_fix_compare_link_about">顯示這首歌的喜歡數和留言，並開啟它的專輯和藝人頁面。仍然播放這個檔案。</string>
     <string name="match_review">待確認的配對</string>
-    <string name="match_review_about">Dial 不確定這些配對。如果兩者是同一首歌，請點選「同一首歌」。</string>
+    <string name="match_review_about">Music Paglu 不確定這些配對。如果兩者是同一首歌，請點選「同一首歌」。</string>
     <string name="match_doubt_runtime">長度不同</string>
     <string name="match_doubt_artist">藝人不同</string>
     <string name="match_doubt_version">版本不同</string>
@@ -1020,7 +1020,7 @@
 
     <string name="source_skipped_by_quality">未在 %1$s 上使用 · 音質已設為 %2$s</string>
 
-    <string name="source_unrecognised">Dial 無法識別該連結</string>
+    <string name="source_unrecognised">Music Paglu 無法識別該連結</string>
 
     <string name="start_radio">開啟電臺</string>
 
@@ -1055,7 +1055,7 @@
 
     <string name="auto_login_title">請在手機上登入 YouTube</string>
 
-    <string name="auto_login_subtitle">在手機上開啟 Dial 以登入</string>
+    <string name="auto_login_subtitle">在手機上開啟 Music Paglu 以登入</string>
 
     <string name="auto_empty_recents_title">沒有最近播放的歌曲</string>
 
@@ -1089,7 +1089,7 @@
     <string name="smart_version_alignment">智慧音訊對齊</string>
     <string name="smart_version_alignment_subtitle">分析音訊波形，精確匹配對應的播放時刻</string>
 
-    <string name="equalizer_footer">在音訊送往系統前，於 Dial 內部調整音色。</string>
+    <string name="equalizer_footer">在音訊送往系統前，於 Music Paglu 內部調整音色。</string>
 
     <string name="equalizer_dynamic">動態</string>
 
@@ -1132,7 +1132,7 @@
 
     <string name="system_equalizer_subtitle">裝置內置的音效面板</string>
 
-    <string name="system_equalizer_footer">在 Dial 之後套用於整個音訊工作階段。同時使用時兩者效果均會套用。</string>
+    <string name="system_equalizer_footer">在 Music Paglu 之後套用於整個音訊工作階段。同時使用時兩者效果均會套用。</string>
 
     <string name="eq_preset_flat">平坦</string>
 
@@ -1259,7 +1259,7 @@
     <string name="undo">復原</string>
     <string name="could_not_undo">無法復原</string>
     <string name="hide_folder_art">在 Google 相簿中隱藏</string>
-    <string name="hide_folder_art_subtitle">以隱藏名稱儲存 Music/Dial 中的 Canvas 影片和封面，讓 Google 相簿等圖庫應用程式略過它們。你的音樂仍然可見；其他播放器將看不到這些封面。</string>
+    <string name="hide_folder_art_subtitle">以隱藏名稱儲存 Music/MusicPaglu 中的 Canvas 影片和封面，讓 Google 相簿等圖庫應用程式略過它們。你的音樂仍然可見；其他播放器將看不到這些封面。</string>
     <string name="hide_folder_art_needs_export">僅適用於匯出的下載。請先開啟「匯出相容的下載」。</string>
     <string name="logging_notification_channel">記錄</string>
     <string name="logging_notification_title">記錄已開啟</string>
@@ -1404,8 +1404,8 @@
     <string name="version_switch_in_party">所有人聽同一版本</string>
     <string name="bit_perfect_output">位元完美輸出</string>
     <string name="bit_perfect_bypassed_footer">位元完美輸出已就緒，因此變灰的設定會被略過，也不會要求 Dolby Atmos 版本。中斷 DAC 連線或關閉此模式後，它們會恢復運作。</string>
-    <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、Automix、播放速度和 Dial 的音量都會被略過。</string>
-    <string name="bit_perfect_mode_off_subtitle">音訊會經過 Android 的混音器和 Dial 的音效。</string>
+    <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、Automix、播放速度和 Music Paglu 的音量都會被略過。</string>
+    <string name="bit_perfect_mode_off_subtitle">音訊會經過 Android 的混音器和 Music Paglu 的音效。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 會以每首曲目本身的取樣率和位元深度開啟 DAC，不進行混音或重新取樣。</string>
     <string name="bit_perfect_requires_android_14">需要 Android 14 或以上版本</string>
@@ -1413,13 +1413,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">適用於內建 DAC 的音樂播放器。以每首曲目本身的取樣率獨佔開啟耳機或線路輸出。並非所有裝置都允許獨佔模式。</string>
     <string name="bit_perfect_requires_android_8_1">需要 Android 8.1 或以上版本</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC（直接驅動）</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Dial 可在任何 Android 版本上直接驅動 DAC，並在 DAC 上設定音量。需要 USB 權限。聲音可能比一般輸出大得多。</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Music Paglu 可在任何 Android 版本上直接驅動 DAC，並在 DAC 上設定音量。需要 USB 權限。聲音可能比一般輸出大得多。</string>
     <string name="dac_volume">DAC 音量</string>
     <string name="dac_volume_subtitle">在 DAC 本身設定；音樂資料不會被縮放</string>
     <string name="usb_allow_fixed_volume">允許沒有音量控制的 DAC</string>
     <string name="usb_allow_fixed_volume_subtitle">否則這類 DAC 會透過一般輸出播放</string>
     <string name="usb_allow_fixed_volume_confirm_title">以滿刻度播放？</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Dial 無法設定這類 DAC 的音量，因此會以滿刻度播放，只有 DAC 本身的旋鈕（如果有）才能控制響度。使用靈敏的耳機時，聲音可能大到危險。</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Music Paglu 無法設定這類 DAC 的音量，因此會以滿刻度播放，只有 DAC 本身的旋鈕（如果有）才能控制響度。使用靈敏的耳機時，聲音可能大到危險。</string>
     <string name="convert_for_limited_dac">為低規格 DAC 轉換</string>
     <string name="convert_for_limited_dac_subtitle">將超出 DAC 上限的曲目轉換為其支援的最高格式。曲目可能需要更久才能開始播放，且相對原始音訊不再是位元完美。</string>
     <string name="bit_perfect_confirm_title">開啟位元完美輸出？</string>
@@ -1509,7 +1509,7 @@
     <string name="episode_filter_played">已播放</string>
     <string name="episode_filter_none">此篩選條件下沒有單集。</string>
     <string name="spotify_dial_seeds">Spotify 推薦依據</string>
-    <string name="spotify_dial_seeds_plays">Dial 中的播放</string>
+    <string name="spotify_dial_seeds_plays">Music Paglu 中的播放</string>
     <string name="spotify_dial_seeds_top">Spotify 常聽</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">免費</string>
@@ -1532,8 +1532,8 @@
     <string name="top_bar_blur">頂端列下方模糊</string>
     <string name="canvas_cover_thumbnail">Canvas 播放時在標題旁顯示封面</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas 播放時，專輯封面會以小圖顯示在歌曲名稱旁。</string>
-    <string name="downloads_kept_private">下載內容保存在 Dial 內</string>
-    <string name="addon_disclaimer">Dial 不提供、不認可，也不支援任何第三方外掛程式。</string>
+    <string name="downloads_kept_private">下載內容保存在 Music Paglu 內</string>
+    <string name="addon_disclaimer">Music Paglu 不提供、不認可，也不支援任何第三方外掛程式。</string>
     <string name="ui_flip">介面反轉</string>
     <string name="ui_flip_subtitle">在明亮的封面上，文字和按鈕會變暗</string>
     <string name="toggle_visibility">顯示內容</string>
@@ -1557,7 +1557,7 @@
     <string name="monochrome_copy">將我的 YouTube Music 媒體庫複製到 Monochrome</string>
     <string name="monochrome_copy_summary">複製你喜歡的歌曲和播放清單。再次複製只會加入缺少的歌曲。</string>
     <string name="monochrome_copy_confirm_title">複製你的媒體庫？</string>
-    <string name="monochrome_copy_confirm_body">Dial 會在 Monochrome 上尋找每首喜歡的歌曲和播放清單中的歌曲，並加入你的 Monochrome 帳號。Dial 不會刪除任何內容。這可能需要幾分鐘。</string>
+    <string name="monochrome_copy_confirm_body">Music Paglu 會在 Monochrome 上尋找每首喜歡的歌曲和播放清單中的歌曲，並加入你的 Monochrome 帳號。Music Paglu 不會刪除任何內容。這可能需要幾分鐘。</string>
     <string name="monochrome_copy_start">複製</string>
     <string name="monochrome_copy_loading">正在讀取 YouTube Music 媒體庫…</string>
     <string name="monochrome_copy_matching">正在尋找歌曲：%1$d / %2$d</string>
@@ -1566,15 +1566,15 @@
     <string name="monochrome_copy_unmatched">Monochrome 上找不到 %1$d 首歌曲：</string>
     <string name="monochrome_copy_failed">複製已停止：%1$s</string>
     <string name="monochrome_like_sync">同步喜歡</string>
-    <string name="monochrome_like_sync_summary">在 Dial、Monochrome 或 Spotify 上喜歡一首歌時，Dial 會在所有平台上喜歡它。</string>
+    <string name="monochrome_like_sync_summary">在 Music Paglu、Monochrome 或 Spotify 上喜歡一首歌時，Music Paglu 會在所有平台上喜歡它。</string>
     <string name="monochrome_sync_now">立即同步</string>
     <string name="monochrome_last_sync">上次同步：%1$s</string>
     <string name="monochrome_never_synced">尚未同步</string>
     <string name="monochrome_last_error">上次錯誤：%1$s</string>
     <string name="monochrome_syncing">正在同步…</string>
     <string name="monochrome_social_failed">登入失敗：%1$s</string>
-    <string name="spotify_likes_in">將 Spotify 的喜歡帶到 Dial</string>
-    <string name="spotify_likes_in_summary">在 Spotify 上喜歡一首歌時，Dial 也會在 YouTube Music 上喜歡它。</string>
+    <string name="spotify_likes_in">將 Spotify 的喜歡帶到 Music Paglu</string>
+    <string name="spotify_likes_in_summary">在 Spotify 上喜歡一首歌時，Music Paglu 也會在 YouTube Music 上喜歡它。</string>
     <string name="bluetooth_delay">藍牙延遲</string>
     <string name="bluetooth_delay_subtitle">使用藍牙耳機時，影片和歌詞等待聲音的時間。若聲音比畫面遲，請調長。</string>
     <string name="bluetooth_delay_auto">自動</string>
@@ -1583,7 +1583,7 @@
     <string name="unblock_artist">解除封鎖藝人</string>
     <string name="artist_blocked">已封鎖 %1$s</string>
     <string name="artist_unblocked">已解除封鎖 %1$s</string>
-    <string name="download_canvases_subtitle">需要授予 Dial 完整檔案存取權，先可以將影片檔放入「音樂」資料夾。</string>
+    <string name="download_canvases_subtitle">需要授予 Music Paglu 完整檔案存取權，先可以將影片檔放入「音樂」資料夾。</string>
     <string name="app_icon_color_glass">玻璃</string>
     <string name="app_font">字型</string>
     <string name="app_font_classic">經典</string>
@@ -1726,30 +1726,30 @@
     <string name="fx_lock_desc">一律套用到這首歌</string>
     <string name="fx_chain_desc">在歌曲之間保留</string>
     <string name="add_likes_to_library">將喜歡的歌曲新增到資料庫</string>
-    <string name="add_likes_to_library_subtitle">當你喜歡一首歌時，Dial 也會將其新增到你的 YouTube Music 資料庫。取消喜歡時，Dial 會將其移除。</string>
+    <string name="add_likes_to_library_subtitle">當你喜歡一首歌時，Music Paglu 也會將其新增到你的 YouTube Music 資料庫。取消喜歡時，Music Paglu 會將其移除。</string>
     <string name="song_added_to_library">已新增到資料庫</string>
     <string name="song_removed_from_library">已從資料庫中移除</string>
     <string name="song_library_change_failed">無法變更音樂庫</string>
     <string name="sync_likes_to_library">將喜歡的歌曲同步到資料庫</string>
     <string name="sync_likes_to_library_subtitle">將你在 YouTube Music、Spotify、Plex 和 Jellyfin 上喜歡的歌曲新增到 YouTube Music 資料庫。</string>
-    <string name="sync_likes_confirm">Dial 會尋找你在 YouTube Music、Spotify、Plex 和 Jellyfin 上喜歡的歌曲，然後將它們新增到你的 YouTube Music 資料庫。Dial 不會移除歌曲或喜歡。對於 Plex 和 Jellyfin，Dial 只使用比對掃描找到的歌曲。長清單可能需要很多分鐘。同步期間你可以關閉這個畫面。</string>
+    <string name="sync_likes_confirm">Music Paglu 會尋找你在 YouTube Music、Spotify、Plex 和 Jellyfin 上喜歡的歌曲，然後將它們新增到你的 YouTube Music 資料庫。Music Paglu 不會移除歌曲或喜歡。對於 Plex 和 Jellyfin，Music Paglu 只使用比對掃描找到的歌曲。長清單可能需要很多分鐘。同步期間你可以關閉這個畫面。</string>
     <string name="sync_likes_start">開始</string>
     <string name="sync_likes_reading_library">正在讀取你的 YouTube Music 資料庫。</string>
     <string name="sync_likes_reading">正在讀取 %1$s 上喜歡的歌曲。</string>
     <string name="sync_likes_checking">正在檢查 %1$s：%2$d / %3$d</string>
-    <string name="sync_likes_waiting">要求過多。Dial 會等待後重試。</string>
+    <string name="sync_likes_waiting">要求過多。Music Paglu 會等待後重試。</string>
     <string name="sync_likes_totals">已新增：%1$d。已在資料庫中：%2$d。找不到：%3$d。失敗：%4$d。</string>
     <string name="sync_likes_source_result">%1$s：已新增 %2$d，已在資料庫中 %3$d，找不到 %4$d，失敗 %5$d。</string>
-    <string name="sync_likes_source_read_failed">%1$s：Dial 無法讀取喜歡的歌曲。</string>
+    <string name="sync_likes_source_read_failed">%1$s：Music Paglu 無法讀取喜歡的歌曲。</string>
     <string name="sync_likes_done">同步已完成。</string>
-    <string name="sync_likes_cancelled">你已停止同步。Dial 新增的歌曲會保留在資料庫中。</string>
+    <string name="sync_likes_cancelled">你已停止同步。Music Paglu 新增的歌曲會保留在資料庫中。</string>
     <string name="sync_likes_too_many_errors">錯誤過多，同步已停止。請稍後再試。</string>
     <string name="sync_likes_toast_errors">同步停止：錯誤過多</string>
     <string name="sync_likes_sign_in">請先登入 YouTube Music。</string>
     <string name="sync_likes_toast_done">喜歡的歌曲已同步，新增 %1$d 首</string>
     <string name="sync_likes_results_title">同步結果</string>
-    <string name="sync_likes_results_about">Dial 無法新增這些歌曲。點按歌曲即可在 YouTube Music 中搜尋並選擇配對。重新掃描只會再次檢查這些歌曲。</string>
-    <string name="sync_likes_results_empty">沒有可顯示的歌曲。Dial 已新增找到的所有歌曲。</string>
+    <string name="sync_likes_results_about">Music Paglu 無法新增這些歌曲。點按歌曲即可在 YouTube Music 中搜尋並選擇配對。重新掃描只會再次檢查這些歌曲。</string>
+    <string name="sync_likes_results_empty">沒有可顯示的歌曲。Music Paglu 已新增找到的所有歌曲。</string>
     <string name="sync_likes_sync_again">再次同步所有喜歡的歌曲</string>
     <string name="sync_likes_missed_no_match">無配對</string>
     <string name="sync_likes_missed_failed">失敗</string>

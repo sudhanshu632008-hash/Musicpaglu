@@ -185,7 +185,7 @@
     <string name="cancel_all">Tümünü iptal et</string>
     <string name="language">Dil</string>
     <string name="app_language">Uygulama dili</string>
-    <string name="app_language_description">Dial tarafından kullanılan dili seçin.</string>
+    <string name="app_language_description">Music Paglu tarafından kullanılan dili seçin.</string>
     <string name="english">İngilizce</string>
     <string name="spanish">İspanyolca</string>
     <string name="french">Fransızca</string>
@@ -308,12 +308,12 @@
     <string name="high_performance_active">%1$d Hz istendi. Android gerektiğinde bunu düşürebilir.</string>
     <string name="beta">Beta</string>
     <string name="refresh_rate">Yenileme hızı</string>
-    <string name="high_performance_battery_needed">Dial\'ın pil kullanımını Sınırsız olarak ayarlayın. Ayarları açmak için buraya dokunun.</string>
+    <string name="high_performance_battery_needed">Music Paglu\'ın pil kullanımını Sınırsız olarak ayarlayın. Ayarları açmak için buraya dokunun.</string>
     <string name="disable_haptics">Dokunsal geri bildirimi kapat</string>
-    <string name="disable_haptics_subtitle">Dial\'daki tüm titreşimleri durdurur</string>
+    <string name="disable_haptics_subtitle">Music Paglu\'daki tüm titreşimleri durdurur</string>
     <string name="hide_ai_music">Yapay zekâ müziğini gizle</string>
     <string name="hide_ai_music_subtitle" formatted="false">Bilinen yapay zekâ sanatçılarının şarkılarını arama, Ana Sayfa, mix ve radyodan kaldırır. Bu filtre yüzde 100 etkili değildir.</string>
-    <string name="hide_ai_music_sources">Listeler: Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Dial listeleri günde bir kez günceller.</string>
+    <string name="hide_ai_music_sources">Listeler: Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Music Paglu listeleri günde bir kez günceller.</string>
     <string name="static_background">Sabit arka plan renkleri</string>
     <string name="static_background_subtitle">Ortam arka planının renklerini korur, ancak hareketini durdurur</string>
     <string name="enable">Etkinleştir</string>
@@ -349,7 +349,7 @@
     <string name="discord_presence_footer">Parça, konum veya çalma durumu değiştiğinde kart güncellenir. Çalma durduğunda temizlenir.</string>
     <string name="discord_show_audio_quality">Ses kalitesini göster</string>
     <string name="discord_show_audio_quality_subtitle">Durum kartında Hi-Res, kayıpsız ve Dolby bilgileri</string>
-    <string name="discord_sign_in_footer">Giriş yapmak Discord\'un giriş sayfasını açar. Dial\'a hiçbir şey yazılmaz.</string>
+    <string name="discord_sign_in_footer">Giriş yapmak Discord\'un giriş sayfasını açar. Music Paglu\'a hiçbir şey yazılmaz.</string>
     <string name="discord_token">Discord belirteci</string>
     <string name="discord_token_description">Discord hesap belirtecinizi yapıştırın. Bu cihazda şifreli kalır ve yalnızca Discord\'a gönderilir.</string>
     <string name="discord_token_rejected">Discord bu belirteci reddetti.</string>
@@ -386,7 +386,7 @@
     <string name="starting">Başlatılıyor</string>
     <string name="start_radio">Radyoyu başlat</string>
     <string name="radio_started">%1$s radyosu başlatıldı</string>
-    <string name="saved_to_bitchord_folder">Müzik/Dial klasörüne kaydedildi</string>
+    <string name="saved_to_bitchord_folder">Müzik/MusicPaglu klasörüne kaydedildi</string>
     <string name="nothing_downloading">İndirilen bir şey yok</string>
     <string name="nothing_to_explore">Şu anda keşfedilecek bir şey yok</string>
     <string name="no_youtube_music_results">YouTube Music\'ten sonuç yok</string>
@@ -452,8 +452,8 @@
     <string name="lastfm_api_key">API anahtarı</string>
     <string name="lastfm_shared_secret">Paylaşılan gizli anahtar</string>
     <string name="lastfm_own_api_description">Bu sürümde Last.fm API hesabı yok. last.fm/api/account/create adresinden ücretsiz oluşturup API anahtarını ve paylaşılan gizli anahtarı buraya yapıştırın.</string>
-    <string name="lastfm_browser_description">Dial\'ın scrobble yapmasına izin vermek için last.fm\'e yönlendirileceksiniz. Şifreniz Last.fm\'de kalır.</string>
-    <string name="lastfm_browser_waiting">last.fm\'de İzin Ver\'e dokunun, sonra buraya dönün. Dial girişi kendisi tamamlar.</string>
+    <string name="lastfm_browser_description">Music Paglu\'ın scrobble yapmasına izin vermek için last.fm\'e yönlendirileceksiniz. Şifreniz Last.fm\'de kalır.</string>
+    <string name="lastfm_browser_waiting">last.fm\'de İzin Ver\'e dokunun, sonra buraya dönün. Music Paglu girişi kendisi tamamlar.</string>
     <string name="lastfm_browser_sign_in">last.fm\'de devam et</string>
     <string name="lastfm_browser_done">Erişime izin verdim</string>
     <string name="lastfm_use_password">Bunun yerine şifre kullan</string>
@@ -529,7 +529,7 @@
     <string name="sleep_timer_custom">Özel</string>
     <string name="start_sleep_timer">Zamanlayıcıyı başlat</string>
     <string name="sources_no_lossless">Etkin hiçbir kaynak kayıpsız ses sağlayamıyor. Yeniden kodlama yapmadan mevcut kayıpsız dosyaları çalmak için özel bir modül ekleyin.</string>
-    <string name="sources_order_footer">Bir kaynakta parça yoksa veya ulaşılamıyorsa Dial bir sonrakini dener. YouTube üzerindeki kaynaklar daha iyi bir sürüm döndürdüklerinde onun kaydının yerini alabilir.</string>
+    <string name="sources_order_footer">Bir kaynakta parça yoksa veya ulaşılamıyorsa Music Paglu bir sonrakini dener. YouTube üzerindeki kaynaklar daha iyi bir sürüm döndürdüklerinde onun kaydının yerini alabilir.</string>
     <string name="sources_order_header">Kaynaklar ve eklentiler</string>
     <string name="sources_quality_capped">Bu bağlantı Yüksek kalitenin altına ayarlandığından, akışlar bu sınıra uyacak şekilde yeniden kodlanır. İndirmeler etkilenmez.</string>
     <string name="jiosaavn_mismatch_warning">Bir şarkının yanlış sürümünü eşleştirebilir. Riski sana ait olmak üzere etkinleştir.</string>
@@ -597,7 +597,7 @@
     <string name="not_enough_listening">Henüz yeterli dinleme yok</string>
     <string name="not_enough_this_month">Replay\'ini açmak için bu ay birkaç şarkı daha çal.</string>
     <string name="pinned">Sabitlendi</string>
-    <string name="replay_empty_description">Biraz daha dinle, Dial geçmişini bir Replay\'e dönüştürsün.</string>
+    <string name="replay_empty_description">Biraz daha dinle, Music Paglu geçmişini bir Replay\'e dönüştürsün.</string>
     <string name="replay_minutes_value">%1$s</string>
     <string name="replay_mostly_around">, çoğunlukla %1$s civarında.</string>
     <string name="saved">Kaydedildi</string>
@@ -637,7 +637,7 @@
     <string name="webdav_subtitle">Sunucundaki müzikler</string>
     <string name="webdav_not_configured">Kaynaklar bölümünden bir sunucu bağla</string>
     <string name="webdav_empty">WebDAV sunucusunda ses dosyası bulunamadı. Ayarlar\'daki URL\'yi kontrol et.</string>
-    <string name="webdav_description">Dial\'ı bir WebDAV müzik klasörüne yönlendir — Nextcloud müzik dizinin ya da WebDAV destekleyen herhangi bir sunucu.</string>
+    <string name="webdav_description">Music Paglu\'ı bir WebDAV müzik klasörüne yönlendir — Nextcloud müzik dizinin ya da WebDAV destekleyen herhangi bir sunucu.</string>
     <string name="webdav_server_url">Sunucu URL\'si</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Bağlantıyı kes</string>
@@ -654,7 +654,7 @@
     <string name="smb_subtitle">Paylaşılan klasördeki müzikler</string>
     <string name="smb_not_configured">Kaynaklar bölümünden bir paylaşım bağla</string>
     <string name="smb_empty">SMB paylaşımında ses dosyası bulunamadı. Kaynaklar\'daki sunucuyu kontrol et.</string>
-    <string name="smb_description">Dial\'ı paylaşılan bir müzik klasörüne yönlendir — SMB kullanan bir NAS ya da Windows paylaşımı.</string>
+    <string name="smb_description">Music Paglu\'ı paylaşılan bir müzik klasörüne yönlendir — SMB kullanan bir NAS ya da Windows paylaşımı.</string>
     <string name="smb_server_hint">nas.local veya 192.168.1.10:4445</string>
     <string name="smb_share_hint">Paylaşım adı, ör. Music</string>
     <string name="smb_folder_hint">Klasör (isteğe bağlı)</string>
@@ -702,7 +702,7 @@
         <item quantity="other">%1$d aylık dinleme</item>
     </plurals>
     <string name="no_local_albums">Burada henüz bir albüme veya çalma listesine ait bir şey yok. Tam bir albüm veya çalma listesi indir, burada görünecek.</string>
-    <string name="counted_on_device_with_bitchord">Bu cihazda Dial ile sayıldı</string>
+    <string name="counted_on_device_with_bitchord">Bu cihazda Music Paglu ile sayıldı</string>
     <string name="this_month">Bu ay</string>
     <string name="stats_period_week">Hafta</string>
     <string name="stats_period_month">Ay</string>
@@ -775,7 +775,7 @@
     <string name="listen_together_code">Parti kodu</string>
     <string name="listen_together_code_footer">Yüksek sesle oku ya da gönder. O ve I harfleri kullanılmaz, yani bir “o” her zaman sıfırdır.</string>
     <string name="copy_code">Kodu kopyala</string>
-    <string name="listen_together_share_text">Dial’da benimle dinle — parti kodu %1$s</string>
+    <string name="listen_together_share_text">Music Paglu’da benimle dinle — parti kodu %1$s</string>
     <string name="listen_together_now_playing">Şu an çalıyor</string>
     <string name="listen_together_nothing_playing">Henüz bir şey çalmıyor</string>
     <string name="listen_together_listening">Dinliyor · %1$d / %2$d</string>
@@ -812,7 +812,7 @@
     <string name="listen_together_custom_server_dialog_message">Bu parti harici bir sunucuda barındırılıyor:\n\n%1$s\n\nParti sunucunu değiştirip %2$s partisine katılmak istiyor musun?</string>
     <string name="listen_together_custom_server_switch_and_join">Değiştir ve katıl</string>
     <string name="listen_together_official_server_dialog_title">Resmi sunucuya geçilsin mi?</string>
-    <string name="listen_together_official_server_dialog_message">Bu parti resmi Dial sunucusunda barındırılıyor.\n\nResmi sunucuya geri dönüp %1$s partisine katılmak istiyor musun?</string>
+    <string name="listen_together_official_server_dialog_message">Bu parti resmi Music Paglu sunucusunda barındırılıyor.\n\nResmi sunucuya geri dönüp %1$s partisine katılmak istiyor musun?</string>
     <string name="listen_together_switch_failed_stayed_in_party">Partiye katılınamadı: %1$s. %2$s partisinde kalmaya devam ediyorsun.</string>
     <string name="listen_together_switch_failed">Partiye katılınamadı: %1$s.</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -839,7 +839,7 @@
 
     <string name="add_addon">Eklenti ekle</string>
 
-    <string name="add_addon_detail">Dial\'ı barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin</string>
+    <string name="add_addon_detail">Music Paglu\'ı barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin</string>
 
 
     <string name="advanced_options">Gelişmiş seçenekler</string>
@@ -879,12 +879,12 @@
     <string name="match_files_progress">%2$d dosyadan %1$d tanesi denetlendi</string>
     <string name="match_files_result">%1$d eşleşti · %2$d denetlenecek</string>
     <string name="match_files_failed">Tarama durdu. Bağlantıyı denetleyin.</string>
-    <string name="match_files_access">Dial uygulamasının müzik dosyalarınızı okuması için dokunun</string>
+    <string name="match_files_access">Music Paglu uygulamasının müzik dosyalarınızı okuması için dokunun</string>
     <string name="match_files_none">Eşleştirilecek dosya yok. Her dosya eşleşti.</string>
     <string name="song_fix_compare_link">Bu YT Music şarkısı olarak kullan</string>
     <string name="song_fix_compare_link_about">Beğenilerini ve yorumlarını gösterir, albüm ve sanatçı sayfalarını açar. Dosya çalmaya devam eder.</string>
     <string name="match_review">Denetlenecek eşleşmeler</string>
-    <string name="match_review_about">Dial bunlardan emin değil. İkisi aynıysa \"Aynı şarkı\" seçeneğine dokunun.</string>
+    <string name="match_review_about">Music Paglu bunlardan emin değil. İkisi aynıysa \"Aynı şarkı\" seçeneğine dokunun.</string>
     <string name="match_doubt_runtime">Farklı süre</string>
     <string name="match_doubt_artist">Farklı sanatçı</string>
     <string name="match_doubt_version">Farklı sürüm</string>
@@ -994,7 +994,7 @@
 
     <string name="sort_library">Sırala</string>
 
-    <string name="source_unrecognised">Dial bu bağlantıyı tanıyamadı</string>
+    <string name="source_unrecognised">Music Paglu bu bağlantıyı tanıyamadı</string>
 
     <string name="source_skipped_by_quality">%1$s üzerinde kullanılmıyor · kalite %2$s olarak ayarlandı</string>
 
@@ -1027,7 +1027,7 @@
 
     <string name="auto_login_title">Telefonunuzda YouTube\'a giriş yapın</string>
 
-    <string name="auto_login_subtitle">Giriş yapmak için telefonunuzda Dial\'u açın</string>
+    <string name="auto_login_subtitle">Giriş yapmak için telefonunuzda Music Paglu\'u açın</string>
 
     <string name="auto_empty_recents_title">Son çalınan şarkı yok</string>
 
@@ -1061,7 +1061,7 @@
     <string name="smart_version_alignment">Akıllı ses hizalama</string>
     <string name="smart_version_alignment_subtitle">Tam karşılık gelen çalma anını bulmak için ses dalga biçimlerini analiz eder</string>
 
-    <string name="equalizer_footer">Dial içindeki sesi, sisteme ulaşmadan önce şekillendirir.</string>
+    <string name="equalizer_footer">Music Paglu içindeki sesi, sisteme ulaşmadan önce şekillendirir.</string>
 
     <string name="equalizer_dynamic">Dinamik</string>
 
@@ -1104,7 +1104,7 @@
 
     <string name="system_equalizer_subtitle">Cihazınızın kendi paneli</string>
 
-    <string name="system_equalizer_footer">Dial\'ınkinden sonra, tüm ses oturumunda çalışır. İkisini birden kullanmak ikisini de uygular.</string>
+    <string name="system_equalizer_footer">Music Paglu\'ınkinden sonra, tüm ses oturumunda çalışır. İkisini birden kullanmak ikisini de uygular.</string>
 
     <string name="eq_preset_flat">Düz</string>
 
@@ -1233,7 +1233,7 @@
     <string name="undo">Geri al</string>
     <string name="could_not_undo">Geri alınamadı</string>
     <string name="hide_folder_art">Google Fotoğraflar\'dan gizle</string>
-    <string name="hide_folder_art_subtitle">Music/Dial içindeki Canvas videolarını ve kapakları gizli adlarla kaydeder, böylece Google Fotoğraflar gibi galeri uygulamaları bunları atlar. Müziğiniz görünür kalır; diğer oynatıcılar bu kapakları görmez.</string>
+    <string name="hide_folder_art_subtitle">Music/MusicPaglu içindeki Canvas videolarını ve kapakları gizli adlarla kaydeder, böylece Google Fotoğraflar gibi galeri uygulamaları bunları atlar. Müziğiniz görünür kalır; diğer oynatıcılar bu kapakları görmez.</string>
     <string name="hide_folder_art_needs_export">Yalnızca dışa aktarılan indirmeler için. Önce Uyumlu İndirmeleri Dışa Aktar\'ı açın.</string>
     <string name="logging_notification_channel">Günlük kaydı</string>
     <string name="logging_notification_title">Günlük kaydı açık</string>
@@ -1381,8 +1381,8 @@
     <string name="version_switch_in_party">Herkes için aynı sürüm</string>
     <string name="bit_perfect_output">Bit-perfect çıkış</string>
     <string name="bit_perfect_bypassed_footer">Bit-perfect çıkış hazır, bu nedenle soluk ayarlar atlanır ve Dolby Atmos sürümleri istenmez. DAC çıkarıldığında veya mod kapatıldığında yeniden çalışırlar.</string>
-    <string name="bit_perfect_sheet_warning">Parçayı DAC\'a değiştirmeden gönderir. Ekolayzır, ses yüksekliği normalleştirme, çapraz geçiş, Automix, çalma hızı ve Dial\'ın ses düzeyi atlanır.</string>
-    <string name="bit_perfect_mode_off_subtitle">Ses, Android\'in mikseri ve Dial\'ın efektlerinden geçer.</string>
+    <string name="bit_perfect_sheet_warning">Parçayı DAC\'a değiştirmeden gönderir. Ekolayzır, ses yüksekliği normalleştirme, çapraz geçiş, Automix, çalma hızı ve Music Paglu\'ın ses düzeyi atlanır.</string>
+    <string name="bit_perfect_mode_off_subtitle">Ses, Android\'in mikseri ve Music Paglu\'ın efektlerinden geçer.</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14, DAC\'ı her parçanın kendi hızında ve bit derinliğinde, miksleme veya yeniden örnekleme olmadan açar.</string>
     <string name="bit_perfect_requires_android_14">Android 14 veya üstü gerekir</string>
@@ -1390,13 +1390,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Kendi DAC\'ı olan müzik çalarlar için. Kulaklık veya hat çıkışını her parçanın kendi hızında özel olarak açar. Her cihaz özel moda izin vermez.</string>
     <string name="bit_perfect_requires_android_8_1">Android 8.1 veya üstü gerekir</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC (doğrudan sürücü)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Dial, DAC\'ı her Android sürümünde kendisi yönetir ve ses düzeyini DAC üzerinde ayarlar. USB izni ister. Normal çıkıştan çok daha yüksek ses verebilir.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Music Paglu, DAC\'ı her Android sürümünde kendisi yönetir ve ses düzeyini DAC üzerinde ayarlar. USB izni ister. Normal çıkıştan çok daha yüksek ses verebilir.</string>
     <string name="dac_volume">DAC ses düzeyi</string>
     <string name="dac_volume_subtitle">DAC\'ın kendisinde ayarlanır; müzik ölçeklenmez</string>
     <string name="usb_allow_fixed_volume">Ses kontrolü olmayan DAC\'lara izin ver</string>
     <string name="usb_allow_fixed_volume_subtitle">Aksi takdirde böyle bir DAC normal çıkıştan çalar</string>
     <string name="usb_allow_fixed_volume_confirm_title">Tam ölçekte çalınsın mı?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Dial bu tür bir DAC\'ın ses düzeyini ayarlayamaz, bu yüzden tam ölçekte çalar ve yalnızca varsa DAC\'ın kendi düğmesi ses düzeyini denetler. Hassas kulaklıklarla tehlikeli derecede yüksek olabilir.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Music Paglu bu tür bir DAC\'ın ses düzeyini ayarlayamaz, bu yüzden tam ölçekte çalar ve yalnızca varsa DAC\'ın kendi düğmesi ses düzeyini denetler. Hassas kulaklıklarla tehlikeli derecede yüksek olabilir.</string>
     <string name="convert_for_limited_dac">Düşük özellikli DAC\'lar için dönüştür</string>
     <string name="convert_for_limited_dac_subtitle">DAC\'ınızın sınırını aşan parçaları en yüksek biçimine dönüştürür. Parçaların başlaması daha uzun sürebilir ve özgün kayda göre bit-perfect olmaz.</string>
     <string name="bit_perfect_confirm_title">Bit-perfect çıkış açılsın mı?</string>
@@ -1486,7 +1486,7 @@
     <string name="episode_filter_played">Oynatıldı</string>
     <string name="episode_filter_none">Bu filtrede bölüm yok.</string>
     <string name="spotify_dial_seeds">Spotify önerilerinin kaynağı</string>
-    <string name="spotify_dial_seeds_plays">Dial\'daki dinlemeler</string>
+    <string name="spotify_dial_seeds_plays">Music Paglu\'daki dinlemeler</string>
     <string name="spotify_dial_seeds_top">Spotify Top</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">Ücretsiz</string>
@@ -1509,8 +1509,8 @@
     <string name="top_bar_blur">Üst çubuğun altında bulanıklık</string>
     <string name="canvas_cover_thumbnail">Canvas üzerinde başlığın yanında kapak</string>
     <string name="canvas_cover_thumbnail_subtitle">Bir Canvas oynatılırken albüm kapağı şarkı adının yanında küçük olarak gösterilir.</string>
-    <string name="downloads_kept_private">İndirilenler Dial içinde kalır</string>
-    <string name="addon_disclaimer">Dial üçüncü taraf eklentileri sağlamaz, önermez ve desteklemez.</string>
+    <string name="downloads_kept_private">İndirilenler Music Paglu içinde kalır</string>
+    <string name="addon_disclaimer">Music Paglu üçüncü taraf eklentileri sağlamaz, önermez ve desteklemez.</string>
     <string name="ui_flip">Arayüz çevirme</string>
     <string name="ui_flip_subtitle">Açık renkli bir kapağın üzerinde metin ve düğmeler koyulaşır</string>
     <string name="toggle_visibility">Görünürlük</string>
@@ -1534,7 +1534,7 @@
     <string name="monochrome_copy">YouTube Music kitaplığımı Monochrome\'a kopyala</string>
     <string name="monochrome_copy_summary">Beğendiğiniz şarkıları ve çalma listelerini kopyalar. İkinci kopya yalnızca eksik şarkıları ekler.</string>
     <string name="monochrome_copy_confirm_title">Kitaplığınız kopyalansın mı?</string>
-    <string name="monochrome_copy_confirm_body">Dial, beğenilen her şarkıyı ve her çalma listesi şarkısını Monochrome\'da bulur ve Monochrome hesabınıza ekler. Dial hiçbir şeyi silmez. Bu birkaç dakika sürebilir.</string>
+    <string name="monochrome_copy_confirm_body">Music Paglu, beğenilen her şarkıyı ve her çalma listesi şarkısını Monochrome\'da bulur ve Monochrome hesabınıza ekler. Music Paglu hiçbir şeyi silmez. Bu birkaç dakika sürebilir.</string>
     <string name="monochrome_copy_start">Kopyala</string>
     <string name="monochrome_copy_loading">YouTube Music kitaplığınız okunuyor…</string>
     <string name="monochrome_copy_matching">Şarkılar aranıyor: %1$d / %2$d</string>
@@ -1543,15 +1543,15 @@
     <string name="monochrome_copy_unmatched">Monochrome\'da %1$d şarkı için eşleşme yok:</string>
     <string name="monochrome_copy_failed">Kopyalama durdu: %1$s</string>
     <string name="monochrome_like_sync">Beğeni eşitleme</string>
-    <string name="monochrome_like_sync_summary">Dial\'da, Monochrome\'da veya Spotify\'da bir şarkıyı beğendiğinizde Dial onu hepsinde beğenir.</string>
+    <string name="monochrome_like_sync_summary">Music Paglu\'da, Monochrome\'da veya Spotify\'da bir şarkıyı beğendiğinizde Music Paglu onu hepsinde beğenir.</string>
     <string name="monochrome_sync_now">Şimdi eşitle</string>
     <string name="monochrome_last_sync">Son eşitleme: %1$s</string>
     <string name="monochrome_never_synced">Henüz eşitlenmedi</string>
     <string name="monochrome_last_error">Son hata: %1$s</string>
     <string name="monochrome_syncing">Eşitleniyor…</string>
     <string name="monochrome_social_failed">Oturum açılamadı: %1$s</string>
-    <string name="spotify_likes_in">Spotify beğenilerini Dial\'a getir</string>
-    <string name="spotify_likes_in_summary">Spotify\'da bir şarkıyı beğendiğinizde Dial onu YouTube Music\'te de beğenir.</string>
+    <string name="spotify_likes_in">Spotify beğenilerini Music Paglu\'a getir</string>
+    <string name="spotify_likes_in_summary">Spotify\'da bir şarkıyı beğendiğinizde Music Paglu onu YouTube Music\'te de beğenir.</string>
     <string name="bluetooth_delay">Bluetooth gecikmesi</string>
     <string name="bluetooth_delay_subtitle">Bluetooth kulaklıkta videonun ve şarkı sözlerinin sesi ne kadar beklediği. Ses görüntüden sonra geliyorsa artırın.</string>
     <string name="bluetooth_delay_auto">Otomatik</string>
@@ -1560,7 +1560,7 @@
     <string name="unblock_artist">Sanatçının engelini kaldır</string>
     <string name="artist_blocked">%1$s engellendi</string>
     <string name="artist_unblocked">%1$s engeli kaldırıldı</string>
-    <string name="download_canvases_subtitle">Videoları Müzik klasörüne koymak için Dial\'a tam dosya erişimi vermek gerekir.</string>
+    <string name="download_canvases_subtitle">Videoları Müzik klasörüne koymak için Music Paglu\'a tam dosya erişimi vermek gerekir.</string>
     <string name="app_icon_color_glass">Cam</string>
     <string name="app_font">Yazı tipi</string>
     <string name="app_font_classic">Klasik</string>
@@ -1703,30 +1703,30 @@
     <string name="fx_lock_desc">Bu şarkıya her zaman uygula</string>
     <string name="fx_chain_desc">Şarkılar arasında koru</string>
     <string name="add_likes_to_library">Beğenileri kitaplığa ekle</string>
-    <string name="add_likes_to_library_subtitle">Bir şarkıyı beğendiğinizde Dial onu YouTube Music kitaplığınıza da ekler. Beğeniyi kaldırdığınızda Dial onu kaldırır.</string>
+    <string name="add_likes_to_library_subtitle">Bir şarkıyı beğendiğinizde Music Paglu onu YouTube Music kitaplığınıza da ekler. Beğeniyi kaldırdığınızda Music Paglu onu kaldırır.</string>
     <string name="song_added_to_library">Kitaplığa eklendi</string>
     <string name="song_removed_from_library">Kitaplıktan kaldırıldı</string>
     <string name="song_library_change_failed">Kitaplık değiştirilemedi</string>
     <string name="sync_likes_to_library">Beğenileri kitaplıkla eşitle</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music, Spotify, Plex ve Jellyfin’de beğendiğiniz şarkıları YouTube Music kitaplığınıza ekleyin.</string>
-    <string name="sync_likes_confirm">Dial, YouTube Music, Spotify, Plex ve Jellyfin’de beğendiğiniz şarkıları bulur. Sonra Dial bunları YouTube Music kitaplığınıza ekler. Dial şarkı veya beğeni kaldırmaz. Plex ve Jellyfin için Dial yalnızca eşleştirme taramasının bulduğu şarkıları kullanır. Uzun bir liste birçok dakika sürebilir. Eşitleme sırasında bu ekranı kapatabilirsiniz.</string>
+    <string name="sync_likes_confirm">Music Paglu, YouTube Music, Spotify, Plex ve Jellyfin’de beğendiğiniz şarkıları bulur. Sonra Music Paglu bunları YouTube Music kitaplığınıza ekler. Music Paglu şarkı veya beğeni kaldırmaz. Plex ve Jellyfin için Music Paglu yalnızca eşleştirme taramasının bulduğu şarkıları kullanır. Uzun bir liste birçok dakika sürebilir. Eşitleme sırasında bu ekranı kapatabilirsiniz.</string>
     <string name="sync_likes_start">Başlat</string>
     <string name="sync_likes_reading_library">YouTube Music kitaplığınız okunuyor.</string>
     <string name="sync_likes_reading">%1$s beğenileri okunuyor.</string>
     <string name="sync_likes_checking">%1$s kontrol ediliyor: %2$d / %3$d.</string>
-    <string name="sync_likes_waiting">Çok fazla istek. Dial bekler, sonra tekrar dener.</string>
+    <string name="sync_likes_waiting">Çok fazla istek. Music Paglu bekler, sonra tekrar dener.</string>
     <string name="sync_likes_totals">Eklenen: %1$d. Zaten kitaplıkta: %2$d. Bulunamayan: %3$d. Başarısız: %4$d.</string>
     <string name="sync_likes_source_result">%1$s: eklenen %2$d, zaten kitaplıkta %3$d, bulunamayan %4$d, başarısız %5$d.</string>
-    <string name="sync_likes_source_read_failed">%1$s: Dial beğenileri okuyamıyor.</string>
+    <string name="sync_likes_source_read_failed">%1$s: Music Paglu beğenileri okuyamıyor.</string>
     <string name="sync_likes_done">Eşitleme tamamlandı.</string>
-    <string name="sync_likes_cancelled">Eşitlemeyi durdurdunuz. Dial’ın eklediği şarkılar kitaplıkta kalır.</string>
+    <string name="sync_likes_cancelled">Eşitlemeyi durdurdunuz. Music Paglu’ın eklediği şarkılar kitaplıkta kalır.</string>
     <string name="sync_likes_too_many_errors">Çok fazla hata olduğu için eşitleme durdu. Daha sonra tekrar deneyin.</string>
     <string name="sync_likes_toast_errors">Eşitleme durdu: çok fazla hata</string>
     <string name="sync_likes_sign_in">Önce YouTube Music’te oturum açın.</string>
     <string name="sync_likes_toast_done">Beğeniler eşitlendi, %1$d eklendi</string>
     <string name="sync_likes_results_title">Eşitleme sonuçları</string>
-    <string name="sync_likes_results_about">Dial bu şarkıları ekleyemedi. YouTube Music’te aramak ve eşini seçmek için bir şarkıya dokunun. Yeniden tara yalnızca bu şarkıları tekrar dener.</string>
-    <string name="sync_likes_results_empty">Gösterilecek şarkı yok. Dial bulduğu tüm şarkıları ekledi.</string>
+    <string name="sync_likes_results_about">Music Paglu bu şarkıları ekleyemedi. YouTube Music’te aramak ve eşini seçmek için bir şarkıya dokunun. Yeniden tara yalnızca bu şarkıları tekrar dener.</string>
+    <string name="sync_likes_results_empty">Gösterilecek şarkı yok. Music Paglu bulduğu tüm şarkıları ekledi.</string>
     <string name="sync_likes_sync_again">Tüm beğenileri yeniden eşitle</string>
     <string name="sync_likes_missed_no_match">Eşleşme yok</string>
     <string name="sync_likes_missed_failed">Başarısız</string>

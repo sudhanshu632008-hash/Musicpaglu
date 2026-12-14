@@ -113,7 +113,7 @@ object ListeningRecorder {
         val counts = !playCounted && playedThisTrack >= threshold
         if (counts) {
             playCounted = true
-            // The listener's "Played in Dial" playlist on Spotify, when they keep one.
+            // The listener's "Played in Music Paglu" playlist on Spotify, when they keep one.
             com.sudhanshu.musicpaglu.data.spotify.SpotifyPlayedSync.onPlayed(song)
             // A Plex song counts on the server too.
             com.sudhanshu.musicpaglu.data.plex.PlexPlays.onPlayed(song)

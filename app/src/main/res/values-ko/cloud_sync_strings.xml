@@ -21,7 +21,7 @@
     <string name="cloud_sync_settings">설정</string>
     <string name="cloud_sync_settings_subtitle">계정 로그인 정보는 전송되지 않습니다.</string>
     <string name="cloud_sync_stats">감상 통계</string>
-    <string name="cloud_sync_stats_subtitle">각 기기의 감상 기록을 합산해 모든 기기의 통계와 Dial Wrapped에 반영합니다</string>
+    <string name="cloud_sync_stats_subtitle">각 기기의 감상 기록을 합산해 모든 기기의 통계와 Music Paglu Wrapped에 반영합니다</string>
     <string name="cloud_sync_song_data">곡 정보 수정, 고정 항목 및 재생목록</string>
     <string name="cloud_sync_song_data_subtitle">메타데이터 및 Canvas 수정, 소스 고정, 로컬 및 오프라인 재생목록</string>
     <string name="cloud_sync_wifi_only">Wi-Fi에서만 동기화</string>
@@ -78,7 +78,7 @@
     <string name="cloud_sync_drive_api_off">Dial의 Google Cloud 프로젝트에서 Google Drive API가 꺼져 있습니다. API를 켠 뒤(API 및 서비스 › 라이브러리 › Google Drive API) 1분 정도 기다렸다가 다시 로그인하세요.</string>
     <string name="cloud_sync_drive_scope">Google이 Dial에 Google Drive 폴더 접근 권한을 부여하지 않았습니다. 다시 로그인하고 Dial의 Drive 액세스 항목을 선택한 상태로 두세요.</string>
     <string name="cloud_sync_drive_failed">Google 로그인 실패(코드 %1$d): %2$s</string>
-    <string name="cloud_sync_drive_delete">Google Drive에서 Dial 데이터 삭제</string>
+    <string name="cloud_sync_drive_delete">Google Drive에서 Music Paglu 데이터 삭제</string>
     <string name="cloud_sync_drive_delete_confirm">백업을 포함해 Google Drive에 저장된 Dial의 모든 파일을 삭제할까요? 기기에 있는 데이터는 유지됩니다.</string>
     <string name="cloud_sync_drive_deleted">Google Drive 데이터를 삭제했습니다</string>
     <string name="cloud_sync_delete">삭제</string>
@@ -88,13 +88,13 @@
     <string name="cloud_sync_webdav_show">비밀번호 표시</string>
     <string name="cloud_sync_webdav_hide">비밀번호 숨기기</string>
     <string name="cloud_sync_webdav_examples">Nextcloud: https://your.host/remote.php/dav/files/you/\nKoofr: https://app.koofr.net/dav/Koofr\npCloud: https://webdav.pcloud.com (EU: https://ewebdav.pcloud.com)</string>
-    <string name="cloud_sync_webdav_app_password">서비스에서 앱 비밀번호를 제공하면 앱 비밀번호를 사용하세요. Dial이 해당 위치에 Dial 폴더를 만듭니다.</string>
+    <string name="cloud_sync_webdav_app_password">서비스에서 앱 비밀번호를 제공하면 앱 비밀번호를 사용하세요. Dial이 해당 위치에 Music Paglu 폴더를 만듭니다.</string>
     <string name="cloud_sync_webdav_http">암호화되지 않음. Dial은 네트워크 서버에 https만 사용하며, 일반 http는 이 기기 자체의 서버에서만 작동합니다.</string>
     <string name="cloud_sync_webdav_connect">테스트 및 연결</string>
     <string name="cloud_sync_folder_explain">폴더를 선택하세요. 백업이 그곳에 저장됩니다. Syncthing이나 클라우드 앱처럼 다른 앱이 여러 기기에서 폴더를 동기화하면 동기화도 함께 작동합니다.</string>
     <string name="cloud_sync_folder_pick">폴더 선택</string>
     <string name="cloud_sync_folder_change">다른 폴더 선택</string>
-    <string name="cloud_sync_first_title">이미 Dial 데이터가 있습니다</string>
+    <string name="cloud_sync_first_title">이미 Music Paglu 데이터가 있습니다</string>
     <string name="cloud_sync_first_found">%1$s의 Dial이 이미 여기에 동기화되어 있습니다. 이 기기에서 어떤 설정을 유지할까요?</string>
     <string name="cloud_sync_first_cloud">클라우드 설정 사용</string>
     <string name="cloud_sync_first_cloud_line">다른 기기의 최신 설정을 이 기기에 적용합니다</string>
@@ -118,7 +118,7 @@
     <string name="cloud_sync_error_space">저장공간 부족: %1$s</string>
     <string name="transfer_title">설정 전송</string>
     <string name="transfer_nearby">주변 기기</string>
-    <string name="transfer_searching">이 Wi-Fi에서 Dial 찾는 중…</string>
+    <string name="transfer_searching">이 Wi-Fi에서 Music Paglu 찾는 중…</string>
     <string name="transfer_hint">다른 기기에서도 이 페이지를 여세요. 두 기기 모두 같은 Wi-Fi에 연결되어 있어야 합니다.</string>
     <string name="transfer_send_to">이 기기의 설정을 %1$s(으)로 보내기</string>
     <string name="transfer_visible_as">다른 기기에 표시되는 이름: %1$s</string>

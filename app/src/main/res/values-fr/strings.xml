@@ -173,7 +173,7 @@
     <string name="cancel_all">Tout annuler</string>
     <string name="language">Langue</string>
     <string name="app_language">Langue de l\'application</string>
-    <string name="app_language_description">Choisissez la langue utilisée par Dial.</string>
+    <string name="app_language_description">Choisissez la langue utilisée par Music Paglu.</string>
     <string name="english">Anglais</string>
     <string name="spanish">Espagnol</string>
     <string name="french">Français</string>
@@ -270,12 +270,12 @@
     <string name="high_performance_active">%1$d Hz demandés. Android peut le réduire si nécessaire.</string>
     <string name="beta">Bêta</string>
     <string name="refresh_rate">Taux de rafraîchissement</string>
-    <string name="high_performance_battery_needed">Réglez l\'utilisation de la batterie de Dial sur Illimitée. Touchez ici pour ouvrir les paramètres.</string>
+    <string name="high_performance_battery_needed">Réglez l\'utilisation de la batterie de Music Paglu sur Illimitée. Touchez ici pour ouvrir les paramètres.</string>
     <string name="disable_haptics">Désactiver le retour haptique</string>
-    <string name="disable_haptics_subtitle">Arrête toutes les vibrations dans Dial</string>
+    <string name="disable_haptics_subtitle">Arrête toutes les vibrations dans Music Paglu</string>
     <string name="hide_ai_music">Masquer la musique IA</string>
     <string name="hide_ai_music_subtitle" formatted="false">Retire les titres des artistes IA connus de la recherche, de l\'accueil, des mix et de la radio. Ce filtre n\'est pas efficace à 100 %.</string>
-    <string name="hide_ai_music_sources">Listes : Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Dial met à jour les listes une fois par jour.</string>
+    <string name="hide_ai_music_sources">Listes : Soul Over AI (CC BY 4.0), Spotify AI Blocker, aimusic-blocklist. Music Paglu met à jour les listes une fois par jour.</string>
     <string name="static_background">Couleurs d\'arrière-plan statiques</string>
     <string name="static_background_subtitle">Garde les couleurs de l’arrière-plan ambiant, mais arrête leur mouvement</string>
     <string name="enable">Activer</string>
@@ -311,7 +311,7 @@
     <string name="discord_presence_footer">La carte se met à jour lorsque la piste, la position ou l\'état de lecture change. Elle s\'efface à l\'arrêt de la lecture.</string>
     <string name="discord_show_audio_quality">Afficher la qualité audio</string>
     <string name="discord_show_audio_quality_subtitle">Caractéristiques Hi-Res, sans perte et Dolby sur la carte de statut</string>
-    <string name="discord_sign_in_footer">La connexion ouvre la page de connexion de Discord. Rien n\'est saisi dans Dial.</string>
+    <string name="discord_sign_in_footer">La connexion ouvre la page de connexion de Discord. Rien n\'est saisi dans Music Paglu.</string>
     <string name="discord_token">Jeton Discord</string>
     <string name="discord_token_description">Collez le jeton de votre compte Discord. Il reste chiffré sur cet appareil et n\'est envoyé qu\'à Discord.</string>
     <string name="discord_token_rejected">Discord a rejeté ce jeton.</string>
@@ -346,7 +346,7 @@
     <string name="downloads_finished">Téléchargements · terminés</string>
     <string name="downloading_progress">Téléchargement · %1$d%%</string>
     <string name="starting">Démarrage</string>
-    <string name="saved_to_bitchord_folder">Enregistrée dans Musique/Dial</string>
+    <string name="saved_to_bitchord_folder">Enregistrée dans Musique/MusicPaglu</string>
     <string name="nothing_downloading">Aucun téléchargement en cours</string>
     <string name="nothing_to_explore">Rien à explorer pour le moment</string>
     <string name="no_youtube_music_results">Aucun résultat de YouTube Music</string>
@@ -412,8 +412,8 @@
     <string name="lastfm_api_key">Clé API</string>
     <string name="lastfm_shared_secret">Secret partagé</string>
     <string name="lastfm_own_api_description">Cette version n\'a pas de compte API Last.fm. Créez-en un gratuitement sur last.fm/api/account/create et collez ici sa clé API et son secret partagé.</string>
-    <string name="lastfm_browser_description">Vous allez être redirigé vers last.fm pour autoriser Dial à scrobbler. Votre mot de passe reste chez Last.fm.</string>
-    <string name="lastfm_browser_waiting">Appuyez sur Autoriser sur last.fm, puis revenez ici. Dial termine la connexion tout seul.</string>
+    <string name="lastfm_browser_description">Vous allez être redirigé vers last.fm pour autoriser Music Paglu à scrobbler. Votre mot de passe reste chez Last.fm.</string>
+    <string name="lastfm_browser_waiting">Appuyez sur Autoriser sur last.fm, puis revenez ici. Music Paglu termine la connexion tout seul.</string>
     <string name="lastfm_browser_sign_in">Continuer sur last.fm</string>
     <string name="lastfm_browser_done">J\'ai autorisé l\'accès</string>
     <string name="lastfm_use_password">Utiliser le mot de passe</string>
@@ -487,7 +487,7 @@
     <string name="sleep_timer_custom">Personnalisé</string>
     <string name="start_sleep_timer">Démarrer le minuteur</string>
     <string name="sources_no_lossless">Aucune source activée ne peut fournir de l\'audio sans perte. Ajoutez un module personnalisé pour lire les fichiers sans perte disponibles sans transcodage.</string>
-    <string name="sources_order_footer">Si une source n\'a pas un titre ou est inaccessible, Dial essaie la suivante. Les sources situées au-dessus de YouTube peuvent remplacer son enregistrement lorsqu\'elles renvoient une meilleure version.</string>
+    <string name="sources_order_footer">Si une source n\'a pas un titre ou est inaccessible, Music Paglu essaie la suivante. Les sources situées au-dessus de YouTube peuvent remplacer son enregistrement lorsqu\'elles renvoient une meilleure version.</string>
     <string name="sources_order_header">Sources et modules</string>
     <string name="sources_quality_capped">Cette connexion est réglée en dessous de la qualité Élevée, les flux sont donc transcodés pour respecter cette limite. Les téléchargements ne sont pas concernés.</string>
     <string name="jiosaavn_mismatch_warning">Peut trouver la mauvaise version d\'un titre. Activez-le à vos risques et périls.</string>
@@ -555,7 +555,7 @@
     <string name="not_enough_listening">Pas encore assez d\'écoute</string>
     <string name="not_enough_this_month">Écoutez encore quelques chansons ce mois-ci pour débloquer votre Replay.</string>
     <string name="pinned">Épinglé</string>
-    <string name="replay_empty_description">Écoutez encore un peu et Dial transformera votre historique en Replay.</string>
+    <string name="replay_empty_description">Écoutez encore un peu et Music Paglu transformera votre historique en Replay.</string>
     <string name="replay_minutes_value">%1$s</string>
     <string name="replay_mostly_around">, surtout vers %1$s.</string>
     <string name="saved">Enregistré</string>
@@ -595,7 +595,7 @@
     <string name="webdav_subtitle">La musique sur votre serveur</string>
     <string name="webdav_not_configured">Connectez un serveur dans Sources</string>
     <string name="webdav_empty">Aucun fichier audio trouvé sur le serveur WebDAV. Vérifiez l\'URL dans les Paramètres.</string>
-    <string name="webdav_description">Reliez Dial à un dossier de musique WebDAV : votre dossier Musique Nextcloud ou n\'importe quel serveur compatible WebDAV.</string>
+    <string name="webdav_description">Reliez Music Paglu à un dossier de musique WebDAV : votre dossier Musique Nextcloud ou n\'importe quel serveur compatible WebDAV.</string>
     <string name="webdav_server_url">URL du serveur</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Déconnecter</string>
@@ -612,7 +612,7 @@
     <string name="smb_subtitle">La musique sur un partage réseau</string>
     <string name="smb_not_configured">Connectez un partage dans Sources</string>
     <string name="smb_empty">Aucun fichier audio trouvé sur le partage SMB. Vérifiez le serveur dans Sources.</string>
-    <string name="smb_description">Reliez Dial à un dossier de musique partagé : un NAS ou un partage Windows via SMB.</string>
+    <string name="smb_description">Reliez Music Paglu à un dossier de musique partagé : un NAS ou un partage Windows via SMB.</string>
     <string name="smb_server_hint">nas.local ou 192.168.1.10:4445</string>
     <string name="smb_share_hint">Nom du partage, ex. Music</string>
     <string name="smb_folder_hint">Dossier (facultatif)</string>
@@ -659,7 +659,7 @@
         <item quantity="other">%1$d mois d\'écoute</item>
     </plurals>
     <string name="no_local_albums">Rien ici n\'appartient encore à un album ou à une playlist. Téléchargez un album complet ou une playlist et il apparaîtra ici.</string>
-    <string name="counted_on_device_with_bitchord">Calculé sur cet appareil avec Dial</string>
+    <string name="counted_on_device_with_bitchord">Calculé sur cet appareil avec Music Paglu</string>
     <string name="this_month">Ce mois-ci</string>
     <string name="stats_period_week">Semaine</string>
     <string name="stats_period_month">Mois</string>
@@ -715,7 +715,7 @@
     <string name="listen_together_code">Code de session</string>
     <string name="listen_together_code_footer">Lisez-le à voix haute ou envoyez-le. Les lettres O et I ne sont pas utilisées, un « o » est donc toujours un zéro.</string>
     <string name="copy_code">Copier le code</string>
-    <string name="listen_together_share_text">Écoutez avec moi sur Dial — code de session %1$s</string>
+    <string name="listen_together_share_text">Écoutez avec moi sur Music Paglu — code de session %1$s</string>
     <string name="listen_together_now_playing">Lecture en cours</string>
     <string name="listen_together_nothing_playing">Rien en lecture pour l\'instant</string>
     <string name="listen_together_listening">À l\'écoute · %1$d sur %2$d</string>
@@ -752,7 +752,7 @@
     <string name="listen_together_custom_server_dialog_message">Cette session est hébergée sur un serveur externe :\n\n%1$s\n\nVoulez-vous changer de serveur de session et rejoindre la session %2$s ?</string>
     <string name="listen_together_custom_server_switch_and_join">Changer et rejoindre</string>
     <string name="listen_together_official_server_dialog_title">Passer au serveur officiel ?</string>
-    <string name="listen_together_official_server_dialog_message">Cette session est hébergée sur le serveur officiel de Dial.\n\nVoulez-vous revenir au serveur officiel et rejoindre la session %1$s ?</string>
+    <string name="listen_together_official_server_dialog_message">Cette session est hébergée sur le serveur officiel de Music Paglu.\n\nVoulez-vous revenir au serveur officiel et rejoindre la session %1$s ?</string>
     <string name="listen_together_switch_failed_stayed_in_party">Impossible de rejoindre la session : %1$s. Vous restez dans la session %2$s.</string>
     <string name="listen_together_switch_failed">Impossible de rejoindre la session : %1$s.</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -790,7 +790,7 @@
 
     <string name="add_addon">Ajouter une extension</string>
 
-    <string name="add_addon_detail">Pointez Dial vers un serveur d\'extension hébergé ou partagé</string>
+    <string name="add_addon_detail">Pointez Music Paglu vers un serveur d\'extension hébergé ou partagé</string>
 
 
     <string name="advanced_options">Options avancées</string>
@@ -870,12 +870,12 @@
     <string name="match_files_progress">%1$d sur %2$d vérifiés</string>
     <string name="match_files_result">%1$d associés · %2$d à vérifier</string>
     <string name="match_files_failed">L’analyse s’est arrêtée. Vérifiez la connexion.</string>
-    <string name="match_files_access">Touchez pour que Dial puisse lire vos fichiers audio</string>
+    <string name="match_files_access">Touchez pour que Music Paglu puisse lire vos fichiers audio</string>
     <string name="match_files_none">Aucun fichier à associer. Chaque fichier est associé.</string>
     <string name="song_fix_compare_link">Utiliser comme ce titre YT Music</string>
     <string name="song_fix_compare_link_about">Affiche ses mentions J’aime et commentaires, et ouvre ses pages d’album et d’artiste. Le fichier est toujours lu.</string>
     <string name="match_review">Correspondances à vérifier</string>
-    <string name="match_review_about">Dial n’est pas sûr de celles-ci. Touchez « Même titre » si les deux sont identiques.</string>
+    <string name="match_review_about">Music Paglu n’est pas sûr de celles-ci. Touchez « Même titre » si les deux sont identiques.</string>
     <string name="match_doubt_runtime">Durée différente</string>
     <string name="match_doubt_artist">Artiste différent</string>
     <string name="match_doubt_version">Version différente</string>
@@ -1038,7 +1038,7 @@
 
     <string name="source_skipped_by_quality">Non utilisé sur %1$s · qualité réglée sur %2$s</string>
 
-    <string name="source_unrecognised">Dial n\'a pas reconnu ce lien</string>
+    <string name="source_unrecognised">Music Paglu n\'a pas reconnu ce lien</string>
 
     <string name="start_radio">Lancer la radio</string>
 
@@ -1073,7 +1073,7 @@
 
     <string name="auto_login_title">Se connecter à YouTube sur votre téléphone</string>
 
-    <string name="auto_login_subtitle">Ouvrez Dial sur votre téléphone pour vous connecter</string>
+    <string name="auto_login_subtitle">Ouvrez Music Paglu sur votre téléphone pour vous connecter</string>
 
     <string name="auto_empty_recents_title">Aucune chanson récente</string>
 
@@ -1107,7 +1107,7 @@
     <string name="smart_version_alignment">Alignement audio intelligent</string>
     <string name="smart_version_alignment_subtitle">Analyse les formes d\'onde pour retrouver le moment de lecture exactement correspondant</string>
 
-    <string name="equalizer_footer">Moule le son dans Dial avant qu\'il n\'atteigne le système.</string>
+    <string name="equalizer_footer">Moule le son dans Music Paglu avant qu\'il n\'atteigne le système.</string>
 
     <string name="equalizer_dynamic">Dynamique</string>
 
@@ -1150,7 +1150,7 @@
 
     <string name="system_equalizer_subtitle">Le panneau propre à votre appareil</string>
 
-    <string name="system_equalizer_footer">S\'applique après celui de Dial, sur toute la session audio. Activer les deux applique les deux réglages.</string>
+    <string name="system_equalizer_footer">S\'applique après celui de Music Paglu, sur toute la session audio. Activer les deux applique les deux réglages.</string>
 
     <string name="eq_preset_flat">Plat</string>
 
@@ -1277,7 +1277,7 @@
     <string name="undo">Annuler</string>
     <string name="could_not_undo">Impossible d\'annuler</string>
     <string name="hide_folder_art">Masquer dans Google Photos</string>
-    <string name="hide_folder_art_subtitle">Enregistre les vidéos Canvas et les pochettes de Music/Dial sous des noms masqués, pour que les galeries comme Google Photos les ignorent. Votre musique reste visible ; les autres lecteurs ne verront pas ces pochettes.</string>
+    <string name="hide_folder_art_subtitle">Enregistre les vidéos Canvas et les pochettes de Music/MusicPaglu sous des noms masqués, pour que les galeries comme Google Photos les ignorent. Votre musique reste visible ; les autres lecteurs ne verront pas ces pochettes.</string>
     <string name="hide_folder_art_needs_export">Uniquement pour les téléchargements exportés. Activez d\'abord Exporter des téléchargements compatibles.</string>
     <string name="logging_notification_channel">Journalisation</string>
     <string name="logging_notification_title">La journalisation est activée</string>
@@ -1425,8 +1425,8 @@
     <string name="version_switch_in_party">Même version pour tous</string>
     <string name="bit_perfect_output">Sortie bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">La sortie bit-perfect est prête : les réglages grisés sont donc contournés et les versions Dolby Atmos ne sont pas demandées. Ils fonctionnent à nouveau quand le DAC est débranché ou que le mode est désactivé.</string>
-    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L\'égaliseur, la normalisation du volume, le fondu enchaîné, Automix, la vitesse de lecture et le volume de Dial sont contournés.</string>
-    <string name="bit_perfect_mode_off_subtitle">Le son passe par le mixeur d\'Android et les effets de Dial.</string>
+    <string name="bit_perfect_sheet_warning">Envoie le morceau au DAC sans modification. L\'égaliseur, la normalisation du volume, le fondu enchaîné, Automix, la vitesse de lecture et le volume de Music Paglu sont contournés.</string>
+    <string name="bit_perfect_mode_off_subtitle">Le son passe par le mixeur d\'Android et les effets de Music Paglu.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 ouvre le DAC à la fréquence et à la profondeur de bits de chaque morceau, sans mixage ni rééchantillonnage.</string>
     <string name="bit_perfect_requires_android_14">Nécessite Android 14 ou version ultérieure</string>
@@ -1434,13 +1434,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Pour les lecteurs de musique dotés de leur propre DAC. Ouvre la sortie casque ou ligne en exclusivité à la fréquence de chaque morceau. Tous les appareils n\'accordent pas le mode exclusif.</string>
     <string name="bit_perfect_requires_android_8_1">Nécessite Android 8.1 ou version ultérieure</string>
     <string name="bit_perfect_mode_usb_direct">DAC USB (pilote direct)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Dial pilote lui-même le DAC, sur toute version d\'Android, et règle le volume sur le DAC. Demande l\'autorisation USB. Le son peut être bien plus fort qu\'avec la sortie normale.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Music Paglu pilote lui-même le DAC, sur toute version d\'Android, et règle le volume sur le DAC. Demande l\'autorisation USB. Le son peut être bien plus fort qu\'avec la sortie normale.</string>
     <string name="dac_volume">Volume du DAC</string>
     <string name="dac_volume_subtitle">Réglé sur le DAC lui-même ; la musique n\'est pas mise à l\'échelle</string>
     <string name="usb_allow_fixed_volume">Autoriser les DAC sans contrôle du volume</string>
     <string name="usb_allow_fixed_volume_subtitle">Sinon, ce DAC passe par la sortie normale</string>
     <string name="usb_allow_fixed_volume_confirm_title">Lire à pleine échelle ?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Dial ne peut pas régler le volume de ce type de DAC : il joue donc à pleine échelle et seul son propre bouton, s\'il en a un, contrôle le niveau. Cela peut être dangereusement fort avec un casque sensible.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Music Paglu ne peut pas régler le volume de ce type de DAC : il joue donc à pleine échelle et seul son propre bouton, s\'il en a un, contrôle le niveau. Cela peut être dangereusement fort avec un casque sensible.</string>
     <string name="convert_for_limited_dac">Convertir pour les DAC plus limités</string>
     <string name="convert_for_limited_dac_subtitle">Convertit les morceaux au-delà de la limite de votre DAC vers son format le plus élevé. Ils peuvent mettre plus de temps à démarrer et ne seront pas bit-perfect par rapport à l\'original.</string>
     <string name="bit_perfect_confirm_title">Activer la sortie bit-perfect ?</string>
@@ -1530,7 +1530,7 @@
     <string name="episode_filter_played">Écoutés</string>
     <string name="episode_filter_none">Aucun épisode dans ce filtre.</string>
     <string name="spotify_dial_seeds">Suggestions Spotify à partir de</string>
-    <string name="spotify_dial_seeds_plays">Écoutes dans Dial</string>
+    <string name="spotify_dial_seeds_plays">Écoutes dans Music Paglu</string>
     <string name="spotify_dial_seeds_top">Top Spotify</string>
     <string name="account_plan_premium">Premium</string>
     <string name="account_plan_free">Gratuit</string>
@@ -1553,8 +1553,8 @@
     <string name="top_bar_blur">Flou sous la barre supérieure</string>
     <string name="canvas_cover_thumbnail">Pochette à côté du titre sur un Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">La pochette s’affiche en petit à côté du nom du titre pendant la lecture d’un Canvas.</string>
-    <string name="downloads_kept_private">Les téléchargements restent dans Dial</string>
-    <string name="addon_disclaimer">Dial ne fournit pas, ne cautionne pas et ne prend pas en charge les modules tiers.</string>
+    <string name="downloads_kept_private">Les téléchargements restent dans Music Paglu</string>
+    <string name="addon_disclaimer">Music Paglu ne fournit pas, ne cautionne pas et ne prend pas en charge les modules tiers.</string>
     <string name="ui_flip">Inversion de l’interface</string>
     <string name="ui_flip_subtitle">Le texte et les boutons passent au foncé sur une pochette claire</string>
     <string name="toggle_visibility">Visibilité</string>
@@ -1578,7 +1578,7 @@
     <string name="monochrome_copy">Copier ma bibliothèque YouTube Music vers Monochrome</string>
     <string name="monochrome_copy_summary">Copie vos titres aimés et vos playlists. Une deuxième copie ajoute seulement les titres manquants.</string>
     <string name="monochrome_copy_confirm_title">Copier votre bibliothèque ?</string>
-    <string name="monochrome_copy_confirm_body">Dial cherche chaque titre aimé et chaque titre de playlist sur Monochrome et l\'ajoute à votre compte Monochrome. Dial ne supprime rien. Cela peut prendre quelques minutes.</string>
+    <string name="monochrome_copy_confirm_body">Music Paglu cherche chaque titre aimé et chaque titre de playlist sur Monochrome et l\'ajoute à votre compte Monochrome. Music Paglu ne supprime rien. Cela peut prendre quelques minutes.</string>
     <string name="monochrome_copy_start">Copier</string>
     <string name="monochrome_copy_loading">Lecture de votre bibliothèque YouTube Music…</string>
     <string name="monochrome_copy_matching">Recherche des titres : %1$d sur %2$d</string>
@@ -1587,15 +1587,15 @@
     <string name="monochrome_copy_unmatched">Monochrome n\'a aucune correspondance pour %1$d titres :</string>
     <string name="monochrome_copy_failed">La copie s\'est arrêtée : %1$s</string>
     <string name="monochrome_like_sync">Synchroniser les J\'aime</string>
-    <string name="monochrome_like_sync_summary">Quand vous aimez un titre dans Dial, sur Monochrome ou sur Spotify, Dial l\'aime partout.</string>
+    <string name="monochrome_like_sync_summary">Quand vous aimez un titre dans Music Paglu, sur Monochrome ou sur Spotify, Music Paglu l\'aime partout.</string>
     <string name="monochrome_sync_now">Synchroniser maintenant</string>
     <string name="monochrome_last_sync">Dernière synchronisation : %1$s</string>
     <string name="monochrome_never_synced">Pas encore synchronisé</string>
     <string name="monochrome_last_error">Dernière erreur : %1$s</string>
     <string name="monochrome_syncing">Synchronisation…</string>
     <string name="monochrome_social_failed">Échec de la connexion : %1$s</string>
-    <string name="spotify_likes_in">Importer les J\'aime de Spotify dans Dial</string>
-    <string name="spotify_likes_in_summary">Quand vous aimez un titre sur Spotify, Dial l\'aime aussi sur YouTube Music.</string>
+    <string name="spotify_likes_in">Importer les J\'aime de Spotify dans Music Paglu</string>
+    <string name="spotify_likes_in_summary">Quand vous aimez un titre sur Spotify, Music Paglu l\'aime aussi sur YouTube Music.</string>
     <string name="bluetooth_delay">Délai Bluetooth</string>
     <string name="bluetooth_delay_subtitle">Durée pendant laquelle la vidéo et les paroles attendent le son avec un casque Bluetooth. Augmentez-la si le son arrive après l\'image.</string>
     <string name="bluetooth_delay_auto">Automatique</string>
@@ -1604,7 +1604,7 @@
     <string name="unblock_artist">Débloquer l\'artiste</string>
     <string name="artist_blocked">%1$s est bloqué</string>
     <string name="artist_unblocked">%1$s est débloqué</string>
-    <string name="download_canvases_subtitle">Dial doit avoir un accès complet aux fichiers pour placer des vidéos dans le dossier Musique.</string>
+    <string name="download_canvases_subtitle">Music Paglu doit avoir un accès complet aux fichiers pour placer des vidéos dans le dossier Musique.</string>
     <string name="app_icon_color_glass">Verre</string>
     <string name="app_font">Police</string>
     <string name="app_font_classic">Classique</string>
@@ -1747,30 +1747,30 @@
     <string name="fx_lock_desc">Toujours appliquer à ce titre</string>
     <string name="fx_chain_desc">Garder entre les titres</string>
     <string name="add_likes_to_library">Ajouter les J’aime à la bibliothèque</string>
-    <string name="add_likes_to_library_subtitle">Quand vous aimez un titre, Dial l’ajoute aussi à votre bibliothèque YouTube Music. Si vous retirez le J’aime, Dial le retire.</string>
+    <string name="add_likes_to_library_subtitle">Quand vous aimez un titre, Music Paglu l’ajoute aussi à votre bibliothèque YouTube Music. Si vous retirez le J’aime, Music Paglu le retire.</string>
     <string name="song_added_to_library">Ajouté à la bibliothèque</string>
     <string name="song_removed_from_library">Retiré de la bibliothèque</string>
     <string name="song_library_change_failed">Bibliothèque non modifiée</string>
     <string name="sync_likes_to_library">Synchroniser les J’aime avec la bibliothèque</string>
     <string name="sync_likes_to_library_subtitle">Ajouter à votre bibliothèque YouTube Music les titres que vous aimez sur YouTube Music, Spotify, Plex et Jellyfin.</string>
-    <string name="sync_likes_confirm">Dial trouve les titres que vous aimez sur YouTube Music, Spotify, Plex et Jellyfin. Puis Dial les ajoute à votre bibliothèque YouTube Music. Dial ne retire aucun titre et aucun J’aime. Pour Plex et Jellyfin, Dial utilise seulement les titres trouvés par l’analyse de correspondance. Une longue liste peut prendre plusieurs minutes. Vous pouvez fermer cet écran pendant la synchronisation.</string>
+    <string name="sync_likes_confirm">Music Paglu trouve les titres que vous aimez sur YouTube Music, Spotify, Plex et Jellyfin. Puis Music Paglu les ajoute à votre bibliothèque YouTube Music. Music Paglu ne retire aucun titre et aucun J’aime. Pour Plex et Jellyfin, Music Paglu utilise seulement les titres trouvés par l’analyse de correspondance. Une longue liste peut prendre plusieurs minutes. Vous pouvez fermer cet écran pendant la synchronisation.</string>
     <string name="sync_likes_start">Démarrer</string>
     <string name="sync_likes_reading_library">Lecture de votre bibliothèque YouTube Music.</string>
     <string name="sync_likes_reading">Lecture des J’aime de %1$s.</string>
     <string name="sync_likes_checking">Vérification de %1$s : %2$d sur %3$d.</string>
-    <string name="sync_likes_waiting">Trop de requêtes. Dial attend, puis réessaie.</string>
+    <string name="sync_likes_waiting">Trop de requêtes. Music Paglu attend, puis réessaie.</string>
     <string name="sync_likes_totals">Ajoutés : %1$d. Déjà dans la bibliothèque : %2$d. Introuvables : %3$d. Échecs : %4$d.</string>
     <string name="sync_likes_source_result">%1$s : %2$d ajoutés, %3$d déjà dans la bibliothèque, %4$d introuvables, %5$d échecs.</string>
-    <string name="sync_likes_source_read_failed">%1$s : Dial ne peut pas lire les J’aime.</string>
+    <string name="sync_likes_source_read_failed">%1$s : Music Paglu ne peut pas lire les J’aime.</string>
     <string name="sync_likes_done">La synchronisation est terminée.</string>
-    <string name="sync_likes_cancelled">Vous avez arrêté la synchronisation. Les titres ajoutés par Dial restent dans la bibliothèque.</string>
+    <string name="sync_likes_cancelled">Vous avez arrêté la synchronisation. Les titres ajoutés par Music Paglu restent dans la bibliothèque.</string>
     <string name="sync_likes_too_many_errors">La synchronisation s’est arrêtée à cause de trop d’erreurs. Réessayez plus tard.</string>
     <string name="sync_likes_toast_errors">Synchro arrêtée : trop d’erreurs</string>
     <string name="sync_likes_sign_in">Connectez-vous d’abord à YouTube Music.</string>
     <string name="sync_likes_toast_done">J’aime synchronisés, %1$d ajoutés</string>
     <string name="sync_likes_results_title">Résultats de la synchronisation</string>
-    <string name="sync_likes_results_about">Dial n’a pas pu ajouter ces titres. Appuyez sur un titre pour chercher sur YouTube Music et choisir sa correspondance. Réanalyser vérifie seulement ces titres.</string>
-    <string name="sync_likes_results_empty">Aucun titre à afficher. Dial a ajouté tous les titres trouvés.</string>
+    <string name="sync_likes_results_about">Music Paglu n’a pas pu ajouter ces titres. Appuyez sur un titre pour chercher sur YouTube Music et choisir sa correspondance. Réanalyser vérifie seulement ces titres.</string>
+    <string name="sync_likes_results_empty">Aucun titre à afficher. Music Paglu a ajouté tous les titres trouvés.</string>
     <string name="sync_likes_sync_again">Synchroniser à nouveau tous les J’aime</string>
     <string name="sync_likes_missed_no_match">Aucune correspondance</string>
     <string name="sync_likes_missed_failed">Échec</string>

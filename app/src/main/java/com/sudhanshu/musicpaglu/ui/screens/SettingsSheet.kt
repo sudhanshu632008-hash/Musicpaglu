@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Bluetooth

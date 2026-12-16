@@ -489,12 +489,13 @@ fun SettingsScreen(
      * means neither direction needs a storage permission, since the grant
      * arrives with the document they picked.
      */
+    var includeAddonsInExport by remember { mutableStateOf(false) }
     val exportPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { target ->
         if (target == null) return@rememberLauncherForActivityResult
         backupScope.launch {
-            exportStatus = Backup.exportTo(context, target).fold(
+            exportStatus = Backup.exportTo(context, target, includeCustomSources = includeAddonsInExport).fold(
                 onSuccess = { months ->
                     context.getString(R.string.export_succeeded, context.countOfMonths(months))
                 },
@@ -1575,6 +1576,70 @@ fun SettingsScreen(
                     }
                 }
             }
+            val customAppName by com.sudhanshu.musicpaglu.data.settings.CustomBranding.appName.collectAsStateWithLifecycle()
+            val customIconRev by com.sudhanshu.musicpaglu.data.settings.CustomBranding.iconRevision.collectAsStateWithLifecycle()
+            var editingAppName by remember(customAppName) { mutableStateOf(customAppName) }
+            val galleryIconPicker = rememberLauncherForActivityResult(
+                ActivityResultContracts.GetContent(),
+            ) { uri ->
+                if (uri != null) {
+                    val saved = com.sudhanshu.musicpaglu.data.settings.CustomBranding.saveCustomIcon(context, uri)
+                    if (saved) {
+                        Toast.makeText(context, "Custom gallery icon saved", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            row("Custom App Icon & Name", "gallery", "icon", "name", "rename", "shortcut", "branding") {
+                val customBmp = remember(customIconRev) {
+                    com.sudhanshu.musicpaglu.data.settings.CustomBranding.loadCustomBitmap(context)
+                }
+                SettingsRow(
+                    icon = Icons.Rounded.Image,
+                    title = "Choose App Icon from Gallery",
+                    subtitle = if (customBmp != null) "Custom gallery icon active · Tap to change" else "Pick any photo from gallery (inbuilt icons above also work)",
+                    onClick = { galleryIconPicker.launch("image/*") },
+                )
+                if (customBmp != null) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Restore,
+                        title = "Reset Gallery Icon",
+                        subtitle = "Remove custom gallery image",
+                        onClick = {
+                            com.sudhanshu.musicpaglu.data.settings.CustomBranding.clearCustomIcon(context)
+                            Toast.makeText(context, "Custom gallery icon removed", Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = ROW_INSET, end = ROW_INSET, top = 6.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = editingAppName,
+                        onValueChange = {
+                            editingAppName = it
+                            com.sudhanshu.musicpaglu.data.settings.CustomBranding.setAppName(context, it)
+                        },
+                        singleLine = true,
+                        label = { Text("Custom App Name") },
+                        placeholder = { Text("Music Paglu") },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(
+                        onClick = {
+                            val ok = com.sudhanshu.musicpaglu.data.settings.CustomBranding.pinCustomShortcut(context)
+                            if (!ok) {
+                                Toast.makeText(context, "Home screen shortcut is not supported by this launcher", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Add Custom Icon & Name to Home Screen")
+                    }
+                }
+            }
             // Classic is SF Pro; Allo is a variable face, whose own page opens
             // from a row that slides out below the choice once it is picked.
             val fontTitle = stringResource(R.string.app_font)
@@ -2433,6 +2498,20 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setWriteSongFixToFile(!writeSongFix) },
+                )
+            }
+            row("Include custom addons", "addon", "backup", "export", "url") {
+                SettingsRow(
+                    icon = Icons.Rounded.Extension,
+                    title = "Include custom addons",
+                    subtitle = "Export your custom addon server URLs and quality picks in the backup file",
+                    trailing = {
+                        IosSwitch(
+                            checked = includeAddonsInExport,
+                            onCheckedChange = { includeAddonsInExport = it },
+                        )
+                    },
+                    onClick = { includeAddonsInExport = !includeAddonsInExport },
                 )
             }
             val exportDataTitle = stringResource(R.string.export_data)
@@ -5017,8 +5096,9 @@ private fun SettingsColophon(version: String, onShowUpdate: () -> Unit) {
                 refreshing = checking,
                 modifier = Modifier.height(34.dp),
             )
+            val customBrandTitle by com.sudhanshu.musicpaglu.data.settings.CustomBranding.appName.collectAsStateWithLifecycle()
             Text(
-                text = "MUSIC PAGLU",
+                text = customBrandTitle.trim().ifBlank { "MUSIC PAGLU" }.uppercase(),
                 color = dialColor,
                 fontFamily = Tiny5Lcd,
                 fontWeight = FontWeight.W400,

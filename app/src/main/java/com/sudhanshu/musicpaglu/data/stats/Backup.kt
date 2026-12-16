@@ -71,9 +71,13 @@ object Backup {
      * has no path to and no permission for. The picker grants access to that one
      * document and nothing else, which is the correct amount.
      */
-    suspend fun exportTo(context: Context, target: Uri): Result<Int> = withContext(Dispatchers.IO) {
+    suspend fun exportTo(
+        context: Context,
+        target: Uri,
+        includeCustomSources: Boolean = false,
+    ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val (text, months) = encode(context)
+            val (text, months) = encode(context, includeCustomSources)
             context.contentResolver.openOutputStream(target, "wt")
                 ?.use { it.write(text.toByteArray()) }
                 ?: error("Couldn't open that file for writing")
@@ -104,8 +108,16 @@ object Backup {
     }
 
     /** The JSON of a backup, and how many months of listening it holds. */
-    internal suspend fun encode(context: Context): Pair<String, Int> {
+    internal suspend fun encode(
+        context: Context,
+        includeCustomSources: Boolean = false,
+    ): Pair<String, Int> {
         val buckets = ListeningStats.exportAll()
+        val customAddons = if (includeCustomSources) {
+            com.sudhanshu.musicpaglu.data.sources.SourceRegistry.exportCustomConfigs()
+        } else {
+            emptyList()
+        }
         val file = BackupFile(
             versionName = BuildConfig.VERSION_NAME,
             exportedAt = Instant.now().toString(),
@@ -119,6 +131,7 @@ object Backup {
                     .toPrefValues()
             }.filterValues { it.isNotEmpty() },
             playlistCovers = com.sudhanshu.musicpaglu.data.CustomCovers.exportImages(),
+            customSources = customAddons.takeIf { it.isNotEmpty() },
             listening = buckets,
         )
         return json.encodeToString(BackupFile.serializer(), file) to buckets.size
@@ -273,6 +286,9 @@ object Backup {
             // Absent from backups written before covers were carried, and
             // those must not wipe the covers this device already has.
             file.playlistCovers?.let { com.sudhanshu.musicpaglu.data.CustomCovers.restoreImages(context, it) }
+            file.customSources?.let {
+                com.sudhanshu.musicpaglu.data.sources.SourceRegistry.importCustomConfigs(it)
+            }
             // Shares AppSettings' preference file, so it has already been
             // overwritten by the line above — it just doesn't know yet.
             SearchHistory.reload()
@@ -314,6 +330,8 @@ object Backup {
         val songData: Map<String, Map<String, PrefValue>> = emptyMap(),
         /** Playlist covers' images, base64, by playlist key; null in older backups. */
         val playlistCovers: Map<String, String>? = null,
+        /** User-added custom addon/module configs when exported; null in older backups. */
+        val customSources: List<com.sudhanshu.musicpaglu.data.sources.SourceConfig>? = null,
         /** The WRITER's own months: see [deviceId]. */
         val listening: List<StoredBucket> = emptyList(),
         /**

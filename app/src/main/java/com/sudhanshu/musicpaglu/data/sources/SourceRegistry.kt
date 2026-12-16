@@ -397,6 +397,20 @@ object SourceRegistry {
         publish(reordered + configs.value.filterNot { it.kind.isUserAdded })
     }
 
+    /** Returns user-added custom addon/module configurations for optional backup export. */
+    fun exportCustomConfigs(): List<SourceConfig> =
+        configs.value.filter { it.kind.isUserAdded && it.baseUrl.isNotBlank() }
+
+    /** Restores user-added custom addon/module configurations from a backup without duplicates. */
+    fun importCustomConfigs(imported: List<SourceConfig>) {
+        val valid = imported.filter { it.kind.isUserAdded && it.baseUrl.isNotBlank() }.map { it.tidied() }
+        if (valid.isEmpty()) return
+        val existingUrls = configs.value.map { canonicalUrl(it.baseUrl) }.toSet()
+        val fresh = valid.filter { canonicalUrl(it.baseUrl) !in existingUrls }
+        if (fresh.isEmpty()) return
+        publish(fresh + configs.value)
+    }
+
     private fun publish(next: List<SourceConfig>, persist: Boolean = true) {
         configs.value = next
         // Rebuilt against the previous map so that an untouched source keeps

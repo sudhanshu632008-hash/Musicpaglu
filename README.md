@@ -129,15 +129,13 @@ Includes automatic `FontFamily.Default` bold fallback for Devanagari, Indic, and
 
 <br />
 
-<img src="https://img.shields.io/badge/Support%20via%20UPI-India%20%F0%9F%87%AE%F0%9F%87%B3-7c3aed?style=for-the-badge" alt="Support via UPI" />
+<a href="upi://pay?pa=sudhanshu18%40nyes&pn=Music%20Paglu&cu=INR">
+  <img src="./docs/readme/upi-badge.png" alt="Pay via UPI — sudhanshu18@nyes" width="460" />
+</a>
 
-<p><b>Enjoying Music Paglu?</b> Tipping is completely optional and supports device testing, audio/addon research, and ongoing <b>v3.2.0+</b> updates.</p>
+<p><b>UPI ID:</b> <code>sudhanshu18@nyes</code> · <b>GPay · PhonePe · Paytm · BHIM</b></p>
 
-| Payment Method | UPI ID | Quick Pay (Mobile / Browser) |
-| :---: | :---: | :---: |
-| **GPay · PhonePe · Paytm · BHIM** | **`sudhanshu18@nyes`** | [`upi://pay?pa=sudhanshu18@nyes&pn=Music%20Paglu&cu=INR`](upi://pay?pa=sudhanshu18@nyes&pn=Music%20Paglu&cu=INR) |
-
-<sub>Note: GitHub web/app kabhi-kabhi <code>upi://</code> links block kar deta hai. Agar tap karne par open na ho, toh UPI ID <code>sudhanshu18@nyes</code> copy karke kisi bhi UPI app mein paste kar lein.</sub>
+<sub>GitHub web/app sanitizes <code>upi://</code> on some views; if tapping does not open your UPI app directly, host <code>docs/pay.html</code> on GitHub Pages/Vercel and link its <code>https://</code> URL, or copy <code>sudhanshu18@nyes</code>.</sub>
 
 <br />
 

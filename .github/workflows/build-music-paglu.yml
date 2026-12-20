@@ -1,0 +1,159 @@
+name: Build Music Paglu v3.2.0
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Version label (e.g. v3.2.0)
+        required: false
+        default: v3.2.0
+      build_variant:
+        description: Which APK variant(s) to build
+        required: false
+        type: choice
+        default: both
+        options:
+          - both
+          - standard
+          - vivo-origin
+      publish_release:
+        description: Publish GitHub Release? (Keep UNCHECKED to only build APK artifacts)
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Configure Signing Keystore (optional)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > musicpaglu-release.jks
+            printf '%s\n' \
+              "storeFile=musicpaglu-release.jks" \
+              "storePassword=$KEYSTORE_PASSWORD" \
+              "keyAlias=$KEY_ALIAS" \
+              "keyPassword=$KEY_PASSWORD" > keystore.properties
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "SIGNING: Using persistent release keystore."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "SIGNING: Using debug key (benchmark R8 build with -PnoBenchmarkSuffix)."
+          fi
+
+      - name: Build Standard APK (arm64-v8a — All Users)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'both' || inputs.build_variant == 'standard' }}
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          if [ "$SIGNED" = "true" ]; then
+            TASK=":app:assembleProdRelease"
+            SKIP_LINT="-x lintVitalProdRelease"
+            EXTRA=""
+          else
+            TASK=":app:assembleProdBenchmark"
+            SKIP_LINT="-x lintVitalProdBenchmark"
+            EXTRA="-PnoBenchmarkSuffix"
+          fi
+          for attempt in 1 2 3; do
+            if ./gradlew $TASK $SKIP_LINT -Parm64Only $EXTRA --no-daemon --stacktrace; then break; fi
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 15
+          done
+
+      - name: Build Vivo OriginOS Edition APK (arm64-v8a)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'both' || inputs.build_variant == 'vivo-origin' }}
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          if [ "$SIGNED" = "true" ]; then
+            TASK=":app:assembleVivoOriginRelease"
+            SKIP_LINT="-x lintVitalVivoOriginRelease"
+            EXTRA=""
+          else
+            TASK=":app:assembleVivoOriginBenchmark"
+            SKIP_LINT="-x lintVitalVivoOriginBenchmark"
+            EXTRA="-PnoBenchmarkSuffix"
+          fi
+          for attempt in 1 2 3; do
+            if ./gradlew $TASK $SKIP_LINT -Parm64Only $EXTRA --no-daemon --stacktrace; then break; fi
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 15
+          done
+
+      - name: Collect Dual APK Artifacts
+        id: prep_apk
+        env:
+          TAG_INPUT: ${{ inputs.tag_name }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          TAG="${TAG_INPUT:-v3.2.0}"
+          mkdir -p build/release-assets
+
+          PROD_DIR="app/build/outputs/apk/prod/benchmark"
+          [ "$SIGNED" = "true" ] && PROD_DIR="app/build/outputs/apk/prod/release"
+          if [ -d "$PROD_DIR" ]; then
+            PROD_APK=$(find "$PROD_DIR" -name "*.apk" | head -n 1)
+            if [ -n "$PROD_APK" ]; then
+              cp "$PROD_APK" "build/release-assets/MusicPaglu-${TAG}-arm64-v8a.apk"
+            fi
+          fi
+
+          VIVO_DIR="app/build/outputs/apk/vivoOrigin/benchmark"
+          [ "$SIGNED" = "true" ] && VIVO_DIR="app/build/outputs/apk/vivoOrigin/release"
+          if [ -d "$VIVO_DIR" ]; then
+            VIVO_APK=$(find "$VIVO_DIR" -name "*.apk" | head -n 1)
+            if [ -n "$VIVO_APK" ]; then
+              cp "$VIVO_APK" "build/release-assets/MusicPaglu-${TAG}-vivo-origin-arm64-v8a.apk"
+            fi
+          fi
+
+          ls -lh build/release-assets/
+          test "$(ls -1 build/release-assets/*.apk | wc -l)" -ge 1
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK Artifacts (No Public Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicPaglu-${{ steps.prep_apk.outputs.tag }}-arm64-APKs
+          path: build/release-assets/*.apk
+
+      - name: Publish GitHub Release (Manual Only)
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.prep_apk.outputs.tag }}
+          name: Music Paglu ${{ steps.prep_apk.outputs.tag }}
+          body_path: RELEASE_NOTES.md
+          files: build/release-assets/*.apk
+          draft: false
+          prerelease: false

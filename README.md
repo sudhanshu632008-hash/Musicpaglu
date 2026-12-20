@@ -1,38 +1,48 @@
-<p align="center">
-  <img src="./Banner.png" alt="Music Paglu Banner" width="100%" />
-</p>
+<div align="center">
+  <img src="./Banner.png" alt="Music Paglu 3.2.0 — Available Now" width="100%" />
 
-<h1 align="center">Music Paglu</h1>
+  <h1>Music Paglu</h1>
 
-<p align="center">
-  <b>Hi-Res lossless audio, LastWave-inspired lyrics modes, and native Vivo / iQOO OriginOS &amp; Origin Island support.</b>
-</p>
+  <p>
+    <b>Hi-Res lossless audio, LastWave-inspired lyrics modes, and native Vivo / iQOO OriginOS &amp; Origin Island support.</b>
+  </p>
 
-<p align="center">
-  <a href="https://github.com/sudhanshu632008-hash/MusicpagluNew/releases/tag/v3.2.0">
-    <img src="https://img.shields.io/badge/Release-v3.2.0-8b5cf6?style=for-the-badge" alt="Release v3.2.0" />
-  </a>
-  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-22c55e?style=for-the-badge" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/ABI-arm64--v8a-0ea5e9?style=for-the-badge" alt="arm64-v8a" />
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-GPL--3.0-f59e0b?style=for-the-badge" alt="GPL-3.0 License" />
-  </a>
-</p>
+  <p>
+    <a href="https://github.com/sudhanshu632008-hash/musicpaglu/releases/latest">
+      <img src="https://img.shields.io/github/v/release/sudhanshu632008-hash/musicpaglu?style=for-the-badge&color=a855f7&label=RELEASE" alt="Latest Release" />
+    </a>
+    <a href="https://github.com/sudhanshu632008-hash/musicpaglu/releases">
+      <img src="https://img.shields.io/github/downloads/sudhanshu632008-hash/musicpaglu/total?style=for-the-badge&color=ec4899&label=DOWNLOADS" alt="Total Downloads" />
+    </a>
+    <a href="https://github.com/sudhanshu632008-hash/musicpaglu/stargazers">
+      <img src="https://img.shields.io/github/stars/sudhanshu632008-hash/musicpaglu?style=for-the-badge&color=f59e0b&label=STARS" alt="GitHub Stars" />
+    </a>
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/github/license/sudhanshu632008-hash/musicpaglu?style=for-the-badge&color=0ea5e9&label=LICENSE" alt="License" />
+    </a>
+  </p>
 
-<p align="center">
-  <a href="https://github.com/sudhanshu632008-hash/MusicpagluNew/releases/latest">
-    <img src="https://img.shields.io/badge/Download%20Latest%20APK-e11d48?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK" />
-  </a>
-</p>
+  <p>
+    <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-22c55e?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
+    <img src="https://img.shields.io/badge/ABI-arm64--v8a-334155?style=for-the-badge" alt="arm64-v8a" />
+  </p>
 
-<p align="center">
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#downloads">Downloads</a> ·
-  <a href="#highlights">Highlights</a> ·
-  <a href="#lyrics-styles">Lyrics Styles</a> ·
-  <a href="#performance--thermals">Performance</a> ·
-  <a href="./RELEASE_NOTES.md">Release Notes</a>
-</p>
+  <p>
+    <a href="https://github.com/sudhanshu632008-hash/musicpaglu/releases/latest">
+      <img src="https://img.shields.io/badge/Download%20Latest%20APK-e11d48?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK" />
+    </a>
+  </p>
+
+  <p>
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#downloads">Downloads</a> ·
+    <a href="#highlights">Highlights</a> ·
+    <a href="#lyrics-styles">Lyrics Styles</a> ·
+    <a href="#performance--thermals">Performance</a> ·
+    <a href="#support-development">Support</a> ·
+    <a href="./RELEASE_NOTES.md">Release Notes</a>
+  </p>
+</div>
 
 ---
 
@@ -40,29 +50,31 @@
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="./docs/readme/home.png" alt="Music Paglu Home Screen" width="100%" /><br />
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/home.jpg" alt="App First Page & Mood Chips" width="100%" /><br />
       <sub><b>Home &amp; Mood Chips</b></sub>
     </td>
-    <td align="center" width="50%">
-      <img src="./docs/readme/now-playing.png" alt="Music Paglu Now Playing Screen" width="100%" /><br />
-      <sub><b>Now Playing &amp; Live Lyric Strip</b></sub>
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/library.jpg" alt="Library, Artists & Mixes" width="100%" /><br />
+      <sub><b>Library &amp; Mixes</b></sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/now-playing.jpg" alt="Song Player & Live Lyric Strip" width="100%" /><br />
+      <sub><b>Now Playing</b></sub>
     </td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="./docs/readme/library.png" alt="Music Paglu Library Screen" width="100%" /><br />
-      <sub><b>Library, Artists &amp; Mixes</b></sub>
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/addons.jpg" alt="In-built Addons & Sources" width="100%" /><br />
+      <sub><b>Sources &amp; Add-ons</b></sub>
     </td>
-    <td align="center" width="50%">
-      <img src="./docs/readme/sources.png" alt="Music Paglu Sources and Addons" width="100%" /><br />
-      <sub><b>Sources, Addons &amp; Wait Toggle</b></sub>
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/origin-island.jpg" alt="OriginOS Island Media Card" width="100%" /><br />
+      <sub><b>Origin Island</b></sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2">
-      <img src="./docs/readme/origin-island.png" alt="OriginOS Media Card & Lockscreen Controls" width="55%" /><br />
-      <sub><b>OriginOS / Lock-Screen Media Card</b></sub>
+    <td align="center" width="33.3%">
+      <img src="./docs/readme/appearance.jpg" alt="Appearance, Themes & App Icons" width="100%" /><br />
+      <sub><b>Appearance &amp; Icons</b></sub>
     </td>
   </tr>
 </table>
@@ -80,9 +92,9 @@
 
 ## Highlights
 
-* **Multi-Source Lossless Playback:** Play local FLAC / Hi-Res files (up to 24-bit / 192 kHz), WebDAV/SMB shares, and user-configured sources/addons alongside YouTube Music.
-* **Fast Source Startup:** Tightened addon lookup and fallback wait budgets (`30s → 4.5s`) and initial buffer thresholds (`500ms → 250ms`) so tracks start quickly while higher-quality upgrades run in the background.
-* **Native Vivo / iQOO OriginOS Integration:** Full `com.vivo.musicwidgetmix` support with live LRC lyrics (4-second refresh while playing), heart/favorite sync, loop/shuffle controls, browse lists, and a silent `IMPORTANCE_DEFAULT` notification channel so OriginOS keeps lock-screen controls visible.
+* **Multi-Source Lossless Playback:** Local FLAC / Hi-Res playback (up to 24-bit / 192 kHz), WebDAV/SMB shares, and user-configured sources/addons alongside YouTube Music.
+* **Fast Source Startup:** Tightened addon lookup and fallback wait budgets (`30s → 4.5s`) and initial buffer thresholds (`500ms → 250ms`) so tracks start quickly while upgrades continue in the background.
+* **Native Vivo / iQOO OriginOS Integration:** Full `com.vivo.musicwidgetmix` support with 4-second LRC refresh while playing, heart/favorite sync, loop/shuffle controls, browse lists, and a silent `IMPORTANCE_DEFAULT` notification channel.
 * **Accurate Lyrics Matching:** Strict `SongMatch` title, artist, and duration validation across LastWave and Unison providers, smarter YouTube/Bollywood pipe-suffix cleanup in `LyricsQuery`, and `200ms` foreground playhead polling.
 
 ---
@@ -93,10 +105,10 @@ Inspired by **LastWave** while keeping Music Paglu's existing player backdrop un
 
 | Style | Behaviour |
 | :--- | :--- |
-| **Wave** *(default)* | Smooth left-to-right progressive karaoke sweep, gentle word lift, and soft luminous active glow. |
-| **Flow** | High-contrast spotlight focus that scales down inactive lines while keeping upcoming lines sharp. |
-| **Halo** | Theatrical focus where previous lines gently fade out, future lines carry soft progressive blur, and the active line glows brightly. |
-| **Pop** | Classic word-pop highlight for word-synced tracks. |
+| **Wave** *(default)* | Progressive left-to-right karaoke sweep, gentle word lift, and soft active glow. |
+| **Flow** | High-contrast spotlight focus scaling down inactive lines while keeping upcoming lines sharp. |
+| **Halo** | Theatrical focus where previous lines fade out, upcoming lines soften, and the active line glows. |
+| **Pop** | Word-pop highlight for word-synced tracks. |
 
 Includes automatic `FontFamily.Default` bold fallback for Devanagari, Indic, and other non-Latin scripts.
 
@@ -104,13 +116,35 @@ Includes automatic `FontFamily.Default` bold fallback for Devanagari, Indic, and
 
 ## Performance & Thermals
 
-* **Single-Pass Lyrics Glow:** Replaced stacked blur passes with a single lightweight halo mounted only on the actively moving row (`PHASE_MOVING`)—zero offscreen GPU buffers on idle rows.
+* **Single-Pass Lyrics Glow:** Single lightweight halo on the actively moving row (`PHASE_MOVING`) — no stacked offscreen blur passes on idle rows.
 * **Smart Blur Gating:** Skips `RenderEffect` blur allocations when blur radius is `0.dp` (`> 0.25.dp` only).
-* **Thermal-Aware Ambient Pacing:** Stepped `AmbientBlobs` (`220ms → 360ms`) with `ThermalGuard` throttling (`720ms` floor when warm) to reduce GPU load during long sessions.
-* **Cleaner Launch:** Removed the Appearance capsule and startup welcome/stats overlay for a distraction-free start straight into your music.
+* **Thermal-Aware Ambient Pacing:** Stepped `AmbientBlobs` (`220ms → 360ms`) with `ThermalGuard` throttling (`720ms` floor when warm).
+* **Cleaner Launch:** Removed the Appearance capsule and startup welcome/stats overlay.
+
+---
+
+## Support Development
+
+<div align="center">
+
+<br />
+
+<img src="https://img.shields.io/badge/Support%20via%20UPI-India%20%F0%9F%87%AE%F0%9F%87%B3-7c3aed?style=for-the-badge" alt="Support via UPI" />
+
+<p><b>Enjoying Music Paglu?</b> Tipping is completely optional, and every bit helps cover testing devices, audio/addon research, and ongoing <b>v3.2.0+</b> updates.</p>
+
+| Payment Method | UPI ID |
+| :---: | :---: |
+| **GPay · PhonePe · Paytm · BHIM** | **`sudhanshu18@nyes`** |
+
+<sub>Simply copy the UPI ID above into your preferred UPI app. Thank you for supporting open-source music!</sub>
+
+<br />
+
+</div>
 
 ---
 
 ## Build & Release
 
-Dual `arm64-v8a` APKs are compiled automatically via GitHub Actions (`.github/workflows/build-music-paglu.yml`). Public releases are controlled manually (`publish_release`). See [RELEASE_NOTES.md](./RELEASE_NOTES.md) for the full `v3.2.0` changelog.
+Dual `arm64-v8a` APKs are compiled via GitHub Actions (`.github/workflows/build-music-paglu.yml`). See [RELEASE_NOTES.md](./RELEASE_NOTES.md) for the full `v3.2.0` changelog.

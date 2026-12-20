@@ -131,13 +131,13 @@ Includes automatic `FontFamily.Default` bold fallback for Devanagari, Indic, and
 
 <img src="https://img.shields.io/badge/Support%20via%20UPI-India%20%F0%9F%87%AE%F0%9F%87%B3-7c3aed?style=for-the-badge" alt="Support via UPI" />
 
-<p><b>Enjoying Music Paglu?</b> Tipping is completely optional, and every bit helps cover testing devices, audio/addon research, and ongoing <b>v3.2.0+</b> updates.</p>
+<p><b>Enjoying Music Paglu?</b> Tipping is completely optional and supports device testing, audio/addon research, and ongoing <b>v3.2.0+</b> updates.</p>
 
-| Payment Method | UPI ID |
-| :---: | :---: |
-| **GPay · PhonePe · Paytm · BHIM** | **`sudhanshu18@nyes`** |
+| Payment Method | UPI ID | Quick Pay (Mobile / Browser) |
+| :---: | :---: | :---: |
+| **GPay · PhonePe · Paytm · BHIM** | **`sudhanshu18@nyes`** | [`upi://pay?pa=sudhanshu18@nyes&pn=Music%20Paglu&cu=INR`](upi://pay?pa=sudhanshu18@nyes&pn=Music%20Paglu&cu=INR) |
 
-<sub>Simply copy the UPI ID above into your preferred UPI app. Thank you for supporting open-source music!</sub>
+<sub>Note: GitHub web/app kabhi-kabhi <code>upi://</code> links block kar deta hai. Agar tap karne par open na ho, toh UPI ID <code>sudhanshu18@nyes</code> copy karke kisi bhi UPI app mein paste kar lein.</sub>
 
 <br />
 

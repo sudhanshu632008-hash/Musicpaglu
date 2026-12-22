@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 84" width="100%" role="img" aria-label="Music Paglu v4.0.0 Footer">
+  <defs>
+    <style>
+      .t-h { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 900; }
+      .t-m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
+      @keyframes waveA { 0%,100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+      @keyframes waveB { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.35); } }
+      .wa { transform-box: fill-box; transform-origin: center; animation: waveA 0.9s ease-in-out infinite; }
+      .wb { transform-box: fill-box; transform-origin: center; animation: waveB 0.75s ease-in-out infinite; }
+    </style>
+  </defs>
+  <rect x="10" y="10" width="984" height="66" rx="16" fill="#FFE600"/>
+  <rect x="4" y="4" width="984" height="66" rx="16" fill="#141414" stroke="#141414" stroke-width="3"/>
+
+  <!-- Left bars -->
+  <rect class="wa" x="28" y="24" width="6" height="26" rx="3" fill="#FFE600"/>
+  <rect class="wb" x="39" y="19" width="6" height="36" rx="3" fill="#FF6B6B"/>
+  <rect class="wa" x="50" y="22" width="6" height="30" rx="3" fill="#39D353"/>
+  <rect class="wb" x="61" y="25" width="6" height="24" rx="3" fill="#2962FF"/>
+
+  <text x="500" y="34" class="t-h" font-size="18" fill="#FFE600" text-anchor="middle" letter-spacing="1.2">MUSIC PAGLU v4.0.0 — FREE &amp; OPEN SOURCE FOREVER</text>
+  <text x="500" y="54" class="t-m" font-size="11.5" fill="#F6F1E7" text-anchor="middle">BUILT BY SUDHANSHU SINGH · GNU GPL-3.0 · STAR THE REPO IF YOU LOVE IT ★</text>
+
+  <!-- Right bars -->
+  <rect class="wb" x="926" y="25" width="6" height="24" rx="3" fill="#2962FF"/>
+  <rect class="wa" x="937" y="22" width="6" height="30" rx="3" fill="#39D353"/>
+  <rect class="wb" x="948" y="19" width="6" height="36" rx="3" fill="#FF6B6B"/>
+  <rect class="wa" x="959" y="24" width="6" height="26" rx="3" fill="#FFE600"/>
+</svg>

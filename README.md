@@ -1,13 +1,13 @@
 <div align="center">
 
+<img src="./docs/readme/svg/hero-marquee.svg" alt="Music Paglu v4.0.0 — Animated Neo-Brutalist Equalizer & Live Ticker" width="100%" />
+
+<br />
+
 <img src="./Banner.png" alt="Music Paglu v4.0.0 — Neo-Brutalist Open Source Android Music Player" width="100%" />
 
 <br />
 <br />
-
-# ▌ MUSIC PAGLU `v4.0.0`
-
-### **NEO-BRUTALIST 3D AUDIO PLAYER · 2 INBUILT ADD-ONS · ZERO-LAG 120FPS ENGINE**
 
 <p>
   <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">
@@ -19,7 +19,7 @@
   <a href="#01--neo-brutalist-3d-design-system">
     <img src="https://img.shields.io/badge/THEME-NEO--BRUTALIST%203D-39D353?style=for-the-badge&labelColor=141414" alt="Neo-Brutalist 3D" />
   </a>
-  <a href="#03--dual-apk-editions--downloads">
+  <a href="#05--dual-apk-editions--downloads">
     <img src="https://img.shields.io/badge/VIVO%20%2F%20iQOO-ORIGIN%20ISLAND-2962FF?style=for-the-badge&labelColor=141414" alt="Vivo Origin Island" />
   </a>
   <a href="./LICENSE">
@@ -28,20 +28,38 @@
 </p>
 
 <p>
-  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"><b>[ ⬇ DOWNLOAD v4.0.0 APKs ]</b></a>
+  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/stargazers">
+    <img src="https://img.shields.io/github/stars/sudhanshu632008-hash/Musicpaglu?style=flat-square&label=STARS&color=FFE600&labelColor=141414" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases">
+    <img src="https://img.shields.io/github/downloads/sudhanshu632008-hash/Musicpaglu/total?style=flat-square&label=DOWNLOADS&color=39D353&labelColor=141414" alt="Total Downloads" />
+  </a>
+  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/commits">
+    <img src="https://img.shields.io/github/last-commit/sudhanshu632008-hash/Musicpaglu?style=flat-square&label=LAST%20COMMIT&color=FF6B6B&labelColor=141414" alt="Last Commit" />
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"><b>[ ⬇ DOWNLOAD v4.0.0 ]</b></a>
   &nbsp;·&nbsp;
-  <a href="#02--visual-showcase"><b>[ ▣ SCREENSHOTS ]</b></a>
+  <a href="#02--visual-showcase"><b>[ ▣ SHOWCASE ]</b></a>
   &nbsp;·&nbsp;
-  <a href="#04--feature-architecture"><b>[ ⚙ FEATURES ]</b></a>
+  <a href="#03--zero-lag-120fps--thermalguard-engine"><b>[ ⚡ ENGINE ]</b></a>
+  &nbsp;·&nbsp;
+  <a href="#04--audiophile-signal-path--features"><b>[ 🎛 AUDIO PATH ]</b></a>
   &nbsp;·&nbsp;
   <a href="./RELEASE_NOTES.md"><b>[ ▤ RELEASE NOTES ]</b></a>
   &nbsp;·&nbsp;
-  <a href="#07--support-music-paglu"><b>[ ♥ SUPPORT ]</b></a>
+  <a href="#08--support-music-paglu"><b>[ ♥ SUPPORT ]</b></a>
 </p>
 
 </div>
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
+
+> **Music Paglu** is a free, open-source, native Android music player crafted with **Jetpack Compose**, **Media3 / ExoPlayer**, and a custom **C++ native audio & DSP engine**. Built for listeners who refuse to compromise between **raw tactile 3D aesthetics**, **120fps thermal-controlled fluidity**, and **bit-perfect audiophile playback**.
 
 ```text
 +==================================================================================+
@@ -55,27 +73,33 @@
 +==================================================================================+
 ```
 
-**Music Paglu** is a free, open-source, native Android music player crafted with **Jetpack Compose**, **Media3 / ExoPlayer**, and a custom **C++ native audio & DSP engine**. Designed for listeners who refuse to choose between **raw tactile aesthetics**, **120fps thermal-controlled fluidity**, and **bit-perfect audiophile playback**.
-
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
 ## 01 // NEO-BRUTALIST 3D DESIGN SYSTEM
 
-Version **4.0.0** overhauls every screen, drawer, popup menu, and player layout with a unified Neo-Brutalist visual identity and custom **`P` soundwave branding**:
+Version **4.0.0** redesigns every screen, drawer, popup menu, and player layout with a unified Neo-Brutalist visual language and custom **`P` soundwave branding**:
 
-| Color Token | Hex | Role in Music Paglu v4.0.0 |
+<p align="center">
+  <img src="./docs/readme/svg/palette-cards.svg" alt="Music Paglu v4.0.0 — Animated Neo-Brutalist 3D Color Palette Cards" width="100%" />
+</p>
+
+| Token | Hex | Role in Music Paglu v4.0.0 |
 | :--- | :--- | :--- |
 | ![Acid Yellow](https://img.shields.io/badge/ACID%20YELLOW-%23FFE600-FFE600?style=flat-square&labelColor=141414) | `#FFE600` | High-visibility floating Mini-Player, active chips, save CTAs & tactile press highlights |
 | ![Coral](https://img.shields.io/badge/CORAL-%23FF6B6B-FF6B6B?style=flat-square&labelColor=141414) | `#FF6B6B` | Signature 3D Play/Pause focal button, Liked Songs hero card & heart actions |
 | ![Mint](https://img.shields.io/badge/MINT-%2339D353-39D353?style=flat-square&labelColor=141414) | `#39D353` | Pixel-perfect capsule scrubber fill, active switches & live audio status badges |
 | ![Cobalt](https://img.shields.io/badge/COBALT-%232962FF-2962FF?style=flat-square&labelColor=141414) | `#2962FF` | Selected floating dock tab, active queue/loop controls & primary dialog actions |
-| ![Ink & Cream](https://img.shields.io/badge/INK%20%2F%20CREAM-%23141414%20%7C%20%23F6F1E7-F6F1E7?style=flat-square&labelColor=141414) | `#141414` / `#F6F1E7` | Crisp outlines, hard bottom-right 3D offset shadows & warm Light / Obsidian Dark surfaces |
+| ![Ink & Cream](https://img.shields.io/badge/INK%20%2F%20CREAM-%23141414%20%7C%20%23F6F1E7-F6F1E7?style=flat-square&labelColor=141414) | `#141414` / `#F6F1E7` | Crisp ink borders, hard bottom-right 3D offset shadows & warm Light / Obsidian Dark surfaces |
 
-* **Physical 3D Press Depth:** Buttons, pills, switches, dock tabs, and action cards translate down on touch, reducing shadow depth with subtle haptic feedback and springing smoothly back on release.
-* **Custom `P` Soundwave Identity:** Applied consistently across adaptive launcher icons, monochrome themed icons, custom icon packs (Teal Glass, Red, Blue, Green, Pink), animated splash reveal, homescreen header (with live dual-harmonic playing equalizer animation + seasonal festive touch), and about screen.
+* **Physical 3D Press Depth:** Buttons, pills, switches, dock tabs, and action cards translate down on touch, compressing shadow depth with subtle haptic feedback and springing smoothly back on release.
+* **Custom `P` Soundwave Identity:** Applied uniformly across adaptive launcher icons, monochrome themed icons, custom icon packs (**Teal Glass, Red, Blue, Green, Pink**), animated splash reveal, homescreen header (with live dual-harmonic equalizer animation + seasonal festive touch), and About screen.
 * **Universal Theme & Layout Parity:** Works seamlessly across **Default**, **Apple**, **Google**, and **Neo-Brutalist** quick themes, **Apple Music / YouTube Music / Material You** player layouts, and **Match App / Glass / Frost / Solid** player styles—including full theming on the Audio Pipeline visualizer, `...` song menus, Queue drawer, Lyrics view, Library, and Settings sub-pages.
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
 ## 02 // VISUAL SHOWCASE
 
@@ -120,9 +144,43 @@ Version **4.0.0** overhauls every screen, drawer, popup menu, and player layout 
 
 </div>
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
-## 03 // DUAL APK EDITIONS & DOWNLOADS
+## 03 // ZERO-LAG 120FPS & THERMALGUARD ENGINE
+
+<p align="center">
+  <img src="./docs/readme/svg/thermal-engine.svg" alt="Music Paglu v4.0.0 — 120FPS R8, Zero-IPC Queue Drag & ThermalGuard Engine" width="100%" />
+</p>
+
+* **R8-Minified + ART Baseline Profiles:** Both release builds are non-debuggable, R8-shrunk, and compiled with ART baseline profiles for instant cold starts and locked 120Hz frame pacing.
+* **Zero-IPC Optimistic Queue Drag:** Dragging tracks inside the Queue moves purely on the GPU via `graphicsLayer` and commits a single IPC batch on drop—eliminating mid-drag stutters completely.
+* **Real-Time `ThermalGuard`:** Monitors Android `PowerManager` thermal status and Battery Saver in real time, gracefully scaling decorative blur passes and pausing background animations so your phone stays cool during long Hi-Res listening sessions.
+
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
+
+## 04 // AUDIOPHILE SIGNAL PATH & FEATURES
+
+<p align="center">
+  <img src="./docs/readme/svg/audio-pipeline.svg" alt="Music Paglu v4.0.0 — Animated Audiophile Signal Path: Hi-Res FLAC to Native C++ DSP to Automix to USB DAC" width="100%" />
+</p>
+
+| Module | Capabilities |
+| :--- | :--- |
+| **Audiophile Playback & DSP** | Native C++ audio pipeline (`musicpaglu_exclusive`, `musicpaglu_usb`, `musicpaglu_dsd`, `musicpaglu_loopmix`), Bit-Perfect USB DAC output, Hi-Res FLAC (up to 24-bit / 192 kHz), DSD playback, ReplayGain, Skip Silence, Parametric EQ, Spatial Audio, and **Automix** beat-matched crossfading |
+| **Live Audio Pipeline Inspector** | Real-time signal-path breakdown from **Track Info** → **Decoder** → **Resampler** → **Output**, displaying format, bit depth, sample rate, bitrate, PCM data rate, and hardware routing |
+| **2 Inbuilt Add-on Support** | Modular multi-source audio & lyrics addon engine with per-track audio source switching, lossless quality upgrading, offline downloads, and local library/cache management |
+| **Synced Lyrics Engine** | Word-by-word and line-synced lyrics across **Wave**, **Flow**, **Halo**, and **Pop** visual modes with adaptive bright/dark artwork contrast, translations, and per-song lyrics offset |
+| **Slidable Floating Dock** | Tactile floating navigation bar (`Home`, `Podcasts`, `Library`, `Search`) with swipeable selection and a themed long-press quick-jump menu (`Playlists`, `Explore`, `Mixes`, `For You`) |
+
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
+
+## 05 // DUAL APK EDITIONS & DOWNLOADS
 
 Grab the right build from [**GitHub Releases**](https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest). Both APKs are **R8-minified**, **ART Baseline Profile compiled**, and built for **`arm64-v8a`**:
 
@@ -133,28 +191,19 @@ Grab the right build from [**GitHub Releases**](https://github.com/sudhanshu6320
 
 > **Vivo / iQOO Note:** The OriginOS Edition uses the `com.tencent.qqmusic` package identifier so OriginOS natively unlocks the system **Origin Island** live media pill and status-bar lyrics. If QQ Music is installed, uninstall it first—or run the Universal edition (`com.sudhanshu.musicpaglu`) instead.
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
-## 04 // FEATURE ARCHITECTURE
+## 06 // BUILDING FROM SOURCE & PROJECT TREE
 
-| Module | Capabilities |
-| :--- | :--- |
-| **Audiophile Playback & DSP** | Native C++ audio pipeline (`musicpaglu_exclusive`, `musicpaglu_usb`, `musicpaglu_dsd`, `musicpaglu_loopmix`), Bit-Perfect USB DAC output, Hi-Res FLAC (up to 24-bit / 192 kHz), DSD playback, ReplayGain, Skip Silence, Parametric EQ, Spatial Audio, and **Automix** beat-matched crossfading |
-| **Live Audio Pipeline Inspector** | Real-time signal-path breakdown from **Track Info** → **Decoder** → **Resampler** → **Output**, displaying format, bit depth, sample rate, bitrate, PCM data rate, and hardware routing |
-| **Zero-Lag 120fps + Thermal Guard** | Full R8 optimization, **zero-IPC optimistic Queue drag-and-drop** via GPU `graphicsLayer`, and real-time **`ThermalGuard`** (`PowerManager` thermal listener + Battery Saver) that adaptively scales glass/blur passes and pauses decorative loops when warm or backgrounded |
-| **2 Inbuilt Add-on Support** | Modular multi-source audio & lyrics addon engine with per-track audio source switching, lossless quality upgrading, offline downloads, and local library/cache management |
-| **Synced Lyrics Engine** | Word-by-word and line-synced lyrics across **Wave**, **Flow**, **Halo**, and **Pop** visual modes with adaptive bright/dark artwork contrast, translations, and per-song lyrics offset |
-| **Slidable Floating Dock** | Tactile floating navigation bar (`Home`, `Podcasts`, `Library`, `Search`) with swipeable selection and a themed long-press quick-jump menu (`Playlists`, `Explore`, `Mixes`, `For You`) |
-
----
-
-## 05 // BUILDING FROM SOURCE
+<details>
+<summary><b>▸ Expand Build Requirements & Gradle Commands</b></summary>
 
 ### Requirements
 * **JDK 21** · **Android SDK** (API 36 / Build Tools 37.0.0) · **Android NDK 27+** · **CMake 3.22.1**
 
 ### Build Commands
-
 ```bash
 # Universal Release APK (com.sudhanshu.musicpaglu)
 ./gradlew :app:assembleProdRelease -Parm64Only
@@ -167,33 +216,52 @@ Grab the right build from [**GitHub Releases**](https://github.com/sudhanshu6320
 ./gradlew :app:assembleVivoOriginBenchmark -Parm64Only -PnoBenchmarkSuffix
 ```
 
+</details>
+
+<details>
+<summary><b>▸ Expand Repository Architecture</b></summary>
+
 ```text
 Musicpaglu/
 ├── app/                            # Android application, Audio/DSP engine, Flavors (prod / vivoOrigin)
 ├── shared/                         # Shared KMP playback, lyrics, streaming & sync core
 ├── sharedUi/                       # Shared Compose UI (Neo-Brutalist tokens, Scrubber, Player)
 ├── .github/workflows/              # Automated dual-APK GitHub Actions release pipeline
-├── docs/readme/                    # README screenshots & UPI QR asset
+├── docs/readme/
+│   ├── svg/                        # Custom animated Neo-Brutalist SVGs for GitHub README
+│   ├── home.jpg                    # Home screen showcase
+│   ├── now-playing.jpg             # Now Playing showcase
+│   ├── library.jpg                 # Library showcase
+│   ├── appearance.jpg              # Appearance & App Icons showcase
+│   ├── addons.jpg                  # Modular Add-ons showcase
+│   ├── origin-island.jpg           # Vivo / iQOO Origin Island showcase
+│   └── upi-qr.jpg                  # UPI support QR code
 ├── Banner.png                      # Neo-Brutalist v4.0.0 hero banner
 ├── README.md                       # Project documentation (v4.0.0)
 ├── RELEASE_NOTES.md                # Release changelog (v4.0.0)
 └── LICENSE                         # GNU General Public License v3.0
 ```
 
----
+</details>
 
-## 06 // ACKNOWLEDGEMENTS & CONTRIBUTORS
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
+
+## 07 // ACKNOWLEDGEMENTS & CONTRIBUTORS
 
 * [**Sudhanshu Singh (@sudhanshu632008-hash)**](https://github.com/sudhanshu632008-hash) — Creator & Maintainer ([Contributors](https://github.com/sudhanshu632008-hash/Musicpaglu/graphs/contributors))
 * [**Melo**](https://github.com/aarush-io/melo) — Design inspiration for tactile Neo-Brutalist 3D button physics and hard-shadow visual hierarchy. *(Not affiliated with Music Paglu.)*
 * [**LastWave**](https://github.com/Clash-Projects/LastWave-Native) — Inspiration for the Wave, Flow, Halo, and Pop lyrics modes and lyrics provider design. *(Not affiliated with Music Paglu.)*
 * **Unison** — Lyrics provider integration, along with all upstream open-source libraries, codecs, and UI frameworks declared in Gradle dependencies.
 
-Community translations and Pull Requests are welcome!
+Community translations and Pull Requests are always welcome!
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
-## 07 // SUPPORT MUSIC PAGLU
+## 08 // SUPPORT MUSIC PAGLU
 
 <div align="center">
 
@@ -217,9 +285,11 @@ Community translations and Pull Requests are welcome!
 
 </div>
 
----
+<p align="center">
+  <img src="./docs/readme/svg/divider-wave.svg" alt="Animated Neo-Brutalist Divider" width="100%" />
+</p>
 
-## 08 // DISCLAIMER & LICENSE
+## 09 // DISCLAIMER & LICENSE
 
 Music Paglu is a free, open-source, non-commercial project licensed under the [**GNU General Public License v3.0 (GPL-3.0)**](./LICENSE).
 
@@ -227,8 +297,10 @@ Music Paglu is a free, open-source, non-commercial project licensed under the [*
 * **Third-Party Addons & Content:** Music Paglu does not host, supply, approve, or distribute copyrighted audio or third-party addons. Users are solely responsible for the sources, addons, and content they choose to access.
 * **Trademarks:** All product names, logos, and trademarks belong to their respective owners.
 
----
+<br />
 
 <div align="center">
+  <img src="./docs/readme/svg/footer-banner.svg" alt="Music Paglu v4.0.0 — Crafted with Tactile 3D Physics & Native C++ DSP" width="100%" />
+  <br />
   <sub><b>MUSIC PAGLU v4.0.0</b> · Built by <a href="https://github.com/sudhanshu632008-hash">Sudhanshu Singh</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu">Repository</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">Releases</a> · <a href="./LICENSE">GPL-3.0</a></sub>
 </div>

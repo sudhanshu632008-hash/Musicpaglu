@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 112" width="100%" role="img" aria-label="Music Paglu v4.0.0 Animated Neo-Brutalist Ticker">
+  <defs>
+    <clipPath id="tickerClip">
+      <rect x="24" y="64" width="944" height="30" rx="8"/>
+    </clipPath>
+    <style>
+      .t-bold { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 900; }
+      .t-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; }
+      @keyframes eq1 { 0%,100% { transform: scaleY(0.35); } 50% { transform: scaleY(1.0); } }
+      @keyframes eq2 { 0%,100% { transform: scaleY(0.85); } 45% { transform: scaleY(0.30); } 80% { transform: scaleY(1.0); } }
+      @keyframes eq3 { 0%,100% { transform: scaleY(0.55); } 35% { transform: scaleY(1.0); } 70% { transform: scaleY(0.25); } }
+      @keyframes eq4 { 0%,100% { transform: scaleY(0.95); } 50% { transform: scaleY(0.40); } }
+      @keyframes eq5 { 0%,100% { transform: scaleY(0.40); } 60% { transform: scaleY(0.95); } }
+      @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
+      @keyframes marquee { 0% { transform: translateX(0px); } 100% { transform: translateX(-920px); } }
+      .b1 { transform-box: fill-box; transform-origin: center; animation: eq1 0.85s ease-in-out infinite; }
+      .b2 { transform-box: fill-box; transform-origin: center; animation: eq2 0.72s ease-in-out infinite; }
+      .b3 { transform-box: fill-box; transform-origin: center; animation: eq3 0.95s ease-in-out infinite; }
+      .b4 { transform-box: fill-box; transform-origin: center; animation: eq4 0.68s ease-in-out infinite; }
+      .b5 { transform-box: fill-box; transform-origin: center; animation: eq5 0.88s ease-in-out infinite; }
+      .dot { transform-box: fill-box; transform-origin: center; animation: pulseDot 1.4s ease-in-out infinite; }
+      .track { animation: marquee 18s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Hard 3D Offset Shadow -->
+  <rect x="12" y="12" width="978" height="92" rx="16" fill="#141414"/>
+  <!-- Main Cream Card -->
+  <rect x="6" y="6" width="978" height="92" rx="16" fill="#F6F1E7" stroke="#141414" stroke-width="3.5"/>
+
+  <!-- Left Animated Equalizer Pill -->
+  <rect x="26" y="21" width="54" height="32" rx="8" fill="#141414"/>
+  <rect x="23" y="18" width="54" height="32" rx="8" fill="#FFE600" stroke="#141414" stroke-width="2.5"/>
+  <rect class="b1" x="32" y="26" width="5" height="16" rx="2.5" fill="#141414"/>
+  <rect class="b2" x="40" y="23" width="5" height="22" rx="2.5" fill="#FF6B6B"/>
+  <rect class="b3" x="48" y="21" width="5" height="26" rx="2.5" fill="#141414"/>
+  <rect class="b4" x="56" y="23" width="5" height="22" rx="2.5" fill="#2962FF"/>
+  <rect class="b5" x="64" y="26" width="5" height="16" rx="2.5" fill="#141414"/>
+
+  <!-- Title -->
+  <text x="94" y="42" class="t-bold" font-size="24" fill="#141414" letter-spacing="0.5">MUSIC PAGLU</text>
+
+  <!-- Coral Version Tag -->
+  <rect x="276" y="21" width="84" height="28" rx="8" fill="#141414"/>
+  <rect x="273" y="18" width="84" height="28" rx="8" fill="#FF6B6B" stroke="#141414" stroke-width="2.5"/>
+  <text x="315" y="37" class="t-mono" font-size="14" fill="#141414" text-anchor="middle">v4.0.0</text>
+
+  <!-- Live Status Pill -->
+  <rect x="782" y="21" width="184" height="28" rx="14" fill="#141414"/>
+  <rect x="779" y="18" width="184" height="28" rx="14" fill="#39D353" stroke="#141414" stroke-width="2.5"/>
+  <circle class="dot" cx="798" cy="32" r="5" fill="#141414"/>
+  <text x="881" y="37" class="t-mono" font-size="12.5" fill="#141414" text-anchor="middle">NEO-BRUTALIST LIVE</text>
+
+  <!-- Bottom Marquee Strip -->
+  <rect x="23" y="62" width="946" height="28" rx="8" fill="#141414"/>
+  <g clip-path="url(#tickerClip)">
+    <g class="track">
+      <text x="32" y="81" class="t-mono" font-size="12.5" fill="#FFE600" letter-spacing="1">
+        ★ NEO-BRUTALIST 3D PHYSICS   ●   120FPS R8 COMPOSE ENGINE   ●   24-BIT / 192 kHz HI-RES FLAC   ●   REAL-TIME THERMALGUARD   ●   2 INBUILT ADD-ONS   ●   VIVO ORIGIN ISLAND   ●   ZERO-IPC QUEUE DRAG   ★
+      </text>
+      <text x="952" y="81" class="t-mono" font-size="12.5" fill="#FFE600" letter-spacing="1">
+        ★ NEO-BRUTALIST 3D PHYSICS   ●   120FPS R8 COMPOSE ENGINE   ●   24-BIT / 192 kHz HI-RES FLAC   ●   REAL-TIME THERMALGUARD   ●   2 INBUILT ADD-ONS   ●   VIVO ORIGIN ISLAND   ●   ZERO-IPC QUEUE DRAG   ★
+      </text>
+    </g>
+  </g>
+</svg>

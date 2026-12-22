@@ -1,32 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 72" width="900" height="72" role="img" aria-label="Music Paglu v4.0.0 Footer Banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 78" width="900" height="78" role="img" aria-label="Music Paglu v4.0.0 Footer Banner">
   <defs>
+    <pattern id="ftDots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.85" fill="#2A2A30" />
+    </pattern>
     <style>
-      .ft-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 900; fill: #FAF7F2; letter-spacing: 1.2px; }
-      .ft-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #B8B2A6; letter-spacing: 0.8px; }
+      .ft-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16.5px; font-weight: 900; fill: #FAF7F2; letter-spacing: 1.4px; }
+      .ft-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #B8B2A6; letter-spacing: 0.9px; }
       .bar { transform-box: fill-box; transform-origin: center; }
-      .b1 { animation: wave 1.1s ease-in-out infinite; }
-      .b2 { animation: wave 0.9s ease-in-out 0.2s infinite; }
-      .b3 { animation: wave 1.2s ease-in-out 0.35s infinite; }
+      .b1 { animation: wave 1.15s ease-in-out infinite; }
+      .b2 { animation: wave 0.88s ease-in-out 0.15s infinite; }
+      .b3 { animation: wave 1.05s ease-in-out 0.30s infinite; }
+      .b4 { animation: wave 0.92s ease-in-out 0.10s infinite; }
+      .b5 { animation: wave 1.22s ease-in-out 0.25s infinite; }
       @keyframes wave {
-        0%, 100% { transform: scaleY(0.35); }
+        0%, 100% { transform: scaleY(0.32); }
         50% { transform: scaleY(1); }
       }
     </style>
   </defs>
-  <rect x="8" y="8" width="886" height="58" rx="12" fill="#E8B931" />
-  <rect x="4" y="4" width="886" height="58" rx="12" fill="#161618" stroke="#161618" stroke-width="2" />
+  <rect x="8" y="8" width="886" height="64" rx="14" fill="#E8B931" />
+  <rect x="4" y="4" width="886" height="64" rx="14" fill="#161618" stroke="#161618" stroke-width="2" />
+  <rect x="4" y="4" width="886" height="64" rx="14" fill="url(#ftDots)" />
 
-  <!-- Left Equalizer -->
-  <rect class="bar b1" x="28" y="21" width="4.5" height="24" rx="2.25" fill="#E8B931" />
-  <rect class="bar b2" x="37" y="17" width="4.5" height="32" rx="2.25" fill="#E06D53" />
-  <rect class="bar b3" x="46" y="23" width="4.5" height="20" rx="2.25" fill="#2E9E6B" />
+  <!-- Left 5-Bar Equalizer -->
+  <rect class="bar b1" x="26" y="25" width="4" height="22" rx="2" fill="#FAF7F2" />
+  <rect class="bar b2" x="34" y="20" width="4" height="32" rx="2" fill="#E8B931" />
+  <rect class="bar b3" x="42" y="18" width="4" height="36" rx="2" fill="#E06D53" />
+  <rect class="bar b4" x="50" y="22" width="4" height="28" rx="2" fill="#2E9E6B" />
+  <rect class="bar b5" x="58" y="26" width="4" height="20" rx="2" fill="#3B5BDB" />
 
   <!-- Center Copy -->
-  <text x="447" y="30" text-anchor="middle" class="ft-main">MUSIC PAGLU  ·  v4.0.0</text>
-  <text x="447" y="49" text-anchor="middle" class="ft-sub">TACTILE 3D PHYSICS  ·  120FPS THERMALGUARD  ·  BIT-PERFECT AUDIO</text>
+  <text x="447" y="33" text-anchor="middle" class="ft-main">MUSIC PAGLU  ·  v4.0.0</text>
+  <text x="447" y="52" text-anchor="middle" class="ft-sub">TACTILE 3D PHYSICS  ·  120FPS THERMALGUARD  ·  BIT-PERFECT AUDIO</text>
 
-  <!-- Right Equalizer -->
-  <rect class="bar b3" x="843" y="23" width="4.5" height="20" rx="2.25" fill="#2E9E6B" />
-  <rect class="bar b2" x="852" y="17" width="4.5" height="32" rx="2.25" fill="#E06D53" />
-  <rect class="bar b1" x="861" y="21" width="4.5" height="24" rx="2.25" fill="#E8B931" />
+  <!-- Right 5-Bar Equalizer -->
+  <rect class="bar b5" x="832" y="26" width="4" height="20" rx="2" fill="#3B5BDB" />
+  <rect class="bar b4" x="840" y="22" width="4" height="28" rx="2" fill="#2E9E6B" />
+  <rect class="bar b3" x="848" y="18" width="4" height="36" rx="2" fill="#E06D53" />
+  <rect class="bar b2" x="856" y="20" width="4" height="32" rx="2" fill="#E8B931" />
+  <rect class="bar b1" x="864" y="25" width="4" height="22" rx="2" fill="#FAF7F2" />
 </svg>

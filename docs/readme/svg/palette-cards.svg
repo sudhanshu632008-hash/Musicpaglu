@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 114" width="900" height="114" role="img" aria-label="Music Paglu Neo-Brutalist Refined Palette">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 120" width="900" height="120" role="img" aria-label="Music Paglu Neo-Brutalist Refined Palette">
   <defs>
+    <pattern id="swDots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.8" fill="#E6DFD3" />
+    </pattern>
     <style>
-      .k { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #6E6A63; letter-spacing: 0.7px; }
+      .k { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9px; font-weight: 700; fill: #757068; letter-spacing: 0.7px; }
       .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 800; fill: #161618; }
-      .h { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #161618; }
+      .h { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #161618; }
       .c1 { animation: press 7.5s ease-in-out 0.0s infinite; }
       .c2 { animation: press 7.5s ease-in-out 1.5s infinite; }
       .c3 { animation: press 7.5s ease-in-out 3.0s infinite; }
@@ -16,58 +19,64 @@
     </style>
   </defs>
 
-  <!-- Card 1: Honey Gold -->
-  <rect x="10" y="12" width="164" height="94" rx="12" fill="#161618" />
+  <!-- Card 1 -->
+  <rect x="10" y="12" width="164" height="100" rx="13" fill="#161618" />
   <g class="c1">
-    <rect x="6" y="8" width="164" height="94" rx="12" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
-    <rect x="16" y="18" width="144" height="14" rx="5" fill="#E8B931" stroke="#161618" stroke-width="1.5" />
-    <text x="18" y="49" class="k">01 // HIGHLIGHT</text>
-    <text x="18" y="68" class="t">HONEY GOLD</text>
-    <rect x="18" y="77" width="70" height="17" rx="5" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
-    <text x="53" y="89" text-anchor="middle" class="h">#FFE600</text>
+    <rect x="6" y="8" width="164" height="100" rx="13" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
+    <rect x="16" y="18" width="144" height="18" rx="6" fill="#E8B931" stroke="#161618" stroke-width="1.5" />
+    <circle cx="148" cy="27" r="4" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="18" y="53" class="k">01 // HIGHLIGHT</text>
+    <text x="18" y="72" class="t">HONEY GOLD</text>
+    <rect x="18" y="82" width="74" height="18" rx="6" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="55" y="94.5" text-anchor="middle" class="h">#FFE600</text>
   </g>
 
-  <!-- Card 2: Terracotta -->
-  <rect x="189" y="12" width="164" height="94" rx="12" fill="#161618" />
+  <!-- Card 2 -->
+  <rect x="189" y="12" width="164" height="100" rx="13" fill="#161618" />
   <g class="c2">
-    <rect x="185" y="8" width="164" height="94" rx="12" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
-    <rect x="195" y="18" width="144" height="14" rx="5" fill="#E06D53" stroke="#161618" stroke-width="1.5" />
-    <text x="197" y="49" class="k">02 // PLAY &amp; LIKE</text>
-    <text x="197" y="68" class="t">CORAL RED</text>
-    <rect x="197" y="77" width="70" height="17" rx="5" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
-    <text x="232" y="89" text-anchor="middle" class="h">#FF6B6B</text>
+    <rect x="185" y="8" width="164" height="100" rx="13" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
+    <rect x="195" y="18" width="144" height="18" rx="6" fill="#E06D53" stroke="#161618" stroke-width="1.5" />
+    <circle cx="327" cy="27" r="4" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="197" y="53" class="k">02 // PLAY &amp; LIKE</text>
+    <text x="197" y="72" class="t">CORAL RED</text>
+    <rect x="197" y="82" width="74" height="18" rx="6" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="234" y="94.5" text-anchor="middle" class="h">#FF6B6B</text>
   </g>
 
-  <!-- Card 3: Emerald Mint -->
-  <rect x="368" y="12" width="164" height="94" rx="12" fill="#161618" />
+  <!-- Card 3 -->
+  <rect x="368" y="12" width="164" height="100" rx="13" fill="#161618" />
   <g class="c3">
-    <rect x="364" y="8" width="164" height="94" rx="12" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
-    <rect x="374" y="18" width="144" height="14" rx="5" fill="#2E9E6B" stroke="#161618" stroke-width="1.5" />
-    <text x="376" y="49" class="k">03 // SCRUBBER</text>
-    <text x="376" y="68" class="t">EMERALD MINT</text>
-    <rect x="376" y="77" width="70" height="17" rx="5" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
-    <text x="411" y="89" text-anchor="middle" class="h">#39D353</text>
+    <rect x="364" y="8" width="164" height="100" rx="13" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
+    <rect x="374" y="18" width="144" height="18" rx="6" fill="#2E9E6B" stroke="#161618" stroke-width="1.5" />
+    <circle cx="506" cy="27" r="4" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="376" y="53" class="k">03 // SCRUBBER</text>
+    <text x="376" y="72" class="t">EMERALD MINT</text>
+    <rect x="376" y="82" width="74" height="18" rx="6" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="413" y="94.5" text-anchor="middle" class="h">#39D353</text>
   </g>
 
-  <!-- Card 4: Slate Cobalt -->
-  <rect x="547" y="12" width="164" height="94" rx="12" fill="#161618" />
+  <!-- Card 4 -->
+  <rect x="547" y="12" width="164" height="100" rx="13" fill="#161618" />
   <g class="c4">
-    <rect x="543" y="8" width="164" height="94" rx="12" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
-    <rect x="553" y="18" width="144" height="14" rx="5" fill="#3B5BDB" stroke="#161618" stroke-width="1.5" />
-    <text x="555" y="49" class="k">04 // DOCK &amp; CTA</text>
-    <text x="555" y="68" class="t">SLATE COBALT</text>
-    <rect x="555" y="77" width="70" height="17" rx="5" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
-    <text x="590" y="89" text-anchor="middle" class="h">#2962FF</text>
+    <rect x="543" y="8" width="164" height="100" rx="13" fill="#FFFFFF" stroke="#161618" stroke-width="2" />
+    <rect x="553" y="18" width="144" height="18" rx="6" fill="#3B5BDB" stroke="#161618" stroke-width="1.5" />
+    <circle cx="685" cy="27" r="4" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="555" y="53" class="k">04 // DOCK &amp; CTA</text>
+    <text x="555" y="72" class="t">SLATE COBALT</text>
+    <rect x="555" y="82" width="74" height="18" rx="6" fill="#FAF7F2" stroke="#161618" stroke-width="1.2" />
+    <text x="592" y="94.5" text-anchor="middle" class="h">#2962FF</text>
   </g>
 
-  <!-- Card 5: Cream & Ink -->
-  <rect x="726" y="12" width="164" height="94" rx="12" fill="#161618" />
+  <!-- Card 5 -->
+  <rect x="726" y="12" width="164" height="100" rx="13" fill="#161618" />
   <g class="c5">
-    <rect x="722" y="8" width="164" height="94" rx="12" fill="#FAF7F2" stroke="#161618" stroke-width="2" />
-    <rect x="732" y="18" width="144" height="14" rx="5" fill="#161618" />
-    <text x="734" y="49" class="k">05 // SURFACE</text>
-    <text x="734" y="68" class="t">INK &amp; CREAM</text>
-    <rect x="734" y="77" width="114" height="17" rx="5" fill="#FFFFFF" stroke="#161618" stroke-width="1.2" />
-    <text x="791" y="89" text-anchor="middle" class="h">#141414 / #F6F1E7</text>
+    <rect x="722" y="8" width="164" height="100" rx="13" fill="#FAF7F2" stroke="#161618" stroke-width="2" />
+    <rect x="722" y="8" width="164" height="100" rx="13" fill="url(#swDots)" />
+    <rect x="732" y="18" width="144" height="18" rx="6" fill="#161618" />
+    <circle cx="864" cy="27" r="4" fill="#E8B931" />
+    <text x="734" y="53" class="k">05 // SURFACE</text>
+    <text x="734" y="72" class="t">INK &amp; CREAM</text>
+    <rect x="734" y="82" width="118" height="18" rx="6" fill="#FFFFFF" stroke="#161618" stroke-width="1.2" />
+    <text x="793" y="94.5" text-anchor="middle" class="h">#141414 / #F6F1E7</text>
   </g>
 </svg>

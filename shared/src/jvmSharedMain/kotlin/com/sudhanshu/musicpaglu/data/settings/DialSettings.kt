@@ -61,6 +61,9 @@ object DialSettings {
     /** Whether the Apple quick theme is the app's: its switches and selectors dress as iOS's. Not stored. */
     val appleTheme = MutableStateFlow(false)
 
+    /** Whether the Neo-Brutalist (BETA) quick theme is active across the app. Not stored. */
+    val neoBrutalistTheme = MutableStateFlow(false)
+
     /**
      * A page to the left of the speed dial's first page, of mixes dealt at
      * random from YouTube Music and, while signed in, Spotify.

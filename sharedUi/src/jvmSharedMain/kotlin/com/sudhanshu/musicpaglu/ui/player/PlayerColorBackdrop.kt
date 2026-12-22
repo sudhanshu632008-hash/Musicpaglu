@@ -28,6 +28,16 @@ import kotlin.math.min
  */
 @Composable
 internal fun PlayerColorBackdrop(artworkUrl: String?, modifier: Modifier = Modifier) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val accents = rememberWaveAccents(artworkUrl)
+        val target = remember(accents.accent, p.isDark) {
+            com.sudhanshu.musicpaglu.ui.theme.brutalReadablePage(accents.accent, p.isDark)
+        }
+        val ground by animateColorAsState(target, tween(450, easing = FastOutSlowInEasing), label = "nbPlayerGround")
+        Box(modifier.drawBehind { drawRect(ground) })
+        return
+    }
     val theme by PlayerSettings.playerTheme.collectAsStateWithLifecycle()
     if (theme != PlayerTheme.COLOR) return
     val accents = rememberWaveAccents(artworkUrl)

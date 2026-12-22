@@ -34,6 +34,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sudhanshu.musicpaglu.R
+import com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme
 import dev.chrisbanes.haze.HazeState
 
 /** What a [GlassAlert] somewhere in the app has asked [GlassAlertHost] to show. */
@@ -81,6 +85,82 @@ fun GlassAlert(
 fun GlassAlertHost(hazeState: HazeState) {
     val entry = shownGlassAlert ?: return
     BackHandler { entry.onDismiss() }
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val nbShape = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.52f))
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    onClick = { entry.onDismiss() },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .width(GLASS_ALERT_WIDTH)
+                    .neoBrutalistSurface(
+                        fill = p.surface,
+                        borderColor = p.border,
+                        shadowColor = p.shadow,
+                        borderWidth = NeoBrutalistTokens.BorderHeavy,
+                        shadowOffset = NeoBrutalistTokens.ShadowHero,
+                        cornerRadius = NeoBrutalistTokens.CornerCard,
+                        shape = nbShape,
+                    )
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = {},
+                    ),
+            ) {
+                CompositionLocalProvider(LocalContentColor provides p.ink) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = GLASS_ALERT_BODY_MAX_HEIGHT)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 18.dp, vertical = 18.dp),
+                    ) {
+                        Text(
+                            text = entry.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Black),
+                            color = p.ink,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        )
+                        entry.content(this)
+                    }
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 0.dp)
+                        .background(p.border)
+                        .let { it },
+                )
+                AlertRule()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(p.accentYellow)
+                        .clickable { entry.onDismiss() }
+                        .padding(vertical = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.done),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black),
+                        color = p.onAccentYellow,
+                    )
+                }
+            }
+        }
+        return
+    }
     val shape = RoundedCornerShape(ALERT_CORNER)
     Box(
         modifier = Modifier

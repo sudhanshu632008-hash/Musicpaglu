@@ -90,6 +90,7 @@ internal object DebugSettingsTable {
         bool("lyrics_line", { com.sudhanshu.musicpaglu.data.settings.AppSettings.lyricsLine.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setLyricsLine),
         bool("canvas_controls", { com.sudhanshu.musicpaglu.data.settings.AppSettings.canvasControls.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setCanvasControls),
         bool("lyric_word_pop", { com.sudhanshu.musicpaglu.data.settings.AppSettings.lyricWordPop.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setLyricWordPop),
+        enumKey("lyrics_style", com.sudhanshu.musicpaglu.data.settings.LyricsStyle.entries, { com.sudhanshu.musicpaglu.data.settings.AppSettings.lyricsStyle.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setLyricsStyle),
         int("lyrics_offset_ms", { com.sudhanshu.musicpaglu.data.settings.AppSettings.lyricsOffsetMs.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setLyricsOffsetMs),
         string("translation_language", { com.sudhanshu.musicpaglu.data.settings.AppSettings.translationLanguage.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setTranslationLanguage),
         string("content_country", { com.sudhanshu.musicpaglu.data.settings.AppSettings.contentCountry.value }, com.sudhanshu.musicpaglu.data.settings.AppSettings::setContentCountry),

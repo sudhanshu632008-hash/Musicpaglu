@@ -712,7 +712,7 @@ class MainActivity : AppCompatActivity() {
         MusicLink.consume(intent)
         // And the logging notification's tap — see [LoggingNotification].
         com.sudhanshu.musicpaglu.data.LoggingNotification.consume(intent)
-        ThermalGuard.refresh(this)
+        ThermalGuard.attach(this)
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             // The next launch's splash follows the theme picked here.
@@ -975,6 +975,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        ThermalGuard.detach(this)
         // The window is gone for good (not a rotation): a widget set to show the
         // app's icon while the app is closed can now do so.
         if (isFinishing) {
@@ -1037,7 +1038,7 @@ private fun BitChordApp(
     // navigation bar, in every app style. With that setting off the tabs sit
     // together on one bar under the mini player.
     // The Google quick theme has Material 3's flat bar, never the folding glass one.
-    val googleNavBar = com.sudhanshu.musicpaglu.ui.screens.activeQuickTheme() == com.sudhanshu.musicpaglu.data.settings.QuickTheme.GOOGLE
+    val googleNavBar = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() || com.sudhanshu.musicpaglu.ui.screens.activeQuickTheme() == com.sudhanshu.musicpaglu.data.settings.QuickTheme.GOOGLE
     val navBarScroll = rememberFloatingTabBarScrollConnection(
         inlineBehavior = if (keepNavBarExpanded) {
             FloatingTabBarInlineBehavior.Never
@@ -4906,15 +4907,16 @@ private fun BitChordApp(
                 // Sources, Replay...) was never in the layer: the bars over it
                 // showed the Settings page hidden underneath, frozen while the
                 // sub-screen scrolled, or nothing at all.
+                val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .hazeSource(hazeState)
-                        // Not under "reduce dynamic blur": nothing samples the
-                        // layer then, and recording a whole page into one for no
-                        // reader is the cost that setting exists to remove.
+                        .then(if (nbMode) Modifier else Modifier.hazeSource(hazeState))
+                        // Not under "reduce dynamic blur" or Neo-Brutalist (opaque surfaces):
+                        // recording a whole page into an offscreen GPU layer for no reader
+                        // wastes frame time on every scroll frame.
                         .then(
-                            if (glassActive) {
+                            if (glassActive && !nbMode) {
                                 Modifier.layerBackdrop(appBackdrop)
                             } else {
                                 Modifier
@@ -4931,7 +4933,7 @@ private fun BitChordApp(
                 // "Reduce animation". In this pane only.
                 val seasonalDecorations by CustomizationSettings.seasonalDecorations.collectAsStateWithLifecycle()
                 com.sudhanshu.musicpaglu.ui.seasonal.SeasonalSnow(
-                    on = seasonalDecorations && !reduceAnimationSetting && pagesSplit.backdropShown &&
+                    on = !nbMode && seasonalDecorations && !reduceAnimationSetting && pagesSplit.backdropShown &&
                         com.sudhanshu.musicpaglu.ui.components.PageChromeAccent.current == null,
                 )
                 val pages = rememberTransition(pageTransitionState, label = "content")
@@ -7196,6 +7198,7 @@ private fun BitChordApp(
                         topPadding = topBarContentPadding(),
                         refreshing = MainViewModel.Feed.HOME in refreshing,
                         pullFraction = { homePull.distanceFraction },
+                        isPlaying = player.isPlaying && homeRoot,
                         // Filtered to a category, a tap on the mark goes back to the whole of Home.
                         onLogoClick = if (HomeCategory.active) HomeCategory::clear else null,
                         trailing = {
@@ -8346,8 +8349,9 @@ private fun BitChordApp(
                     playerSheetBackdrop = playerMenuBackdrop
                     onDispose { if (playerSheetBackdrop === playerMenuBackdrop) playerSheetBackdrop = null }
                 }
+                val nbPlayerMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
                 val playerStyleNow = com.sudhanshu.musicpaglu.ui.components.playerStyle()
-                val playerGlassOn = playerStyleNow == com.sudhanshu.musicpaglu.data.settings.AppStyle.GLASS
+                val playerGlassOn = !nbPlayerMode && playerStyleNow == com.sudhanshu.musicpaglu.data.settings.AppStyle.GLASS
                 val playerGlass = remember(playerBackdrop, playerMenuBackdrop) {
                     com.sudhanshu.musicpaglu.ui.player.AppPlayerGlass(playerBackdrop, playerMenuBackdrop)
                 }
@@ -8374,7 +8378,7 @@ private fun BitChordApp(
                         // that open over it in their own window.
                         com.sudhanshu.musicpaglu.ui.player.LocalPlayerMenuSource provides
                             (playerGlass::menuSource).takeIf {
-                                playerStyleNow == com.sudhanshu.musicpaglu.data.settings.AppStyle.FROST
+                                !nbPlayerMode && playerStyleNow == com.sudhanshu.musicpaglu.data.settings.AppStyle.FROST
                             },
                         // Every glass, frost or solid surface in the player
                         // wears the player's style, not the app's.

@@ -33,6 +33,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.compositeOver
 import com.sudhanshu.musicpaglu.data.settings.AppSettings
 import com.sudhanshu.musicpaglu.data.settings.AppStyle
+import com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme
 import com.sudhanshu.musicpaglu.data.settings.CustomizationSettings
 import com.sudhanshu.musicpaglu.ui.components.backdrop.Backdrop
 import com.sudhanshu.musicpaglu.ui.theme.LocalNowPlayingTint
@@ -92,6 +98,7 @@ fun playerStyle(): AppStyle {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val layout by AppSettings.playerLayout.collectAsStateWithLifecycle()
     // The Material You layout is always solid, whatever the app and the player style say.
+    if (neoBrutalistTheme()) return AppStyle.SOLID
     if (layout == com.sudhanshu.musicpaglu.data.settings.PlayerLayout.MATERIAL_YOU) return AppStyle.SOLID
     return chosen.resolve(AppStyle.of(liquidGlass, reduceDynamicBlur), isGlassSupported())
 }
@@ -302,14 +309,21 @@ private fun clearGlassFill(veil: Color?, themeTint: Color, dark: Boolean): Color
 @Composable
 internal fun extraGlassLayers(): Boolean {
     val on by AppSettings.glassExtraLayers.collectAsStateWithLifecycle()
-    return on
+    val thermalLevel by com.sudhanshu.musicpaglu.data.settings.ThermalGuard.level.collectAsStateWithLifecycle()
+    return on && thermalLevel != com.sudhanshu.musicpaglu.data.settings.ThermalGuard.Level.HOT
 }
 
 /** The share of the screen's resolution the New style's glass is drawn at: Glass quality's. */
 @Composable
 private fun glassResolution(): Float {
     val quality by AppSettings.glassQuality.collectAsStateWithLifecycle()
-    return quality.scaleFor(1f)
+    val thermalLevel by com.sudhanshu.musicpaglu.data.settings.ThermalGuard.level.collectAsStateWithLifecycle()
+    val base = quality.scaleFor(1f)
+    return when (thermalLevel) {
+        com.sudhanshu.musicpaglu.data.settings.ThermalGuard.Level.NORMAL -> base
+        com.sudhanshu.musicpaglu.data.settings.ThermalGuard.Level.WARM -> (base * 0.65f).coerceAtLeast(0.25f)
+        com.sudhanshu.musicpaglu.data.settings.ThermalGuard.Level.HOT -> 0.25f
+    }
 }
 
 /** The fills that stand in for a small control's glass with Extra glass layers off. */
@@ -388,6 +402,17 @@ fun Modifier.lightweightLiquidGlass(
     shape: CornerBasedShape,
     fallbackColor: Color,
 ): Modifier {
+    if (neoBrutalistTheme()) {
+        val p = neoBrutalistPalette()
+        return neoBrutalist3DInteractive(
+            fill = p.surface,
+            borderColor = p.border,
+            shadowColor = p.shadow,
+            shape = shape,
+            borderWidth = NeoBrutalistTokens.BorderStandard,
+            shadowOffset = NeoBrutalistTokens.ShadowCompact,
+        )
+    }
     val style = appStyle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && style == AppStyle.GLASS
     val glassTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
@@ -428,6 +453,17 @@ fun Modifier.lightweightLiquidGlass(
  */
 @Composable
 internal fun Modifier.styleSurfaceWithoutBackdrop(shape: CornerBasedShape, carriesText: Boolean): Modifier? {
+    if (neoBrutalistTheme()) {
+        val p = neoBrutalistPalette()
+        return neoBrutalistSurface(
+            fill = p.surface,
+            borderColor = p.border,
+            shadowColor = p.shadow,
+            borderWidth = NeoBrutalistTokens.BorderStandard,
+            shadowOffset = NeoBrutalistTokens.ShadowCompact,
+            shape = shape,
+        )
+    }
     val light = isLightTheme()
     val fill = when (appStyle()) {
         AppStyle.GLASS -> return null
@@ -451,6 +487,16 @@ internal fun Modifier.styleSurfaceWithoutBackdrop(shape: CornerBasedShape, carri
  */
 @Composable
 fun Modifier.glassSheen(shape: CornerBasedShape): Modifier {
+    if (neoBrutalistTheme()) {
+        val p = neoBrutalistPalette()
+        return neoBrutalistShadow(
+            offset = NeoBrutalistTokens.ShadowCompact,
+            color = p.shadow,
+            shape = shape,
+        )
+            .clip(shape)
+            .border(NeoBrutalistTokens.BorderStandard, p.border, shape)
+    }
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && appStyle() == AppStyle.GLASS
     // Solid: the fill alone, no sheen.
     val solid = appStyle() == AppStyle.SOLID
@@ -495,6 +541,14 @@ private val GLASS_SHEEN = Brush.verticalGradient(
 fun Modifier.glassAccentFill(shape: CornerBasedShape, fill: Color): Modifier {
     val strength = fill.alpha
     if (strength <= 0f) return this
+    if (neoBrutalistTheme()) {
+        val p = neoBrutalistPalette()
+        val nbFill = if (fill.alpha >= 0.5f) p.accentLime else p.accentLime.copy(alpha = fill.alpha)
+        return drawBehind {
+            val outline = NeoBrutalistTokens.ControlShape.createOutline(size, layoutDirection, this)
+            drawOutline(outline, nbFill)
+        }.border(NeoBrutalistTokens.BorderStandard, p.border, NeoBrutalistTokens.ControlShape)
+    }
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && appStyle() == AppStyle.GLASS
     val highlight = remember(strength) { Highlight.Default.copy(alpha = strength) }
     val shapeProvider = remember(shape) { ShapeProvider { shape } }
@@ -599,6 +653,33 @@ fun Modifier.liquidGlass(
     /** Draw-time visibility gate for [GlassBlendGroup] membership (prevents ghost blobs while player minimizes). */
     blendVisible: () -> Boolean = { true },
 ): Modifier {
+    if (neoBrutalistTheme()) {
+        val p = neoBrutalistPalette()
+        val nbFill = when {
+            surfaceTint != null && surfaceTint.alpha > 0.45f -> surfaceTint.compositeOver(p.surface)
+            else -> p.surface
+        }
+        val shadowOff = if (carriesText) NeoBrutalistTokens.ShadowStandard else NeoBrutalistTokens.ShadowCompact
+        return if (playerButton || pageButton || elastic) {
+            this.neoBrutalist3DInteractive(
+                fill = nbFill,
+                borderColor = p.border,
+                shadowColor = p.shadow,
+                shape = shape,
+                borderWidth = NeoBrutalistTokens.BorderStandard,
+                shadowOffset = shadowOff,
+            )
+        } else {
+            this.neoBrutalistSurface(
+                fill = nbFill,
+                borderColor = p.border,
+                shadowColor = p.shadow,
+                borderWidth = NeoBrutalistTokens.BorderStandard,
+                shadowOffset = shadowOff,
+                shape = shape,
+            )
+        }
+    }
     if (!isGlassSupported()) return this
     val style = appStyle()
     val light = dark?.not() ?: isLightTheme()
@@ -657,6 +738,23 @@ fun Modifier.liquidGlass(
         this
     }
     if (style == AppStyle.SOLID) {
+        if (neoBrutalistTheme()) {
+            val p = neoBrutalistPalette()
+            val nbFill = when {
+                surfaceTint != null && surfaceTint.alpha > 0.25f -> surfaceTint
+                playerButton -> p.surface
+                else -> p.surface
+            }
+            return elasticBase
+                .neoBrutalistSurface(
+                    fill = nbFill,
+                    borderColor = p.border,
+                    shadowColor = p.shadow,
+                    borderWidth = NeoBrutalistTokens.BorderStandard,
+                    shadowOffset = NeoBrutalistTokens.ShadowCompact,
+                    cornerRadius = NeoBrutalistTokens.CornerCard,
+                )
+        }
         // The Google theme: a flat fill a step off the page, and no rim
         // (search bars, buttons, chips over the pages alike).
         googleSurfaceHigh()?.let { return background(it, shape) }

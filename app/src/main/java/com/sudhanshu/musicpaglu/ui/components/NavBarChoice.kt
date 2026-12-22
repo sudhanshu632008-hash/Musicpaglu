@@ -22,7 +22,8 @@ fun foldingNavBarNow(): Boolean {
     val keepExpanded = CustomizationSettings.keepNavBarExpanded.collectAsStateWithLifecycle().value
     val glass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val google = com.sudhanshu.musicpaglu.ui.screens.activeQuickTheme() == QuickTheme.GOOGLE
-    return foldingNavBarFor(glass, keepExpanded, google)
+    val neoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    return foldingNavBarFor(glass, keepExpanded, google || neoBrutalist)
 }
 
 /** [foldingNavBarNow]'s rule. Pure, for the tests. */

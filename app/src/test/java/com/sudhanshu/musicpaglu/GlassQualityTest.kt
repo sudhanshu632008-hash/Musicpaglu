@@ -20,8 +20,8 @@ class GlassQualityTest {
 
     @Test
     fun `nothing saved means medium`() {
-        assertEquals(GlassQuality.MEDIUM, GlassQuality.fromSaved(null))
-        assertEquals(GlassQuality.MEDIUM, GlassQuality.fromSaved("ULTRA"))
+        assertEquals(GlassQuality.DEFAULT, GlassQuality.fromSaved(null))
+        assertEquals(GlassQuality.DEFAULT, GlassQuality.fromSaved("ULTRA"))
     }
 
     @Test

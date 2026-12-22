@@ -1,5 +1,8 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Check
 import com.sudhanshu.musicpaglu.data.playlistsync.linkTouching
@@ -1096,7 +1099,7 @@ fun DetailScreen(
     // scroll on under.
     val liquidGlassOn = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val realGlass = liquidGlassOn && !reduceDynamicBlur
+    val realGlass = liquidGlassOn && !reduceDynamicBlur && !com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
     val artBackdrop = rememberLayerBackdrop()
     val pageBackdrop = rememberLayerBackdrop()
 
@@ -2504,22 +2507,51 @@ private fun SaveCircle(
             else -> R.string.add_to_library
         },
     )
+    val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nbMode) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val dent = rememberPressDent()
+    val nbFill = nbP?.let { if (saved && !greyed) it.accentMint else it.surface }
+    val nbInk = nbP?.let { if (saved && !greyed) it.onAccentMint else it.ink }
     Box(
         modifier = modifier
-            .pressSink(dent)
-            .headerGlass(shape)
-            .clip(shape)
-            .pressShade(dent)
-            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
-                if (greyed) {
-                    haptics.play(Haptic.Tap)
+            .then(
+                if (nbP != null && nbFill != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = nbFill,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            if (greyed) {
+                                haptics.play(Haptic.Tap)
+                            } else {
+                                haptics.play(if (saved) Haptic.ToggleOff else Haptic.ToggleOn)
+                                burst.onToggle(wasLiked = saved)
+                            }
+                            onToggle()
+                        }
                 } else {
-                    haptics.play(if (saved) Haptic.ToggleOff else Haptic.ToggleOn)
-                    burst.onToggle(wasLiked = saved)
-                }
-                onToggle()
-            },
+                    Modifier
+                        .pressSink(dent)
+                        .headerGlass(shape)
+                        .clip(shape)
+                        .pressShade(dent)
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            if (greyed) {
+                                haptics.play(Haptic.Tap)
+                            } else {
+                                haptics.play(if (saved) Haptic.ToggleOff else Haptic.ToggleOn)
+                                burst.onToggle(wasLiked = saved)
+                            }
+                            onToggle()
+                        }
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         // Greyed as one layer of its own, with the glyph drawn opaque: lines
@@ -2528,7 +2560,7 @@ private fun SaveCircle(
             LibraryCheck(
                 saved = saved,
                 animation = burst,
-                tint = com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface,
+                tint = nbInk ?: com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface,
                 size = 22.dp,
                 contentDescription = description,
             )
@@ -2549,18 +2581,42 @@ private fun SyncCircle(
     shape: androidx.compose.foundation.shape.CornerBasedShape = CircleShape,
 ) {
     val haptics = rememberHaptics()
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val dent = rememberPressDent()
-    val ink = com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface
+    val syncOn = sync.state == com.sudhanshu.musicpaglu.ui.components.PageSyncState.ON
+    val ink = nbP?.let { if (syncOn) it.onAccentMint else it.ink }
+        ?: com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink
+        ?: MaterialTheme.colorScheme.onSurface
     Box(
         modifier = modifier
-            .pressSink(dent)
-            .headerGlass(shape)
-            .clip(shape)
-            .pressShade(dent)
-            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
-                haptics.play(Haptic.Tap)
-                sync.onClick()
-            },
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = if (syncOn) nbP.accentMint else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(Haptic.Tap)
+                            sync.onClick()
+                        }
+                } else {
+                    Modifier
+                        .pressSink(dent)
+                        .headerGlass(shape)
+                        .clip(shape)
+                        .pressShade(dent)
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(Haptic.Tap)
+                            sync.onClick()
+                        }
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.animation.Crossfade(targetState = sync.state, label = "pageSync") { state ->
@@ -2599,24 +2655,48 @@ private fun StarCircle(
 ) {
     val haptics = rememberHaptics()
     val burst = rememberLikeAnimation()
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val dent = rememberPressDent()
     Box(
         modifier = modifier
-            .pressSink(dent)
-            .headerGlass(shape)
-            .clip(shape)
-            .pressShade(dent)
-            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
-                haptics.play(if (starred) Haptic.ToggleOff else Haptic.ToggleOn)
-                burst.onToggle(wasLiked = starred)
-                onToggle()
-            },
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = if (starred) nbP.accentYellow else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(if (starred) Haptic.ToggleOff else Haptic.ToggleOn)
+                            burst.onToggle(wasLiked = starred)
+                            onToggle()
+                        }
+                } else {
+                    Modifier
+                        .pressSink(dent)
+                        .headerGlass(shape)
+                        .clip(shape)
+                        .pressShade(dent)
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(if (starred) Haptic.ToggleOff else Haptic.ToggleOn)
+                            burst.onToggle(wasLiked = starred)
+                            onToggle()
+                        }
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         LikeHeart(
             liked = starred,
             animation = burst,
-            tint = com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface,
+            tint = nbP?.let { if (starred) it.onAccentYellow else it.ink }
+                ?: com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink
+                ?: MaterialTheme.colorScheme.onSurface,
             size = 22.dp,
             contentDescription = stringResource(if (starred) R.string.unsubscribe else R.string.subscribe),
             filledIcon = Icons.Rounded.Star,
@@ -2765,19 +2845,40 @@ private fun GlassPill(
     /** Its outline: a circle alone, a segment of the row's split button beside the others. */
     shape: androidx.compose.foundation.shape.CornerBasedShape = CircleShape,
 ) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val haptics = rememberHaptics()
     val dent = rememberPressDent()
     Row(
         modifier = modifier
             .height(RELEASE_PILL_HEIGHT)
-            .pressSink(dent)
-            .headerGlass(shape)
-            .clip(shape)
-            .pressShade(dent)
-            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
-                haptics.play(haptic)
-                onClick()
-            }
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = nbP.accentYellow,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(haptic)
+                            onClick()
+                        }
+                } else {
+                    Modifier
+                        .pressSink(dent)
+                        .headerGlass(shape)
+                        .clip(shape)
+                        .pressShade(dent)
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(haptic)
+                            onClick()
+                        }
+                },
+            )
             .then(
                 if (contentDescription != null) {
                     Modifier.semantics(mergeDescendants = true) { this.contentDescription = contentDescription }
@@ -2789,7 +2890,7 @@ private fun GlassPill(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val tint = com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface
+        val tint = nbP?.onAccentYellow ?: com.sudhanshu.musicpaglu.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface
         val iconSize = when {
             label == null -> 22.dp
             compact -> 16.dp
@@ -3755,7 +3856,7 @@ private fun HeaderArt(
                 modifier = Modifier.matchParentSize(),
             )
         }
-        if (softenFoot) {
+        if (softenFoot && !com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
             HeaderPicture(
                 art = art,
                 painter = painter,
@@ -3912,25 +4013,46 @@ private fun PlayPill(
         )
         return
     }
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val effectivePlayInk = nbP?.onAccentCoral ?: contentColor
     Row(
         modifier = modifier
             .then(if (iconOnly) Modifier.size(size) else Modifier.height(size))
-            .pressSink(dent)
-            .clip(shape)
             .then(
-                when {
-                    // Solid: one flat colour, no sheen.
-                    solidButtons != null -> Modifier.background(fill)
-                    glass != null -> surface.background(fill)
-                    // The glass buttons' light and rim beside it, over its own colour.
-                    else -> Modifier.background(fill).glassSheen(shape)
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = nbP.accentCoral,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.5.dp,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null) {
+                            haptics.play(Haptic.Resume)
+                            onClick()
+                        }
+                } else {
+                    Modifier
+                        .pressSink(dent)
+                        .clip(shape)
+                        .then(
+                            when {
+                                // Solid: one flat colour, no sheen.
+                                solidButtons != null -> Modifier.background(fill)
+                                glass != null -> surface.background(fill)
+                                // The glass buttons' light and rim beside it, over its own colour.
+                                else -> Modifier.background(fill).glassSheen(shape)
+                            },
+                        )
+                        .pressShade(dent)
+                        .clickable(interactionSource = dent.interactions, indication = null) {
+                            haptics.play(Haptic.Resume)
+                            onClick()
+                        }
                 },
             )
-            .pressShade(dent)
-            .clickable(interactionSource = dent.interactions, indication = null) {
-                haptics.play(Haptic.Resume)
-                onClick()
-            }
             .then(if (iconOnly) Modifier else Modifier.padding(horizontal = horizontalPadding)),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -3938,15 +4060,15 @@ private fun PlayPill(
         Icon(
             imageVector = BitChordIcons.Play,
             contentDescription = if (iconOnly) stringResource(R.string.play) else null,
-            tint = contentColor,
+            tint = effectivePlayInk,
             modifier = Modifier.size(if (iconOnly) size * iconScale else 18.dp),
         )
         if (!iconOnly) {
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.play),
-                style = MaterialTheme.typography.titleMedium,
-                color = contentColor,
+                style = if (nbP != null) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold) else MaterialTheme.typography.titleMedium,
+                color = effectivePlayInk,
             )
         }
     }
@@ -3976,6 +4098,7 @@ private fun CircleIconButton(
     /** Drawn in place of [icon], given its tint and size: an animated glyph. */
     glyph: (@Composable (tint: Color, size: Dp) -> Unit)? = null,
 ) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val haptics = rememberHaptics()
     val glass = LocalDetailGlass.current
     Box(
@@ -3983,28 +4106,54 @@ private fun CircleIconButton(
             .size(size)
             .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
             .then(
-                if (lit) {
-                    Modifier.clip(CircleShape).background(Color.White)
-                } else if (glass != null) {
-                    // The real thing, as on the bars: the page under the
-                    // button, blurred and bent at the rim.
-                    Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null, extra = true)
-                } else if (lightFill) {
-                    Modifier.artistVeil(CircleShape)
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = if (lit) nbP.accentYellow else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = CircleShape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(enabled = enabled) {
+                            haptics.play(haptic)
+                            onClick()
+                        }
                 } else {
-                    Modifier.lightweightLiquidGlass(
-                        shape = CircleShape,
-                        fallbackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                    )
+                    Modifier
+                        .then(
+                            if (lit) {
+                                Modifier.clip(CircleShape).background(Color.White)
+                            } else if (glass != null) {
+                                // The real thing, as on the bars: the page under the
+                                // button, blurred and bent at the rim.
+                                Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null, extra = true)
+                            } else if (lightFill) {
+                                Modifier.artistVeil(CircleShape)
+                            } else {
+                                Modifier.lightweightLiquidGlass(
+                                    shape = CircleShape,
+                                    fallbackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+                                )
+                            },
+                        )
+                        .clickable(enabled = enabled) {
+                            haptics.play(haptic)
+                            onClick()
+                        }
                 },
-            )
-            .clickable(enabled = enabled) {
-                haptics.play(haptic)
-                onClick()
-            },
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        val tint = if (lit) Color.Black else MaterialTheme.colorScheme.onSurface
+        val tint = if (nbP != null) {
+            if (lit) nbP.onAccentYellow else nbP.ink
+        } else if (lit) {
+            Color.Black
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
         if (glyph != null) {
             glyph(tint, size * 0.44f)
         } else {
@@ -4027,6 +4176,17 @@ private fun CircleIconButton(
  */
 @Composable
 private fun Modifier.artistVeil(shape: androidx.compose.foundation.shape.CornerBasedShape): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return this.neoBrutalistSurface(
+            fill = nbP.surface,
+            borderColor = nbP.border,
+            shadowColor = nbP.shadow,
+            borderWidth = 2.dp,
+            shadowOffset = 3.5.dp,
+            shape = shape,
+        )
+    }
     val glass = LocalDetailGlass.current
     return if (glass != null) {
         liquidGlass(

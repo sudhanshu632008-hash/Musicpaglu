@@ -353,6 +353,13 @@ class GlassPressState internal constructor(
     /** For the control's layerBlock: the stretch, applied to the whole surface. */
     fun applyTo(scope: GraphicsLayerScope) {
         size = scope.size
+        if (!enabled) {
+            scope.scaleX = 1f
+            scope.scaleY = 1f
+            scope.translationX = 0f
+            scope.translationY = 0f
+            return
+        }
         val t = transform(scope.size)
         scope.transformOrigin = TransformOrigin(0f, 0f)
         scope.scaleX = t.scaleX
@@ -480,7 +487,10 @@ class GlassPressState internal constructor(
 fun rememberGlassPressState(): GlassPressState {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
-    return remember(scope, density) { GlassPressState(scope, density) }
+    val disableElastic = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    return remember(scope, density) { GlassPressState(scope, density) }.also {
+        it.enabled = !disableElastic
+    }
 }
 
 /** The native glow colour for the page the control sits on. */

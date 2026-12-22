@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+
 import com.sudhanshu.musicpaglu.ui.components.LocalSegmentGroups
 import com.sudhanshu.musicpaglu.ui.components.SEGMENT_INNER_CORNER
 import com.sudhanshu.musicpaglu.ui.components.SEGMENT_ROW_GAP
@@ -171,6 +173,18 @@ fun googleMenuFill(page: Color?, accent: Color): Color = (page ?: accent).copy(a
 /** The panel colours for the theme in force, or for [menuFill] where there is one. */
 @Composable
 fun iosMenuColors(): IosMenuColors {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return IosMenuColors(
+            dark = p.isDark,
+            fill = p.surface,
+            rim = p.border,
+            label = p.ink,
+            secondaryLabel = p.inkMuted,
+            separator = p.outlineVariant,
+            pressed = p.accentYellow.copy(alpha = 0.48f),
+        )
+    }
     menuFill()?.let { fill ->
         val sub = com.sudhanshu.musicpaglu.ui.player.materialYouSubtextFor(fill.copy(alpha = 1f))
         return remember(fill, sub) { accentMenuColors(fill, sub) }
@@ -269,6 +283,27 @@ fun Modifier.iosMenuPanel(
     /** The scrim the panel is drawn on, for its glass; see [LocalGlassUnderlay]. */
     underlay: Color = LocalGlassUnderlay.current,
 ): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return this.then(
+            if (castsShadow) {
+                Modifier.neoBrutalistShadow(
+                    offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                    color = p.shadow,
+                    cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+                )
+            } else {
+                Modifier
+            },
+        )
+            .clip(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape)
+            .background(p.surface, com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape)
+            .border(
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                p.border,
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape,
+            )
+    }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val glass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur && backdrop != null
     val accentFill = menuFill()
@@ -343,7 +378,7 @@ fun IosMenuSeparator(colors: IosMenuColors = iosMenuColors()) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(1.dp)
+                .height(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) 1.5.dp else 1.dp)
                 .background(colors.separator),
         )
     }
@@ -423,11 +458,32 @@ fun RowScope.IosMenuQuickAction(
                             clip = true
                         }
                         .drawBehind { drawOutline(tiles.shapeOf(tileId).createOutline(size, layoutDirection, this), tonal) }
+                } else if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                    val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                    Modifier
+                        .neoBrutalistShadow(
+                            offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowCompact,
+                            color = p.shadow,
+                            cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+                        )
+                        .clip(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape)
+                        .background(
+                            if (pressed) p.accentYellow else p.surfaceMuted,
+                            com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape,
+                        )
+                        .border(
+                            com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderThin,
+                            p.border,
+                            com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape,
+                        )
                 } else {
                     Modifier.clip(RoundedCornerShape(16.dp))
                 },
             )
-            .background(if (pressed) colors.pressed else Color.Transparent)
+            .then(
+                if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier
+                else Modifier.background(if (pressed) colors.pressed else Color.Transparent),
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -488,16 +544,26 @@ fun IosMenuRow(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val alpha = if (enabled) 1f else MENU_DISABLED_ALPHA
-    val foreground = labelColor ?: colors.label
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val foreground = if (nbP != null && pressed) nbP.onAccentYellow else (labelColor ?: colors.label)
     val segmented = LocalSegmentGroups.current != null
+    val nbRowShape = RoundedCornerShape(12.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            // Its own container in a segmented panel (see [menuSegment]),
-            // which also shapes the press fill.
-            .then(if (segmented) Modifier.menuSegment() else Modifier.clip(RoundedCornerShape(14.dp)))
-            .background(if (pressed) colors.pressed else Color.Transparent)
+            .padding(horizontal = 8.dp, vertical = if (nb) 2.dp else 0.dp)
+            .then(
+                when {
+                    nbP != null -> Modifier
+                        .clip(nbRowShape)
+                        .background(if (pressed) nbP.accentYellow else Color.Transparent, nbRowShape)
+                        .then(if (pressed) Modifier.border(1.5.dp, nbP.border, nbRowShape) else Modifier)
+                    segmented -> Modifier.menuSegment()
+                    else -> Modifier.clip(RoundedCornerShape(14.dp))
+                },
+            )
+            .then(if (nbP != null) Modifier else Modifier.background(if (pressed) colors.pressed else Color.Transparent))
             .then(
                 if (onClick != null && onLongClick != null) {
                     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -521,10 +587,22 @@ fun IosMenuRow(
                 },
             )
             .heightIn(min = if (segmented) 56.dp else 44.dp)
-            .padding(start = if (segmented) 14.dp else 12.dp, end = 14.dp, top = 11.dp, bottom = 11.dp),
+            .padding(start = if (segmented) 14.dp else 10.dp, end = 12.dp, top = if (nb) 8.dp else 11.dp, bottom = if (nb) 8.dp else 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = if (nbP != null && (icon != null || iconContent != null)) {
+                val badgeShape = RoundedCornerShape(9.dp)
+                Modifier
+                    .size(30.dp)
+                    .clip(badgeShape)
+                    .background(if (pressed) nbP.surface else nbP.surfaceMuted, badgeShape)
+                    .border(1.5.dp, nbP.border, badgeShape)
+            } else {
+                Modifier.width(28.dp)
+            },
+            contentAlignment = Alignment.Center,
+        ) {
             if (iconContent != null) {
                 iconContent((iconTint ?: foreground).copy(alpha = alpha), 21.dp)
             } else if (icon != null) {

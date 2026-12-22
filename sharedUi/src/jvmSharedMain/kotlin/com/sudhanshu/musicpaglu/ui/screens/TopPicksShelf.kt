@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -354,7 +356,22 @@ private fun TopPickCard(
                 if (inCarousel) {
                     Modifier.fillMaxSize()
                 } else {
-                    Modifier.aspectRatio(TOP_PICK_RATIO).clip(TopPickShape).thumbnailBorder(TopPickShape)
+                    Modifier
+                        .aspectRatio(TOP_PICK_RATIO)
+                        .then(
+                            if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                                val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                                Modifier.neoBrutalistShadow(
+                                    offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                                    color = nbP.shadow,
+                                    cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clip(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else TopPickShape)
+                        .thumbnailBorder(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else TopPickShape)
                 },
             )
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -1747,8 +1764,20 @@ private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, 
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .thumbnailBorder(RoundedCornerShape(12.dp)),
+                .then(
+                    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                        Modifier.neoBrutalistShadow(
+                            offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                            color = nbP.shadow,
+                            cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+                        )
+                    } else {
+                        Modifier
+                    },
+                )
+                .clip(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else RoundedCornerShape(12.dp))
+                .thumbnailBorder(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else RoundedCornerShape(12.dp)),
         ) {
             // Still. A shelf of tiles each breathing on its own loop kept the
             // page under the glass bars redrawing — and the bars' blur with

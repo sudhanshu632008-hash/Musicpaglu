@@ -52,6 +52,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -395,7 +397,7 @@ object DialToastPlacement {
  * solid style). The same toast, the same rules; only the look and the motion
  * differ.
  */
-internal enum class ToastFamily { MATERIAL, GLASS }
+internal enum class ToastFamily { MATERIAL, GLASS, NEO_BRUTALIST }
 
 /** What is left of a toast's time after [step] ms: nothing goes while it is [held] under a finger. Pure, for the tests. */
 internal fun toastTimeLeft(left: Long, step: Long, held: Boolean): Long =
@@ -404,7 +406,11 @@ internal fun toastTimeLeft(left: Long, step: Long, held: Boolean): Long =
 @Composable
 private fun ToastSurface(toast: DialToastMessage, atTop: Boolean, hazeState: dev.chrisbanes.haze.HazeState?) {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val family = if (googleTheme()) ToastFamily.MATERIAL else ToastFamily.GLASS
+    val family = when {
+        com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() -> ToastFamily.NEO_BRUTALIST
+        googleTheme() -> ToastFamily.MATERIAL
+        else -> ToastFamily.GLASS
+    }
     val glass = family == ToastFamily.GLASS
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // The accent the app is wearing now (the song's, the picked one, Vibrant's;
@@ -536,10 +542,10 @@ private fun ToastSurface(toast: DialToastMessage, atTop: Boolean, hazeState: dev
             }
         }
         .semantics { liveRegion = LiveRegionMode.Polite }
-    if (glass) {
-        GlassToast(toast, colors, dark, hazeState, motion.then(gestures), dismiss)
-    } else {
-        MaterialToast(toast, colors, snackbar, shape, motion.then(gestures), dismiss)
+    when (family) {
+        ToastFamily.NEO_BRUTALIST -> NeoBrutalistToast(toast, motion.then(gestures))
+        ToastFamily.GLASS -> GlassToast(toast, colors, dark, hazeState, motion.then(gestures), dismiss)
+        ToastFamily.MATERIAL -> MaterialToast(toast, colors, snackbar, shape, motion.then(gestures), dismiss)
     }
 }
 
@@ -796,3 +802,73 @@ private const val GLASS_TOAST_STIFFNESS = 224f
 private const val GLASS_TOAST_EXIT_MS = 220
 private const val GLASS_RUBBER_BAND = 0.22f
 private const val TOAST_TICK_MS = 100L
+
+
+@Composable
+private fun NeoBrutalistToast(
+    toast: DialToastMessage,
+    modifier: Modifier,
+) {
+    val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+    val container = if (toast.error) p.accentCoral else p.accentYellow
+    val ink = if (toast.error) p.onAccentCoral else p.onAccentYellow
+    val withAction = toast.actionLabel != null && toast.onAction != null
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .widthIn(min = 140.dp, max = 360.dp)
+            .then(modifier)
+            .then(
+                with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                    Modifier.neoBrutalistSurface(
+                        fill = container,
+                        borderColor = p.border,
+                        shadowColor = p.shadow,
+                        borderWidth = BorderStandard,
+                        shadowOffset = ShadowStandard,
+                        cornerRadius = CornerCard,
+                    )
+                },
+            )
+            .padding(
+                start = 14.dp,
+                end = if (withAction) 8.dp else 14.dp,
+                top = if (withAction) 6.dp else 10.dp,
+                bottom = if (withAction) 6.dp else 10.dp,
+            ),
+    ) {
+        if (toast.error) {
+            Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            text = toast.text,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold),
+            color = ink,
+            textAlign = if (withAction) TextAlign.Start else TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (withAction) {
+            Spacer(Modifier.width(8.dp))
+            TextButton(
+                onClick = {
+                    toast.onAction?.invoke()
+                    DialToasts.dismiss(toast)
+                },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+                modifier = Modifier
+                    .height(32.dp)
+                    .background(p.surface, com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ChipShape)
+                    .border(1.5.dp, p.border, com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ChipShape),
+            ) {
+                Text(
+                    toast.actionLabel!!.uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
+                    color = p.ink,
+                )
+            }
+        }
+    }
+}

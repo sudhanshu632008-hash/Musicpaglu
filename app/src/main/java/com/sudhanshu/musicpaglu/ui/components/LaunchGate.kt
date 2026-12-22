@@ -22,7 +22,7 @@ object LaunchGate {
      * `drawable/splash_logo`) and a beat with it fully lit before it leaves.
      * Home is ready well before this on a fast phone, so it is kept short.
      */
-    const val ANIMATION_MS = 380L
+    const val ANIMATION_MS = 760L
 
     /** The longest the first frame is held back, whatever happens. */
     const val MAX_HOLD_MS = 6_000L

@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.player
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandHorizontally
@@ -2557,6 +2559,10 @@ private fun ytDarkWash(accent: Color): Color =
  */
 @Composable
 private fun Modifier.ytDarkFrost(haze: HazeState, accent: Color): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return background(nbP.surface)
+    }
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val wash = ytDarkWash(accent)
     return if (reduceDynamicBlur || !renderEffectBlurSupported) {
@@ -2612,6 +2618,24 @@ private fun YtDarkSurfaceInk(
     onCard: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        CompositionLocalProvider(
+            LocalYtCardWash provides null,
+            LocalPlayerInk provides p.ink,
+            LocalQueueSubtext provides p.inkMuted,
+            LocalQueuePlayingFill provides p.accentYellow,
+            LocalQueuePlayingSubtext provides p.onAccentYellow.copy(alpha = 0.78f),
+            LocalQueuePlayingInk provides p.onAccentYellow,
+            LocalPlayerInkDark provides !p.isDark,
+            LocalPlayerInkLift provides 0f,
+            LocalPlayerInkVeil provides 0f,
+            LocalPlayerControlsScrim provides 0f,
+            LocalPlayerControlsVeil provides 0f,
+            content = content,
+        )
+        return
+    }
     val light = remember(accent) { androidx.compose.ui.graphics.lerp(Color.White, accent, 0.10f) }
     // Material You: the queue is on the controls' accent, so its words are
     // colour flipped onto that, and their second lines are the second accent.
@@ -2879,10 +2903,32 @@ private fun YtIconButton(
     // On or off (shuffle, repeat, AutoPlay) is how strong the glyph is, and a
     // change of state is a change of glyph for some: both ease, not snap.
     val strength by animateFloatAsState(tint.alpha, tween(200), label = "ytIconStrength")
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbMod = if (nb) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        Modifier
+            .padding(2.dp)
+            .neoBrutalistShadow(
+                offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowCompact,
+                color = p.shadow,
+                cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+            )
+            .clip(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ControlShape)
+            .background(p.surface, com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ControlShape)
+            .border(
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderThin,
+                p.border,
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ControlShape,
+            )
+    } else if (disc) {
+        Modifier.padding(3.dp).ytSurface(CircleShape)
+    } else {
+        Modifier.clip(CircleShape)
+    }
     Box(
         modifier = modifier
             .size(44.dp)
-            .then(if (disc) Modifier.padding(3.dp).ytSurface(CircleShape) else Modifier.clip(CircleShape))
+            .then(nbMod)
             .ytClick(enabled = enabled) {
                 haptics.play(haptic)
                 onClick()
@@ -3307,6 +3353,22 @@ private const val YT_CREDITS_COVER_MS = 450
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun Modifier.ytSurface(shape: CornerBasedShape): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return this
+            .neoBrutalistShadow(
+                offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowCompact,
+                color = p.shadow,
+                cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+            )
+            .clip(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape)
+            .background(p.surface, com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape)
+            .border(
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                p.border,
+                com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape,
+            )
+    }
     // Material You: the chips and round buttons are solid, in the song's
     // accent as it is; their glyphs and words are colour flipped onto it
     // (see [ytChipInk]).
@@ -3330,6 +3392,14 @@ private fun Modifier.ytSurface(shape: CornerBasedShape): Modifier {
     }
     SideEffect { YtChipTuning.style.value = style }
     val opacity by YtChipTuning.opacity.getValue(style).flow.collectAsStateWithLifecycle()
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return this
+            .neoBrutalistShadow(offset = 2.5.dp, color = nbP.shadow, shape = shape)
+            .background(nbP.surface, shape)
+            .border(2.dp, nbP.border, shape)
+            .clip(shape)
+    }
     val lightness by YtChipTuning.lightness.getValue(style).flow.collectAsStateWithLifecycle()
     val fill = YtChipTuning.fill(style, accent, darkInk, opacity, lightness, accentShare)
     // On the queue's dark card, the card's wash under the chip as well.
@@ -3540,13 +3610,16 @@ private fun YtChip(
             }
         }
     }
-    val ink = ytChipInk()
-    val onInk = inkContrast(ink)
-    val fill by animateFloatAsState(if (selected && !loading) 1f else 0f, tween(220), label = "ytChipFill")
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val ink = if (nbPalette != null) nbPalette.ink else ytChipInk()
+    val onInk = if (nbPalette != null) nbPalette.onAccentLime else inkContrast(ink)
+    val selectedBg = nbPalette?.accentLime ?: ink
+    val fill by animateFloatAsState(if (selected && !loading) 1f else 0f, tween(180), label = "ytChipFill")
     // The glyph and the word change colour with the fill, not ahead of it.
     val content by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected && !loading) onInk else ink,
-        animationSpec = tween(220),
+        animationSpec = tween(180),
         label = "ytChipContent",
     )
     // The loading look, faded in and out rather than put on and taken off.
@@ -3594,7 +3667,7 @@ private fun YtChip(
             .ytSurface(shape)
             .drawBehind {
                 val alpha = maxOf(0.92f * fill, YT_CHIP_LOADING_FILL * loadingFill)
-                if (alpha > 0f) drawRect(ink.copy(alpha = alpha))
+                if (alpha > 0f) drawRect(selectedBg.copy(alpha = if (nbPalette != null) fill else alpha))
                 // The download's progress, from the start of the chip.
                 val shownNow = progressShown.value
                 if (shownNow > 0f) {
@@ -4904,6 +4977,28 @@ private fun BoxScope.YtSheetSurface(
     /** 0 with the sheet closed, 1 from the half rest up. */
     open: () -> Float = { 1f },
 ) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        Box(
+            Modifier
+                .matchParentSize()
+                .layout { measurable, constraints ->
+                    val overhang = YT_SHEET_OVERHANG.roundToPx()
+                    val placeable = measurable.measure(
+                        constraints.copy(
+                            minHeight = constraints.minHeight + overhang,
+                            maxHeight = constraints.maxHeight + overhang,
+                        ),
+                    )
+                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+                }
+                .graphicsLayer { alpha = shown() }
+                .clip(YtSheetShape)
+                .background(nbP.surface)
+                .border(2.dp, nbP.border, YtSheetShape),
+        )
+        return
+    }
     // Material You: a tab in the song's accent peeks up from the foot of the
     // player, and stays that colour as it is pulled up.
     if (isMaterialYouPlayer()) {
@@ -4943,8 +5038,10 @@ private fun BoxScope.YtSheetSurface(
 private fun ytSheetCardShown(sheetValue: () -> Float): () -> Float {
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val materialYou = isMaterialYouPlayer()
-    return remember(reduceDynamicBlur, materialYou) {
+    val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    return remember(reduceDynamicBlur, materialYou, nbMode) {
         when {
+            nbMode -> { { (sheetValue() / (YT_SHEET_HALF * YT_SOLID_CARD_BY)).coerceIn(0f, 1f) } }
             materialYou -> { { 1f } }
             reduceDynamicBlur -> { { (sheetValue() / (YT_SHEET_HALF * YT_SOLID_CARD_BY)).coerceIn(0f, 1f) } }
             else -> { { ((sheetValue() - YT_SHEET_HALF) / (YT_SHEET_FULL - YT_SHEET_HALF)).coerceIn(0f, 1f) } }
@@ -5009,6 +5106,48 @@ private fun YtTransport(
     // songs: see [rememberSteadyPlaying].
     val tappedAt = remember { longArrayOf(0L) }
     val shownPlaying = rememberSteadyPlaying(isPlaying, isLoading, tappedAt)
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        if (isMaterialYouPlayer()) {
+            NeoBrutalistMaterialYouTransport(
+                compact = compact,
+                isPlaying = shownPlaying,
+                isLoading = rememberSlowLoading(isLoading),
+                hasNext = hasNext,
+                repeatMode = repeatMode,
+                shuffleEnabled = shuffleEnabled,
+                controlsLocked = controlsLocked,
+                onPlayPause = {
+                    tappedAt[0] = System.currentTimeMillis()
+                    onPlayPause()
+                },
+                onNext = onNext,
+                onPrevious = onPrevious,
+                onToggleShuffle = onToggleShuffle,
+                onCycleRepeat = onCycleRepeat,
+                modifier = modifier,
+            )
+        } else {
+            NeoBrutalistYtTransport(
+                compact = compact,
+                isPlaying = shownPlaying,
+                isLoading = rememberSlowLoading(isLoading),
+                hasNext = hasNext,
+                repeatMode = repeatMode,
+                shuffleEnabled = shuffleEnabled,
+                controlsLocked = controlsLocked,
+                onPlayPause = {
+                    tappedAt[0] = System.currentTimeMillis()
+                    onPlayPause()
+                },
+                onNext = onNext,
+                onPrevious = onPrevious,
+                onToggleShuffle = onToggleShuffle,
+                onCycleRepeat = onCycleRepeat,
+                modifier = modifier,
+            )
+        }
+        return
+    }
     if (isMaterialYouPlayer()) {
         val palette = rememberArtworkColors(artworkUrl)
         // Both fills from the listener's scheme: see [materialYouDark].
@@ -5346,8 +5485,9 @@ private fun YtSheetHeader(
     // open, and the words on them colour flipped onto it.
     // The heading (the queue's name, repeat) is on the queue's own fill,
     // open or closed: only the small header above the open sheet is darker.
+    val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
     val tabDark = materialYouDark()
-    val tabInk = if (isMaterialYouPlayer()) remember(accent, tabDark) { tonalInk(materialYouTabFill(accent, tabDark)) } else null
+    val tabInk = if (isMaterialYouPlayer() && !nbMode) remember(accent, tabDark) { tonalInk(materialYouTabFill(accent, tabDark)) } else null
     val headingGround = Modifier
     androidx.compose.runtime.CompositionLocalProvider(LocalPlayerInk provides (tabInk ?: LocalPlayerInk.current)) {
     Column(modifier.fillMaxWidth().then(headingGround)) {

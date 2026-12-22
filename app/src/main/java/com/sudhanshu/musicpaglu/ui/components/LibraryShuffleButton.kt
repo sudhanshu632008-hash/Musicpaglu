@@ -1,5 +1,8 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import androidx.compose.foundation.clickable
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -61,6 +64,41 @@ private fun LibraryFloatingButton(
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
 ) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val press = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val haptics = com.sudhanshu.musicpaglu.ui.haptics.rememberHaptics()
+        Box(
+            modifier = modifier
+                .size(size)
+                .neoBrutalist3DInteractive(
+                    fill = p.accentCoral,
+                    borderColor = p.border,
+                    shadowColor = p.shadow,
+                    shape = CircleShape,
+                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                    shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                )
+                .clickable(
+                    interactionSource = press,
+                    indication = null,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = {
+                        haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Tap)
+                        onClick()
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = contentDescription,
+                tint = p.onAccentCoral,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        return
+    }
     val shape = CircleShape
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()

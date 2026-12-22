@@ -3,6 +3,7 @@ package com.sudhanshu.musicpaglu.ui.components
 import com.sudhanshu.musicpaglu.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -70,12 +71,29 @@ fun SearchField(
         onSubmit()
         focusManager.clearFocus()
     }
+    val isNeoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (isNeoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Row(
         modifier = modifier
             .fillMaxWidth()
             // Fixed height prevents the row from growing when text is entered
             .height(height)
-            .background(containerColor, shape)
+            .then(
+                if (nbPalette != null) {
+                    with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                        Modifier.neoBrutalistSurface(
+                            fill = nbPalette.surface,
+                            borderColor = nbPalette.border,
+                            shadowColor = nbPalette.shadow,
+                            borderWidth = BorderStandard,
+                            shadowOffset = ShadowCompact,
+                            cornerRadius = CornerCard,
+                        )
+                    }
+                } else {
+                    Modifier.background(containerColor, shape)
+                },
+            )
             // Asymmetric: the magnifier is a button now and wants a real touch
             // target, so it's given the room by pulling the field's own start
             // padding in rather than by pushing the glyph and the text along.

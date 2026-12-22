@@ -8,6 +8,7 @@ import com.sudhanshu.musicpaglu.ui.components.ExplicitSongTitle
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -440,8 +441,48 @@ internal fun InlineQueue(
         onHide = onHidePlayer,
     )
     val showHistory by PlayerSettings.showQueueHistory.collectAsStateWithLifecycle()
-    val tracks = remember(queue, currentIndex, showHistory) { splitQueue(queue, currentIndex, showHistory) }
-    val drag = rememberQueueDrag(listState, tracks, onMove, onDragActiveChange)
+    // Optimistic local reorder state during drag: swaps happen purely in-memory at 120fps
+    // with ZERO Binder IPC / ExoPlayer timeline rebuilds, committing a single onMove on drop.
+    var localQueue by remember { mutableStateOf<List<Song>?>(null) }
+    var localCurrentIndex by remember { mutableIntStateOf(currentIndex) }
+    val activeQueue = localQueue ?: queue
+    val activeCurrentIndex = if (localQueue != null) localCurrentIndex else currentIndex
+    val tracks = remember(activeQueue, activeCurrentIndex, showHistory) {
+        splitQueue(activeQueue, activeCurrentIndex, showHistory)
+    }
+    val drag = rememberQueueDrag(
+        listState = listState,
+        tracks = tracks,
+        onBeginLocalDrag = {
+            localQueue = queue.toList()
+            localCurrentIndex = currentIndex
+        },
+        onLocalSwap = { from, to ->
+            val list = (localQueue ?: queue).toMutableList()
+            if (from in list.indices && to in list.indices && from != to) {
+                val moved = list.removeAt(from)
+                list.add(to, moved)
+                localQueue = list
+                localCurrentIndex = when {
+                    localCurrentIndex == from -> to
+                    from < localCurrentIndex && to >= localCurrentIndex -> localCurrentIndex - 1
+                    from > localCurrentIndex && to <= localCurrentIndex -> localCurrentIndex + 1
+                    else -> localCurrentIndex
+                }
+            }
+        },
+        onCommitMove = { startIdx, endIdx ->
+            if (startIdx >= 0 && endIdx >= 0 && startIdx != endIdx) {
+                onMove(startIdx, endIdx)
+            }
+        },
+        onActiveChange = onDragActiveChange,
+    )
+    LaunchedEffect(queue, currentIndex, drag.held, drag.dropping) {
+        if (localQueue != null && drag.held == null && !drag.dropping) {
+            localQueue = null
+        }
+    }
     // A row let go glides into its place rather than snapping there. Its
     // place is read again on every frame, not once: the last trade of places
     // can land in the list after the finger lifts, and the rows round it are
@@ -594,13 +635,14 @@ internal fun InlineQueue(
             }
             Spacer(Modifier.height(4.dp))
         }
+        val nbQueueMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .bleedHorizontally(PLAYER_GUTTER)
-                .fadingEdges(top = fadeTop && shortTopFade == null)
+                .then(if (nbQueueMode) Modifier else Modifier.fadingEdges(top = fadeTop && shortTopFade == null))
                 .then(
-                    if (shortTopFade != null) {
+                    if (!nbQueueMode && shortTopFade != null) {
                         Modifier.queueTopMask(room = shortTopFade, fade = shortTopFade) { topSoft }
                     } else {
                         Modifier
@@ -723,9 +765,9 @@ internal fun InlineQueue(
             // swap, a relayout, a scroll — can move it.
             // Lifted as it is picked up, and set down as it glides into its
             // place, so its card and its size come and go in step with it.
-            val lift by androidx.compose.animation.core.animateFloatAsState(
+            val liftState = androidx.compose.animation.core.animateFloatAsState(
                 targetValue = if (drag.held != null && !drag.dropping) 1f else 0f,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
                 label = "queueRowLift",
             )
             drag.held?.let { held ->
@@ -740,23 +782,15 @@ internal fun InlineQueue(
                         onRemove = {},
                         draggable = true,
                         lifted = true,
-                        liftAmount = lift,
+                        liftAmount = 1f,
                         swipeToRemove = swipeRows,
                         modifier = Modifier
-                            // A row's place is counted from under the room at
-                            // the top of the list (its content padding), and
-                            // this box starts above that room. Without it the
-                            // copy was that much too high, and the row jumped
-                            // down by it when the copy handed over on a drop.
-                            .offset {
-                                IntOffset(0, (drag.heldTop - listState.layoutInfo.viewportStartOffset).roundToInt())
-                            }
                             .graphicsLayer {
+                                val lift = liftState.value
+                                translationY = drag.heldTop - listState.layoutInfo.viewportStartOffset
                                 val grown = 1f + QUEUE_LIFT_GROWTH * lift
                                 scaleX = grown
                                 scaleY = grown
-                                // Let go with its place scrolled out of view:
-                                // it fades out here, it does not vanish.
                                 alpha = if (drag.dropping && drag.slotTop() == null) lift else 1f
                             },
                     )
@@ -868,14 +902,37 @@ private fun QueueHeading(
 
 @Composable
 private fun QueueClearButton(style: TextStyle, locked: Boolean, onClear: () -> Unit) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val shape = if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ChipShape else RoundedCornerShape(percent = 50)
+    val bg = when {
+        nbP != null -> if (locked) nbP.surfaceMuted else nbP.surface
+        else -> playerInk(alpha = if (locked) 0.04f else 0.10f)
+    }
+    val fg = when {
+        nbP != null -> nbP.ink.copy(alpha = if (locked) 0.35f else 1f)
+        else -> playerInk(alpha = if (locked) 0.28f else 0.90f)
+    }
     Text(
         text = stringResource(Res.string.clear),
-        style = style,
-        color = playerInk(alpha = if (locked) 0.25f else 0.75f),
+        style = style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        color = fg,
         modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(shape)
+            .background(bg, shape)
+            .then(
+                if (nbP != null) {
+                    Modifier.border(
+                        com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderThin,
+                        nbP.border.copy(alpha = if (locked) 0.35f else 1f),
+                        shape,
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .clickable(enabled = !locked, onClick = onClear)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }
 
@@ -961,12 +1018,16 @@ fun edgeScrollSpeed(
 private fun rememberQueueDrag(
     listState: LazyListState,
     tracks: QueueTracks,
-    onMove: (Int, Int) -> Unit,
+    onBeginLocalDrag: () -> Unit,
+    onLocalSwap: (Int, Int) -> Unit,
+    onCommitMove: (Int, Int) -> Unit,
     onActiveChange: (Boolean) -> Unit,
 ): QueueDrag {
     val drag = remember(listState) { QueueDrag(listState) }
     drag.tracks = tracks
-    drag.onMove = onMove
+    drag.onBeginLocalDrag = onBeginLocalDrag
+    drag.onLocalSwap = onLocalSwap
+    drag.onCommitMove = onCommitMove
     drag.onActiveChange = onActiveChange
     val haptics = com.sudhanshu.musicpaglu.ui.haptics.rememberHaptics()
     drag.onSwap = { haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Tick) }
@@ -1007,7 +1068,11 @@ private fun rememberQueueDrag(
  */
 private class QueueDrag(private val listState: LazyListState) {
     var tracks = QueueTracks.EMPTY
-    var onMove: (Int, Int) -> Unit = { _, _ -> }
+    var onBeginLocalDrag: () -> Unit = {}
+    var onLocalSwap: (Int, Int) -> Unit = { _, _ -> }
+    var onCommitMove: (Int, Int) -> Unit = { _, _ -> }
+    private var dragStartTimelineIndex = -1
+    private var dragCurrentTimelineIndex = -1
 
     /** See [PartySync.beginQueueDrag]: a jam hears about the reorder once, on drop. */
     var onActiveChange: (Boolean) -> Unit = {}
@@ -1072,6 +1137,9 @@ private class QueueDrag(private val listState: LazyListState) {
         heldCenter = item.offset + item.size / 2f
         heldTop = item.offset.toFloat()
         awaitingKey = null
+        dragStartTimelineIndex = track.timelineIndex
+        dragCurrentTimelineIndex = track.timelineIndex
+        onBeginLocalDrag()
         held = track
         onActiveChange(true)
     }
@@ -1084,6 +1152,13 @@ private class QueueDrag(private val listState: LazyListState) {
         if (held?.key != key || dropping) return
         awaitingKey = null
         setAutoScroll(0f)
+        val startIdx = dragStartTimelineIndex
+        val endIdx = dragCurrentTimelineIndex
+        dragStartTimelineIndex = -1
+        dragCurrentTimelineIndex = -1
+        if (startIdx >= 0 && endIdx >= 0 && startIdx != endIdx) {
+            onCommitMove(startIdx, endIdx)
+        }
         dropping = true
     }
 
@@ -1155,10 +1230,20 @@ private class QueueDrag(private val listState: LazyListState) {
             if (!landed && System.nanoTime() - awaitingSince < SWAP_WAIT_NANOS) return
             awaitingKey = null
         }
-        val target = items
-            .filter { item -> item.key != key && rows.any { it.key == item.key } }
-            .minByOrNull { abs(it.offset + it.size / 2f - center) }
-            ?: return
+        val rowByKey = HashMap<String, QueueTrack>(rows.size * 2)
+        for (r in rows) rowByKey[r.key] = r
+        var target: androidx.compose.foundation.lazy.LazyListItemInfo? = null
+        var bestDist = Float.MAX_VALUE
+        for (item in items) {
+            val k = item.key as? String ?: continue
+            if (k == key || !rowByKey.containsKey(k)) continue
+            val d = abs(item.offset + item.size / 2f - center)
+            if (d < bestDist) {
+                bestDist = d
+                target = item
+            }
+        }
+        if (target == null) return
         // Half a row of overlap per swap, so a row isn't traded back and forth
         // over a single pixel of travel.
         if (abs(center - (target.offset + target.size / 2f)) > target.size / 2f) return
@@ -1169,7 +1254,8 @@ private class QueueDrag(private val listState: LazyListState) {
         if (target.index == listState.firstVisibleItemIndex && listState.canScrollBackward) return
         val from = rows.firstOrNull { it.key == key }?.timelineIndex ?: return
         val to = rows.firstOrNull { it.key == target.key }?.timelineIndex ?: return
-        onMove(from, to)
+        onLocalSwap(from, to)
+        dragCurrentTimelineIndex = to
         onSwap()
         awaitingKey = target.key as? String
         awaitingBelow = target.index > dragged.index
@@ -1244,11 +1330,16 @@ private fun InlineQueueRow(
             },
         )
     }
+    val nbLiftedPalette = if (lifted && com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+    } else {
+        null
+    }
     val handle: @Composable (Modifier) -> Unit = { handleModifier ->
         Icon(
             Icons.Rounded.DragHandle,
             contentDescription = stringResource(Res.string.drag_to_reorder),
-            tint = playerInk(alpha = if (swipeToRemove) 0.7f else 0.4f),
+            tint = nbLiftedPalette?.onAccentYellow ?: playerInk(alpha = if (swipeToRemove) 0.7f else 0.4f),
             modifier = handleModifier,
         )
     }
@@ -1256,7 +1347,13 @@ private fun InlineQueueRow(
         modifier
             .fillMaxWidth()
             .then(
-                if (lifted) {
+                if (nbLiftedPalette != null) {
+                    val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+                    Modifier
+                        .background(nbLiftedPalette.accentYellow, cardShape)
+                        .border(2.dp, nbLiftedPalette.border, cardShape)
+                        .padding(horizontal = 8.dp)
+                } else if (lifted) {
                     // Edge to edge, as the playing song's band is: out past
                     // the row's gutters to the sides of the queue.
                     Modifier.drawBehind {
@@ -1329,13 +1426,15 @@ private fun InlineQueueRow(
             ExplicitSongTitle(
                 song = song,
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isCurrent) LocalQueuePlayingInk.current ?: PlayerInk else playerInk(alpha = 0.92f),
+                color = nbLiftedPalette?.onAccentYellow
+                    ?: if (isCurrent) LocalQueuePlayingInk.current ?: PlayerInk else playerInk(alpha = 0.92f),
             )
             Text(
                 text = song.artist,
                 style = MaterialTheme.typography.bodyMedium,
                 // On the playing song's own (lighter) row, its own shade that reads there.
-                color = (if (isCurrent) LocalQueuePlayingSubtext.current else null)
+                color = nbLiftedPalette?.onAccentYellow?.copy(alpha = 0.78f)
+                    ?: (if (isCurrent) LocalQueuePlayingSubtext.current else null)
                     ?: LocalQueueSubtext.current ?: playerInk(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1392,17 +1491,19 @@ private fun Modifier.playingBand(color: Color, strength: () -> Float): Modifier 
 private fun PlayingBars(playing: Boolean, contentDescription: String) {
     // Only while the music plays: paused, the bars stand still at one height,
     // and a transition left running asked for every frame to draw nothing new.
+    // Signature 5-bar symmetrical Music Paglu equalizer matching the new P logo motif
+    val restingHeights = listOf(0.28f, 0.56f, 0.92f, 0.56f, 0.28f)
     val phases = if (playing) {
         val transition = rememberInfiniteTransition(label = "playingBars")
-        listOf(0, 180, 360).map { delayMs ->
+        listOf(0, 120, 240, 160, 40).mapIndexed { idx, delayMs ->
             transition.animateFloat(
-                initialValue = 0.25f,
-                targetValue = 1f,
+                initialValue = 0.22f,
+                targetValue = if (idx == 2) 1f else if (idx == 1 || idx == 3) 0.78f else 0.50f,
                 animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 420, delayMillis = delayMs, easing = FastOutSlowInEasing),
+                    animation = tween(durationMillis = 440, delayMillis = delayMs, easing = FastOutSlowInEasing),
                     repeatMode = RepeatMode.Reverse,
                 ),
-                label = "playingBar",
+                label = "playingBar$idx",
             )
         }
     } else {
@@ -1410,24 +1511,25 @@ private fun PlayingBars(playing: Boolean, contentDescription: String) {
     }
     Row(
         modifier = Modifier
-            .size(18.dp)
+            .size(width = 20.dp, height = 16.dp)
             .semantics { this.contentDescription = contentDescription },
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        for (bar in 0 until 3) {
+        for (bar in 0 until 5) {
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .drawBehind {
-                        val share = phases?.get(bar)?.value ?: 0.3f
+                        val share = phases?.get(bar)?.value ?: restingHeights[bar]
                         val h = size.height * share
+                        val top = (size.height - h) / 2f
                         drawRoundRect(
                             color = Color.White,
-                            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
+                            topLeft = androidx.compose.ui.geometry.Offset(0f, top),
                             size = androidx.compose.ui.geometry.Size(size.width, h),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width / 2),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width / 2f),
                         )
                     },
             )

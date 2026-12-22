@@ -425,6 +425,46 @@ internal fun AlertAction(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val bg = when {
+            destructive && pressed -> p.accentCoral
+            emphasised && pressed -> p.accentYellow
+            emphasised -> p.accentYellow.copy(alpha = 0.85f)
+            pressed -> p.surfaceMuted
+            else -> p.surface
+        }
+        val fg = when {
+            destructive && pressed -> p.onAccentCoral
+            destructive -> p.accentCoral
+            emphasised -> p.onAccentYellow
+            else -> p.ink
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ACTION_HEIGHT)
+                .background(bg)
+                .clickable(
+                    enabled = enabled,
+                    indication = null,
+                    interactionSource = interactionSource,
+                    onClick = onClick,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.6.sp,
+                ),
+                color = fg.copy(alpha = if (enabled) 1f else 0.4f),
+            )
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -456,10 +496,14 @@ internal fun AlertAction(
 /** Hairline separator — [HorizontalDivider][androidx.compose.material3.HorizontalDivider]'s 1dp reads as a bar at this scale. */
 @Composable
 internal fun AlertRule(modifier: Modifier = Modifier) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
     Box(
         modifier
             .fillMaxWidth()
-            .height(0.5.dp)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
+            .height(if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard else 0.5.dp)
+            .background(
+                if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().border
+                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+            ),
     )
 }

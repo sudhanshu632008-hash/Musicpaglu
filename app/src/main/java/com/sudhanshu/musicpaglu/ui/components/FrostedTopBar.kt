@@ -1,5 +1,8 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import com.sudhanshu.musicpaglu.ui.icons.BitChordIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -674,6 +677,17 @@ internal fun artworkPageSurface(
     shape: CornerBasedShape,
     hazeState: HazeState?,
 ): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return Modifier.neoBrutalist3DInteractive(
+            fill = p.surface,
+            borderColor = p.border,
+            shadowColor = p.shadow,
+            shape = shape,
+            borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+            shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowCompact,
+        )
+    }
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useLiquidGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
@@ -1002,8 +1016,20 @@ private val AVATAR_SIZE = 28.dp
 /** The top bar's own theme ([ChromeTheme]) and whether its glass follows the Liquid Glass options. */
 @Composable
 private fun TopChrome(dark: Boolean, glassFollowsOptions: Boolean, content: @Composable () -> Unit) {
+    val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (nbMode) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val effectiveDark = nbPalette?.isDark ?: dark
     CompositionLocalProvider(LocalGlassFollowsOptions provides glassFollowsOptions) {
-        // In the Solid style, over a page in its own colours, those colours.
-        ChromeTheme(dark = dark) { PageChromeTheme(content = content) }
+        // In Neo-Brutalist mode, always match the pill surface polarity so icons never turn white-on-white over dark artwork.
+        ChromeTheme(dark = effectiveDark) {
+            if (nbPalette != null) {
+                CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides nbPalette.ink,
+                    content = content,
+                )
+            } else {
+                PageChromeTheme(content = content)
+            }
+        }
     }
 }

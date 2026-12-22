@@ -6,6 +6,7 @@ import com.sudhanshu.musicpaglu.R
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedContent
@@ -1126,7 +1127,15 @@ private fun drawerPalette(): ArtworkPalette {
  */
 @Composable
 private fun GroupSeparator(palette: ArtworkPalette) {
-    if (LocalActionRowStyle.current == ActionRowStyle.Menu || LocalSegmentGroups.current != null) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    if (nb) {
+        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            thickness = 1.5.dp,
+            color = nbP.border.copy(alpha = 0.22f),
+        )
+    } else if (LocalActionRowStyle.current == ActionRowStyle.Menu || LocalSegmentGroups.current != null) {
         IosMenuSeparator()
     } else {
         HorizontalDivider(
@@ -1160,45 +1169,56 @@ private fun TintedSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.85f
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val sheetShape = if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.SheetShape else SHEET_SHAPE
     Box(
         modifier
             .fillMaxWidth()
-            .clip(SHEET_SHAPE),
+            .clip(sheetShape)
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .background(nbP.canvas, sheetShape)
+                        .border(2.5.dp, nbP.border, sheetShape)
+                } else {
+                    Modifier
+                }
+            ),
     ) {
-        ArtworkBackdrop(
-            palette = palette,
-            imageUrl = imageUrl,
-            modifier = Modifier.matchParentSize(),
-            // A sheet is a fraction of the height of a page, so the wash has
-            // to resolve over a much shorter run to read the same way.
-            washFraction = 0.75f,
-            artPx = ROW_ART_PX,
-        )
+        if (nbP == null) {
+            ArtworkBackdrop(
+                palette = palette,
+                imageUrl = imageUrl,
+                modifier = Modifier.matchParentSize(),
+                washFraction = 0.75f,
+                artPx = ROW_ART_PX,
+            )
+        }
         Column(Modifier.fillMaxWidth().heightIn(max = maxHeight)) {
-            // Drawn rather than taken from BottomSheetDefaults, whose handle
-            // carries 22dp of padding on each side — half a row's worth of
-            // nothing between the grip and the track it is about. Kept outside
-            // the scrolling rows below so it stays put as a grab target rather
-            // than travelling with the list.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 4.dp),
+                    .padding(top = 10.dp, bottom = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     Modifier
-                        .size(width = 34.dp, height = 4.dp)
+                        .size(width = 40.dp, height = 4.5.dp)
                         .clip(CircleShape)
-                        .background(palette.onBackground.copy(alpha = 0.35f)),
+                        .background(nbP?.ink?.copy(alpha = 0.45f) ?: palette.onBackground.copy(alpha = 0.35f)),
                 )
             }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                content = content,
-            )
+            CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides (nbP?.ink ?: palette.onBackground),
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    content = content,
+                )
+            }
         }
     }
 }
@@ -1672,10 +1692,20 @@ internal fun ActionRow(
     }
     // The popup sits on a surface rather than the page background, so its
     // text follows the surface's colour — the two differ in light mode.
-    val foreground = if (menu) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onBackground
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val foreground = when {
+        nbP != null -> if (highlighted) nbP.onAccentYellow else nbP.ink
+        menu -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onBackground
+    }
     val alpha = if (enabled) 1f else 0.4f
     val iconView: @Composable () -> Unit = {
-        val iconTint = (if (highlighted) accent else tint ?: foreground).copy(alpha = alpha)
+        val iconTint = when {
+            nbP != null && highlighted -> nbP.onAccentYellow
+            nbP != null -> (tint ?: nbP.ink)
+            else -> (if (highlighted) accent else tint ?: foreground)
+        }.copy(alpha = alpha)
         val iconSize = if (menu) 20.dp else 22.dp
         if (iconContent != null) {
             iconContent(iconTint, iconSize)
@@ -1688,9 +1718,21 @@ internal fun ActionRow(
             )
         }
     }
+    val nbRowShape = RoundedCornerShape(14.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                        .clip(nbRowShape)
+                        .background(if (highlighted) nbP.accentYellow else nbP.surface, nbRowShape)
+                        .border(1.5.dp, nbP.border, nbRowShape)
+                } else {
+                    Modifier
+                }
+            )
             .then(
                 if (onLongClick != null) {
                     Modifier.combinedClickable(
@@ -1704,10 +1746,10 @@ internal fun ActionRow(
                 },
             )
             .then(
-                if (menu) {
-                    Modifier.heightIn(min = 46.dp).padding(horizontal = 18.dp, vertical = 11.dp)
-                } else {
-                    Modifier.padding(horizontal = 22.dp, vertical = 15.dp)
+                when {
+                    nbP != null -> Modifier.padding(horizontal = 14.dp, vertical = 13.dp)
+                    menu -> Modifier.heightIn(min = 46.dp).padding(horizontal = 18.dp, vertical = 11.dp)
+                    else -> Modifier.padding(horizontal = 22.dp, vertical = 15.dp)
                 },
             ),
         verticalAlignment = Alignment.CenterVertically,

@@ -76,6 +76,11 @@ fun IosSwitch(
     enabled: Boolean = true,
     @Suppress("UNUSED_PARAMETER") colors: SwitchColors? = null,
 ) {
+    // The Neo-Brutalist (BETA) theme: sharp rectangular bordered switch.
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        NeoBrutalistSwitch(checked, onCheckedChange, modifier, enabled)
+        return
+    }
     // The Google theme: Material 3's own switch (see [M3ThemeSwitch]).
     if (googleTheme()) {
         M3ThemeSwitch(checked, onCheckedChange, modifier, enabled)
@@ -302,4 +307,101 @@ private fun M3ThemeSwitch(
             uncheckedBorderColor = outline,
         ),
     )
+}
+
+
+/**
+ * Neo-Brutalist (BETA) toggle switch: sharp rectangular track with thick ink
+ * border, hard offset shadow, Acid Yellow / Cobalt ON fill, and crisp square
+ * bordered thumb sliding on spring physics.
+ */
+@Composable
+private fun NeoBrutalistSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier,
+    enabled: Boolean,
+) {
+    val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+    val interaction = remember { MutableInteractionSource() }
+    val position by animateFloatAsState(
+        targetValue = if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 800f),
+        label = "nbSwitchThumb",
+    )
+    val trackFill by animateColorAsState(
+        targetValue = if (checked) p.accentLime else p.surfaceMuted,
+        label = "nbSwitchTrack",
+    )
+    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val haptics = rememberHaptics()
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(checked) {
+        if (settled) haptics.play(if (checked) Haptic.ToggleOn else Haptic.ToggleOff)
+        settled = true
+    }
+
+    val trackW = 54.dp
+    val trackH = 28.dp
+    val thumbSize = 20.dp
+    val inset = 4.dp
+    val trackShape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
+    val thumbShape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
+
+    Box(
+        modifier = modifier
+            .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
+            .then(
+                if (onCheckedChange != null) {
+                    Modifier.minimumInteractiveComponentSize().toggleable(
+                        value = checked,
+                        enabled = enabled,
+                        interactionSource = interaction,
+                        indication = null,
+                        role = Role.Switch,
+                        onValueChange = onCheckedChange,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .size(trackW, trackH)
+            .drawBehind {
+                val shift = 2.dp.toPx()
+                val r = CornerRadius(3.dp.toPx())
+                drawRoundRect(
+                    color = p.shadow,
+                    topLeft = androidx.compose.ui.geometry.Offset(shift, shift),
+                    size = size,
+                    cornerRadius = r,
+                )
+            }
+            .clip(trackShape)
+            .background(trackFill, trackShape)
+            .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard, p.border, trackShape),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            modifier = Modifier
+                .graphicsLayer {
+                    val travel = (trackW - thumbSize - inset * 2).toPx()
+                    val x = inset.toPx() + travel * position
+                    translationX = if (ltr) x else -x
+                }
+                .size(thumbSize)
+                .clip(thumbShape)
+                .background(if (checked) p.onAccentLime else p.surface, thumbShape)
+                .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderThin, p.border, thumbShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) {
+                androidx.compose.material3.Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = p.accentLime,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
+    }
 }

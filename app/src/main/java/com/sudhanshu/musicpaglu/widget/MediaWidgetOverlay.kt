@@ -461,34 +461,61 @@ internal object MediaWidgetOverlay {
         )
     }
 
-    /** Draws the 3×4 rounded-square mark matching `ic_dial_logo.xml` & `SquareLogo`. */
+    /** Draws the Music Paglu P + 5-bar waveform brand mark (`58518.png`). */
     private fun drawSquareGridLogo(canvas: Canvas, layout: WidgetLogoLayout) {
-        val scale = layout.height / LOGO_VIEWPORT_H
-        val sq = LOGO_SQUARE_UNIT * scale
-        val step = LOGO_STEP_UNIT * scale
-        val cornerRadius = LOGO_CORNER_UNIT * scale
+        val markMinX = 80f
+        val markMinY = 88f
+        val markW = 128f
+        val markH = 112f
+        val scale = minOf(layout.width / markW, layout.height / markH)
+        val ox = layout.left + (layout.width - markW * scale) / 2f
+        val oy = layout.top + (layout.height - markH * scale) / 2f
 
-        val litPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        fun tx(x: Float) = ox + (x - markMinX) * scale
+        fun ty(y: Float) = oy + (y - markMinY) * scale
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFFFFF.toInt()
             style = Paint.Style.FILL
         }
-        val dimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x40FFFFFF // 25% white for unlit cells — crisp against the accent wash
-            style = Paint.Style.FILL
-        }
-        val rect = RectF()
-        for (row in 0 until 4) {
-            val y = layout.top + row * step
-            for (col in 0 until 3) {
-                val x = layout.left + col * step
-                rect.set(x, y, x + sq, y + sq)
-                canvas.drawRoundRect(
-                    rect,
-                    cornerRadius,
-                    cornerRadius,
-                    if (LOGO_GRID[row][col]) litPaint else dimPaint,
-                )
+        val pPts = floatArrayOf(
+            182.85f, 92.37f, 174.88f, 89.71f, 167.11f, 88.49f, 109.04f, 88.69f,
+            109.24f, 107.71f, 162.61f, 107.71f, 170.17f, 108.73f, 176.10f, 111.39f,
+            182.24f, 116.70f, 185.92f, 122.84f, 187.55f, 129.79f, 186.94f, 137.35f,
+            184.49f, 143.49f, 179.37f, 149.62f, 175.28f, 152.49f, 169.35f, 154.73f,
+            156.06f, 155.96f, 145.64f, 158.82f, 139.09f, 162.71f, 132.35f, 170.07f,
+            109.24f, 170.27f, 109.24f, 199.51f, 135.82f, 199.51f, 136.23f, 182.34f,
+            137.66f, 177.84f, 140.73f, 174.57f, 145.84f, 172.73f, 168.74f, 172.52f,
+            180.40f, 170.07f, 187.35f, 167.00f, 191.85f, 164.14f, 197.57f, 159.03f,
+            200.84f, 154.94f, 205.14f, 146.76f, 207.39f, 138.99f, 208.00f, 127.74f,
+            206.57f, 119.36f, 203.50f, 111.59f, 197.78f, 103.21f, 191.03f, 97.07f,
+        )
+        val pPath = android.graphics.Path().apply {
+            moveTo(tx(pPts[0]), ty(pPts[1]))
+            var i = 2
+            while (i < pPts.size) {
+                lineTo(tx(pPts[i]), ty(pPts[i + 1]))
+                i += 2
             }
+            close()
+        }
+        canvas.drawPath(pPath, paint)
+
+        val bars = arrayOf(
+            floatArrayOf(86.75f, 139.30f, 13.50f, 13.70f),
+            floatArrayOf(105.76f, 138.79f, 13.08f, 29.03f),
+            floatArrayOf(124.78f, 138.99f, 13.90f, 51.52f),
+            floatArrayOf(143.80f, 138.79f, 13.08f, 29.03f),
+            floatArrayOf(162.81f, 139.30f, 13.50f, 13.70f),
+        )
+        val rect = RectF()
+        for (b in bars) {
+            val bw = b[2] * scale
+            val bh = b[3] * scale
+            val cx = tx(b[0])
+            val cy = ty(b[1])
+            rect.set(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f)
+            canvas.drawRoundRect(rect, bw / 2f, bw / 2f, paint)
         }
     }
 

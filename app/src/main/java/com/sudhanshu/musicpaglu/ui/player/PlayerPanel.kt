@@ -212,8 +212,14 @@ private fun PlayerPanelBody(
                 (dock.wordsFlying && dock.openFraction() < DOCK_TEXT_CROSS_UNTIL)
         }
     }
+    val nbMode = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nbMode) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val material = when {
         covered || !pillVisible -> Modifier
+        nbP != null -> Modifier
+            .clip(shape)
+            .background(nbP.accentYellow, shape)
+            .border(2.dp, nbP.border, shape)
         glass -> Modifier.liquidGlass(shape, shadowFade = { panelShadowFade(dock.openFraction()) })
         accentFill != null -> Modifier.clip(shape).background(accentFill)
         else -> Modifier.plainPillSurface(shape, hazeState)
@@ -261,8 +267,8 @@ private fun PlayerPanelBody(
                     Modifier
                         .matchParentSize()
                         .graphicsLayer { alpha = dock.panelFill(pillUntil) }
-                        // The accent pill keeps its colour as it grows: no dark card over it.
-                        .background(accentFill ?: PanelFill, shape),
+                        // In Neo-Brutalist mode, expand cleanly into nbP.background with zero dark-grey flash.
+                        .background(nbP?.canvas ?: accentFill ?: PanelFill, shape),
                 )
             }
             Box(Modifier.fillMaxSize().clip(shape)) {
@@ -406,8 +412,9 @@ private fun PanelMiniRow(
 ) {
     val showNext by CustomizationSettings.miniPlayerNextButton.collectAsStateWithLifecycle()
     val audioOnlyVideos by AudioOnlyVideos.ids.collectAsStateWithLifecycle()
-    val contentColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onBackground
-    val secondary = if (glass) contentColor.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val contentColor = nbP?.onAccentYellow ?: if (glass) glassContentColor() else MaterialTheme.colorScheme.onBackground
+    val secondary = nbP?.onAccentYellow?.copy(alpha = 0.78f) ?: if (glass) contentColor.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
     val artSize = if (inline) 32.dp else 40.dp
     val artWidth = if (!glass && song.isVideo && song.videoId !in audioOnlyVideos) 71.dp else artSize
     val shapeChoice by CustomizationSettings.miniPlayerShape.collectAsStateWithLifecycle()
@@ -517,10 +524,26 @@ private fun PanelMiniRow(
                     val down = dock.textShift(rtl).y
                     if (down == 0f) drawContent() else translate(top = down) { this@drawWithContent.drawContent() }
                 }
-            Box(Modifier.size(glyphSlot).then(levelWithWords), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(glyphSlot)
+                    .then(levelWithWords)
+                    .then(
+                        if (nbP != null) {
+                            Modifier
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(nbP.accentCoral, androidx.compose.foundation.shape.CircleShape)
+                                .border(2.dp, nbP.border, androidx.compose.foundation.shape.CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                val playTint = nbP?.onAccentCoral ?: contentColor
                 if (isLoading) {
                     CircularProgressIndicator(
-                        color = contentColor,
+                        color = playTint,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(if (inline) 18.dp else 22.dp),
                     )
@@ -528,8 +551,8 @@ private fun PanelMiniRow(
                     PlayPauseGlyph(
                         isPlaying = isPlaying,
                         contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier.size(glyphSize),
+                        tint = playTint,
+                        modifier = Modifier.size(if (nbP != null) 22.dp else glyphSize),
                     )
                 }
             }

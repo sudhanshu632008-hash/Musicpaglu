@@ -3925,7 +3925,7 @@ fun NowPlayingScreen(
                     // landscape had nothing behind it to bend.
                     val landscapeGlass = LocalPlayerGlass.current
                     Box(
-                        backgroundModifier.hazeSource(playerHaze)
+                        backgroundModifier.then(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier else Modifier.hazeSource(playerHaze))
                             .let { landscapeGlass?.source(it) ?: it },
                     ) {
                         fullArtworkBlurContent(Modifier.fillMaxSize())
@@ -4511,7 +4511,7 @@ fun NowPlayingScreen(
                     },
                     controlsAway = ytClipUp && !ytControlsOpen,
                     onQueueHalfChange = { ytQueueHalf = it },
-                    backdropSource = Modifier.hazeSource(playerHaze),
+                    backdropSource = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier else Modifier.hazeSource(playerHaze),
                     glassSource = LocalPlayerGlass.current?.source(Modifier) ?: Modifier,
                     haze = playerHaze,
                     disliked = likeStatus == LikeStatus.DISLIKE,
@@ -4926,6 +4926,7 @@ fun NowPlayingScreen(
                                 next -> Modifier
                                 // Named, for the blur that takes this clip
                                 // alone under the lyrics and the queue.
+                                com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() -> Modifier
                                 current -> Modifier.hazeSource(playerHaze, key = CANVAS_CLIP_HAZE_KEY)
                                 else -> Modifier.hazeSource(playerHaze)
                             },
@@ -5953,7 +5954,7 @@ fun NowPlayingScreen(
                         // Haze must observe the drawable layer itself, the
                         // banner included — a source on the surrounding layout
                         // only captured its mesh backdrop.
-                        .hazeSource(playerHaze)
+                        .then(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier else Modifier.hazeSource(playerHaze))
                         .graphicsLayer {
                             // Hands its opacity to a full-bleed clip as the clip
                             // takes over, and takes it straight back if there

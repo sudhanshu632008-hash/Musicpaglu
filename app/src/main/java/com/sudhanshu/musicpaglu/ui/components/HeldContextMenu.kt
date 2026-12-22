@@ -235,7 +235,7 @@ fun <T : Any> HeldContextMenu(
                 Modifier
                     .fillMaxSize()
                     .then(
-                        if (reduceDynamicBlur) {
+                        if (reduceDynamicBlur || com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
                             Modifier
                         } else {
                             Modifier.optimizedHazeEffect(

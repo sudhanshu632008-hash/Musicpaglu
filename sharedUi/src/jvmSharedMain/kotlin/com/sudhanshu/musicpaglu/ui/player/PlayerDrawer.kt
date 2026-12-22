@@ -361,7 +361,8 @@ fun PlayerDrawer(
         // on them, and run on past the bottom of the screen, so the glass rim
         // shows along the top and down the sides but never across the bottom
         // edge the drawer rests on.
-        if (glass != null && !reduceDynamicBlur) {
+        val isNeoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+        if (glass != null && !reduceDynamicBlur && !isNeoBrutalist) {
             Box(
                 Modifier
                     .matchParentSize()
@@ -386,12 +387,18 @@ fun PlayerDrawer(
                     ),
             )
         }
+        val nbPalette = if (isNeoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        val drawerShape = if (isNeoBrutalist) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.SheetShape else DRAWER_SHAPE
+        val drawerBody: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(DRAWER_SHAPE)
+                .clip(drawerShape)
                 .then(
                     when {
+                        nbPalette != null -> Modifier
+                            .background(nbPalette.canvas, drawerShape)
+                            .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderHeavy, nbPalette.border, drawerShape)
                         reduceDynamicBlur -> Modifier.background(surfaceColor)
                         glass != null -> Modifier
                         // The Frost style's own material, as the mini player
@@ -455,36 +462,41 @@ fun PlayerDrawer(
                 // A menu's rename field comes up with the keyboard under it.
                 .imePadding()
                 .padding(horizontal = horizontalPadding)
-                // The rows scroll on to the drawer's edges, under the
-                // navigation bar at the foot, and fade out at both; before,
-                // they were cut off in a hard line.
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    if (scrollState.canScrollBackward) {
-                        drawRect(
-                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                1f to Color.Black,
-                                startY = 0f,
-                                endY = DRAWER_TOP_FADE.toPx(),
-                            ),
-                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                        )
-                    }
-                    if (scrollState.canScrollForward) {
-                        val fade = DRAWER_FOOT_FADE.toPx() + navBottomPx
-                        drawRect(
-                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                0f to Color.Black,
-                                1f to Color.Transparent,
-                                startY = size.height - fade,
-                                endY = size.height - navBottomPx * 0.5f,
-                            ),
-                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                        )
-                    }
-                }
+                // In Neo-Brutalist mode, skip the offscreen DstIn fade layer to eliminate drawer scroll lag.
+                .then(
+                    if (nbPalette != null) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                if (scrollState.canScrollBackward) {
+                                    drawRect(
+                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            1f to Color.Black,
+                                            startY = 0f,
+                                            endY = DRAWER_TOP_FADE.toPx(),
+                                        ),
+                                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                    )
+                                }
+                                if (scrollState.canScrollForward) {
+                                    val fade = DRAWER_FOOT_FADE.toPx() + navBottomPx
+                                    drawRect(
+                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            0f to Color.Black,
+                                            1f to Color.Transparent,
+                                            startY = size.height - fade,
+                                            endY = size.height - navBottomPx * 0.5f,
+                                        ),
+                                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                    )
+                                }
+                            }
+                    },
+                )
                 .verticalScroll(scrollState)
                 .graphicsLayer {
                     val p = backSwipe.value.coerceIn(0f, 1f)
@@ -505,27 +517,39 @@ fun PlayerDrawer(
         ) {
             // The grab handle every sheet here has, and the thing that says the
             // drawer can be pulled away before anybody tries it.
+            val effectiveInk = nbPalette?.ink ?: contentColor
             Box(
                 Modifier
                     .padding(bottom = 12.dp)
                     .size(width = 36.dp, height = 4.dp)
                     .clip(CircleShape)
-                    .background(contentColor.copy(alpha = 0.25f)),
+                    .background(effectiveInk.copy(alpha = if (nbPalette != null) 0.55f else 0.25f)),
             )
             if (title != null) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = if (nbPalette != null) FontWeight.Black else FontWeight.Bold,
                     ),
-                    color = contentColor,
+                    color = effectiveInk,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 4.dp, bottom = titleGap),
                 )
             }
             content()
+        }
+        }
+        if (nbPalette != null) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalPlayerInk provides nbPalette.ink,
+                LocalPlayerInkDark provides !nbPalette.isDark,
+                androidx.compose.material3.LocalContentColor provides nbPalette.ink,
+                content = drawerBody,
+            )
+        } else {
+            drawerBody()
         }
         }
         }

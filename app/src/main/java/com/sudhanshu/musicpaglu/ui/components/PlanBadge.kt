@@ -69,7 +69,8 @@ private fun PremiumBadge(modifier: Modifier) {
     // animation" is off. Otherwise the band stays off the pill. It is read
     // in the draw, so a frame of the shine is a redraw of the pill alone.
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val shining = !reduceAnimation && rememberIsForeground()
+    val thermalPaused by com.sudhanshu.musicpaglu.data.settings.ThermalGuard.pauseDecorative.collectAsStateWithLifecycle()
+    val shining = !reduceAnimation && !thermalPaused && rememberIsForeground()
     val shine: State<Float> = if (shining) {
         rememberInfiniteTransition(label = "premiumShine").animateFloat(
             initialValue = -0.5f,

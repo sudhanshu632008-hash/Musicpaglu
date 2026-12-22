@@ -2,188 +2,108 @@
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
-        <vector
-            android:width="288dp"
-            android:height="288dp"
-            android:viewportWidth="288"
-            android:viewportHeight="288">
-            <group android:name="logo">
-                <path
-                    android:name="dim"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0.2"
-                    android:pathData="M105.339,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM134.174,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM163.009,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM105.339,117.835h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM134.174,117.835h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM163.009,117.835h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM105.339,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM134.174,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM163.009,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM105.339,175.505h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM134.174,175.505h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922zM163.009,175.505h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="A4"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M105.339,175.505h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="A3"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M105.339,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="A2"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M105.339,117.835h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="A1"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M105.339,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="B1"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M134.174,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="C1"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M163.009,89h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="C2"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M163.009,117.835h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="C3"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M163.009,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
-                <path
-                    android:name="B3"
-                    android:fillColor="#FF000000"
-                    android:fillAlpha="0"
-                    android:pathData="M134.174,146.67h19.65a1.922,1.922 0 0 1 1.922,1.922v19.65a1.922,1.922 0 0 1 -1.922,1.922h-19.65a1.922,1.922 0 0 1 -1.922,-1.922v-19.65a1.922,1.922 0 0 1 1.922,-1.922z" />
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+            <group android:name="logo" android:pivotX="144" android:pivotY="144" android:scaleX="0.72" android:scaleY="0.72">
+                <path android:name="p_mark" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M182.85,92.37 L174.88,89.71 L167.11,88.49 L109.04,88.69 L109.24,107.71 L162.61,107.71 L170.17,108.73 L176.10,111.39 L182.24,116.70 L185.92,122.84 L187.55,129.79 L186.94,137.35 L184.49,143.49 L179.37,149.62 L175.28,152.49 L169.35,154.73 L156.06,155.96 L145.64,158.82 L139.09,162.71 L132.35,170.07 L109.24,170.27 L109.24,199.51 L135.82,199.51 L136.23,182.34 L137.66,177.84 L140.73,174.57 L145.84,172.73 L168.74,172.52 L180.40,170.07 L187.35,167.00 L191.85,164.14 L197.57,159.03 L200.84,154.94 L205.14,146.76 L207.39,138.99 L208.00,127.74 L206.57,119.36 L203.50,111.59 L197.78,103.21 L191.03,97.07 Z" />
+                <group android:name="bar_0_g" android:pivotX="86.75" android:pivotY="139.3" android:scaleY="0.12">
+                    <path android:name="bar_0" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M86.75,132.45 H86.75 A6.75,6.75 0 0 1 93.50,139.19 V139.40 A6.75,6.75 0 0 1 86.75,146.15 H86.75 A6.75,6.75 0 0 1 80.00,139.40 V139.19 A6.75,6.75 0 0 1 86.75,132.45 Z" />
+                </group>
+                <group android:name="bar_1_g" android:pivotX="105.76" android:pivotY="138.79" android:scaleY="0.12">
+                    <path android:name="bar_1" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M105.76,124.27 H105.76 A6.54,6.54 0 0 1 112.31,130.81 V146.76 A6.54,6.54 0 0 1 105.76,153.30 H105.76 A6.54,6.54 0 0 1 99.22,146.76 V130.81 A6.54,6.54 0 0 1 105.76,124.27 Z" />
+                </group>
+                <group android:name="bar_2_g" android:pivotX="124.78" android:pivotY="138.99" android:scaleY="0.12">
+                    <path android:name="bar_2" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M124.78,113.23 H124.78 A6.95,6.95 0 0 1 131.73,120.18 V157.80 A6.95,6.95 0 0 1 124.78,164.75 H124.78 A6.95,6.95 0 0 1 117.83,157.80 V120.18 A6.95,6.95 0 0 1 124.78,113.23 Z" />
+                </group>
+                <group android:name="bar_3_g" android:pivotX="143.8" android:pivotY="138.79" android:scaleY="0.12">
+                    <path android:name="bar_3" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M143.80,124.27 H143.80 A6.54,6.54 0 0 1 150.34,130.81 V146.76 A6.54,6.54 0 0 1 143.80,153.30 H143.80 A6.54,6.54 0 0 1 137.25,146.76 V130.81 A6.54,6.54 0 0 1 143.80,124.27 Z" />
+                </group>
+                <group android:name="bar_4_g" android:pivotX="162.81" android:pivotY="139.3" android:scaleY="0.12">
+                    <path android:name="bar_4" android:fillColor="#FF212120" android:fillAlpha="0" android:pathData="M162.81,132.45 H162.81 A6.75,6.75 0 0 1 169.56,139.19 V139.40 A6.75,6.75 0 0 1 162.81,146.15 H162.81 A6.75,6.75 0 0 1 156.06,139.40 V139.19 A6.75,6.75 0 0 1 162.81,132.45 Z" />
+                </group>
             </group>
         </vector>
     </aapt:attr>
-    <target android:name="A4">
+    <target android:name="logo">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="0"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+                <set android:ordering="sequentially">
+                    <objectAnimator android:duration="340" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueFrom="0.72" android:valueTo="1.05" android:valueType="floatType" />
+                    <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueFrom="1.05" android:valueTo="1.0" android:valueType="floatType" />
+                </set>
+                <set android:ordering="sequentially">
+                    <objectAnimator android:duration="340" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.72" android:valueTo="1.05" android:valueType="floatType" />
+                    <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.05" android:valueTo="1.0" android:valueType="floatType" />
+                </set>
             </set>
         </aapt:attr>
     </target>
-    <target android:name="A3">
+    <target android:name="p_mark">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="42"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+            <objectAnimator android:duration="340" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar_0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="240" android:startOffset="260" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar_0_g">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:duration="280" android:startOffset="260" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.12" android:valueTo="1.30" android:valueType="floatType" />
+                <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.30" android:valueTo="1.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
-    <target android:name="A2">
+    <target android:name="bar_1">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="84"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+            <objectAnimator android:duration="240" android:startOffset="180" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar_1_g">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:duration="280" android:startOffset="180" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.12" android:valueTo="1.30" android:valueType="floatType" />
+                <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.30" android:valueTo="1.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
-    <target android:name="A1">
+    <target android:name="bar_2">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="126"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+            <objectAnimator android:duration="240" android:startOffset="100" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar_2_g">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:duration="280" android:startOffset="100" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.12" android:valueTo="1.30" android:valueType="floatType" />
+                <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.30" android:valueTo="1.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
-    <target android:name="B1">
+    <target android:name="bar_3">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="168"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+            <objectAnimator android:duration="240" android:startOffset="180" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar_3_g">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:duration="280" android:startOffset="180" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.12" android:valueTo="1.30" android:valueType="floatType" />
+                <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.30" android:valueTo="1.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
-    <target android:name="C1">
+    <target android:name="bar_4">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="210"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
-            </set>
+            <objectAnimator android:duration="240" android:startOffset="260" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
         </aapt:attr>
     </target>
-    <target android:name="C2">
+    <target android:name="bar_4_g">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="252"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="C3">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="294"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="B3">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator
-                    android:duration="160"
-                    android:startOffset="336"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:propertyName="fillAlpha"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+            <set android:ordering="sequentially">
+                <objectAnimator android:duration="280" android:startOffset="260" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.12" android:valueTo="1.30" android:valueType="floatType" />
+                <objectAnimator android:duration="160" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1.30" android:valueTo="1.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>

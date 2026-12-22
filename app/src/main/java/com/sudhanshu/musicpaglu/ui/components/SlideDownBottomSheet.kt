@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -187,7 +189,9 @@ private fun SlideDownBottomSheetBody(
     // A style of its own decides for itself whether it blurs: the player's
     // Frost holds over an app that is Solid.
     val blurs = style?.let { it != com.sudhanshu.musicpaglu.data.settings.AppStyle.SOLID } ?: !reduceDynamicBlur
-    val useGlass = glass && LocalLiquidGlassEnabled.current && isGlassSupported() && blurs
+    val neoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (neoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val useGlass = !neoBrutalist && glass && LocalLiquidGlassEnabled.current && isGlassSupported() && blurs
     val scrim = BottomSheetDefaults.ScrimColor
     val scope = rememberCoroutineScope()
     val dismiss by rememberUpdatedState(onDismissRequest)
@@ -242,12 +246,35 @@ private fun SlideDownBottomSheetBody(
             }
             .predictiveBackShrink({ backProgress.value }, { backPivotY }),
         sheetState = sheetState,
-        shape = SheetShape,
-        containerColor = if (useGlass) Color.Transparent else containerColor,
+        shape = if (neoBrutalist) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.SheetShape else SheetShape,
+        containerColor = when {
+            nbPalette != null -> nbPalette.canvas
+            useGlass -> Color.Transparent
+            else -> containerColor
+        },
         scrimColor = scrim,
         // On glass the handle and the insets move inside the glass, so the
         // glass runs the sheet's whole height, under the navigation bar too.
-        dragHandle = if (ownChrome) null else dragHandle,
+        dragHandle = when {
+            ownChrome -> null
+            nbPalette != null && dragHandle != null -> {
+                {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp, bottom = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 44.dp, height = 5.dp)
+                                .background(nbPalette.ink.copy(alpha = 0.85f), com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ChipShape),
+                        )
+                    }
+                }
+            }
+            else -> dragHandle
+        },
         contentWindowInsets = if (ownChrome) {
             { WindowInsets(0, 0, 0, 0) }
         } else {

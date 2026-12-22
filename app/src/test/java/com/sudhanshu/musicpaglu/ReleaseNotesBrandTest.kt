@@ -9,16 +9,15 @@ class ReleaseNotesBrandTest {
 
     @Test
     fun `old title line reads Dial`() {
-        assertEquals("Dial 1.4.1\n\n### Replay", dialReleaseNotes("BitChord Dial 1.4.1\n\n### Replay"))
-        assertEquals("# Dial 1.2.0", dialReleaseNotes("# BitChord 1.2.0"))
+        assertEquals("Music Paglu 1.4.1\n\n### Replay", dialReleaseNotes("BitChord Dial 1.4.1\n\n### Replay"))
+        assertEquals("# Music Paglu 1.2.0", dialReleaseNotes("# BitChord 1.2.0"))
     }
 
     @Test
     fun `only the title line is renamed`() {
-        val notes = "Dial 1.5.0\n- instead of the BitChord logo"
-        assertEquals(notes, dialReleaseNotes(notes))
+        assertEquals("Music Paglu 1.5.0\n- instead of the Music Paglu logo", dialReleaseNotes("Dial 1.5.0\n- instead of the BitChord logo"))
         assertEquals(
-            "Dial 1.4.1\n- BitChord Dial mark",
+            "Music Paglu 1.4.1\n- Music Paglu mark",
             dialReleaseNotes("BitChord Dial 1.4.1\n- BitChord Dial mark"),
         )
     }

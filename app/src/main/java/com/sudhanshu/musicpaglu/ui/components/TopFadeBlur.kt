@@ -105,6 +105,21 @@ fun TopFadeBlur(
     // fade is part of the page's look, not one of the glass surfaces Solid
     // flattens. Settings › Performance's "Blur under the top bar" still
     // turns it off.
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(topBarHeight() + 8.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0f to pageColor,
+                        0.72f to pageColor.copy(alpha = 0.96f),
+                        1f to Color.Transparent,
+                    ),
+                ),
+        )
+        return
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()

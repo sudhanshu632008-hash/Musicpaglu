@@ -42,6 +42,10 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sudhanshu.musicpaglu.R
 import com.sudhanshu.musicpaglu.data.settings.QuickThemes
+import com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -141,13 +145,28 @@ fun QuickThemeLockDialog(onDismiss: () -> Unit, onSwap: () -> Unit) {
                 ) { close(onDismiss) },
             contentAlignment = Alignment.Center,
         ) {
+            val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+            val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
             val google = com.sudhanshu.musicpaglu.ui.components.googleTheme()
-            val accent = if (google) {
-                com.sudhanshu.musicpaglu.ui.player.rememberSecondaryAccentTone()
-            } else {
-                com.sudhanshu.musicpaglu.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
+            val accent = when {
+                nbP != null -> nbP.accentYellow
+                google -> com.sudhanshu.musicpaglu.ui.player.rememberSecondaryAccentTone()
+                else -> com.sudhanshu.musicpaglu.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
             }.copy(alpha = 1f)
-            val onAccent = remember(accent) { com.sudhanshu.musicpaglu.ui.player.tonalInk(accent) }
+            val onAccent = if (nbP != null) nbP.onAccentYellow else remember(accent) { com.sudhanshu.musicpaglu.ui.player.tonalInk(accent) }
+            val cardModifier = if (nbP != null) {
+                Modifier.neoBrutalistSurface(
+                    fill = nbP.surface,
+                    borderColor = nbP.border,
+                    shadowColor = nbP.shadow,
+                    borderWidth = NeoBrutalistTokens.BorderHeavy,
+                    shadowOffset = NeoBrutalistTokens.ShadowHero,
+                    cornerRadius = NeoBrutalistTokens.CornerCard,
+                    shape = NeoBrutalistTokens.CardShape,
+                )
+            } else {
+                Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
+            }
             Column(
                 Modifier
                     .widthIn(max = 360.dp)
@@ -159,7 +178,7 @@ fun QuickThemeLockDialog(onDismiss: () -> Unit, onSwap: () -> Unit) {
                         scaleY = s
                         alpha = p.coerceIn(0f, 1f)
                     }
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
+                    .then(cardModifier)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

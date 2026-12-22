@@ -7,7 +7,7 @@ import com.sudhanshu.musicpaglu.ui.components.DialTileStyle
  * app to a preset. A preset only writes the settings it names; everything
  * else (accent colours, Reduce animation, the language...) stays as it is.
  */
-enum class QuickTheme { DEFAULT, APPLE, GOOGLE }
+enum class QuickTheme { DEFAULT, APPLE, GOOGLE, NEO_BRUTALIST }
 
 /** Every setting a Quick Theme writes. */
 data class QuickThemeValues(
@@ -78,6 +78,20 @@ object QuickThemes {
             // The flat colour behind the Material You player: its only background that works.
             playerTheme = PlayerTheme.COLOR,
         )
+        QuickTheme.NEO_BRUTALIST -> QuickThemeValues(
+            themeMode = ThemeMode.SYSTEM,
+            appFont = AppFont.CLASSIC,
+            alloFont = AlloFontSettings.DEFAULT,
+            appStyle = AppStyle.SOLID,
+            ambientBackground = false,
+            ambientFollowsArtwork = true,
+            playerStyle = PlayerStyle.SOLID,
+            progressBar = ProgressBarStyle.PLAIN,
+            miniPlayerShape = MiniPlayerShape.SQUARED,
+            dialTileStyle = DialTileStyle.EDGE,
+            playerLayout = PlayerLayout.YT_MUSIC,
+            playerTheme = PlayerTheme.COLOR,
+        )
     }
 
     /** The settings as they are now, in a preset's terms. */
@@ -115,7 +129,7 @@ object QuickThemes {
      * player) free: Default sets Follow App when picked, and another can be
      * chosen after without leaving it. Apple and Google hold theirs.
      */
-    fun freePlayerStyle(theme: QuickTheme): Boolean = theme == QuickTheme.DEFAULT
+    fun freePlayerStyle(theme: QuickTheme): Boolean = theme == QuickTheme.DEFAULT || theme == QuickTheme.NEO_BRUTALIST
 
     /**
      * Whether [theme] leaves the App Style (glass, frost or solid) free:
@@ -143,7 +157,7 @@ object QuickThemes {
      * when picked, and any other (YouTube Music, Material You) can be chosen
      * after without leaving the theme. Default and Google hold theirs.
      */
-    fun freePlayerLayout(theme: QuickTheme): Boolean = theme == QuickTheme.APPLE
+    fun freePlayerLayout(theme: QuickTheme): Boolean = theme == QuickTheme.APPLE || theme == QuickTheme.NEO_BRUTALIST
 
     /**
      * Whether [theme] leaves the Progress Bar style free: Apple sets its plain
@@ -166,7 +180,7 @@ object QuickThemes {
      * picked, and it can be turned off (for colours of one's own) without
      * leaving the theme. Default and Google hold theirs.
      */
-    fun freeDynamicAccent(theme: QuickTheme): Boolean = theme == QuickTheme.APPLE
+    fun freeDynamicAccent(theme: QuickTheme): Boolean = theme == QuickTheme.APPLE || theme == QuickTheme.NEO_BRUTALIST
 
     /**
      * Whether [theme] leaves the Ambient Background free: Apple sets it off
@@ -211,7 +225,7 @@ object QuickThemes {
      */
     fun startingPlayerThemeFor(theme: QuickTheme): PlayerTheme? = when (theme) {
         QuickTheme.DEFAULT, QuickTheme.APPLE -> PlayerTheme.DEFAULT
-        QuickTheme.GOOGLE -> null
+        QuickTheme.GOOGLE, QuickTheme.NEO_BRUTALIST -> null
     }
 
     /**
@@ -222,10 +236,12 @@ object QuickThemes {
      */
     fun dieStyleFor(theme: QuickTheme): LuckyDieStyle? = when (theme) {
         QuickTheme.DEFAULT, QuickTheme.APPLE -> LuckyDieStyle.CLASSIC
-        QuickTheme.GOOGLE -> null
+        QuickTheme.GOOGLE, QuickTheme.NEO_BRUTALIST -> null
     }
 
     private const val GOOGLE_ROUNDNESS = 100
+    private const val NEO_BRUTALIST_WEIGHT = 60
+    private const val NEO_BRUTALIST_ROUNDNESS = 0
 
     /** The stored pick that means Custom. */
     const val CUSTOM = "CUSTOM"

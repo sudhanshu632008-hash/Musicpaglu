@@ -641,8 +641,14 @@ private fun SongRowContent(
         targetValue = if (isCurrent) activeTint else MaterialTheme.colorScheme.onBackground,
         label = "song row title",
     )
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val activeBackground by animateColorAsState(
-        targetValue = if (isCurrent || selected) activeTint.copy(alpha = 0.14f) else Color.Transparent,
+        targetValue = when {
+            nbP != null && (isCurrent || selected) -> nbP.accentYellow.copy(alpha = 0.28f)
+            isCurrent || selected -> activeTint.copy(alpha = 0.14f)
+            else -> Color.Transparent
+        },
         label = "song row background",
     )
     // A Spotify track still being matched to a YouTube Music song, or one that
@@ -715,8 +721,8 @@ private fun SongRowContent(
                     contentDescription = null,
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(8.dp))
-                        .thumbnailBorder(RoundedCornerShape(8.dp))
+                        .clip(if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ArtShape else RoundedCornerShape(8.dp))
+                        .thumbnailBorder(if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ArtShape else RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentScale = com.sudhanshu.musicpaglu.ui.components.thumbnailContentScale(),
                 )

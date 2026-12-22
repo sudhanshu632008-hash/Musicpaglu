@@ -1,5 +1,9 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Restore
@@ -229,6 +233,7 @@ import com.sudhanshu.musicpaglu.playback.AudioOutputStatus
 import com.sudhanshu.musicpaglu.playback.audio.bitperfect.BitPerfectOutput
 import com.sudhanshu.musicpaglu.data.settings.AutomixPerformanceMode
 import com.sudhanshu.musicpaglu.R
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
 import com.sudhanshu.musicpaglu.ui.components.lightweightLiquidGlass
 import com.sudhanshu.musicpaglu.ui.components.SquareLogo
 import com.sudhanshu.musicpaglu.ui.theme.AccentRed
@@ -643,6 +648,8 @@ fun SettingsScreen(
                         )
                     },
             )
+
+            // User requested clean Settings top without extra quick-access banner/tiles.
 
             SearchableSettingsGroup(search) {
                 val accountTitle = stringResource(R.string.account_integrations)
@@ -1629,16 +1636,33 @@ fun SettingsScreen(
                         placeholder = { Text("Music Paglu") },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    TextButton(
-                        onClick = {
-                            val ok = com.sudhanshu.musicpaglu.data.settings.CustomBranding.pinCustomShortcut(context)
-                            if (!ok) {
-                                Toast.makeText(context, "Home screen shortcut is not supported by this launcher", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text("Add Custom Icon & Name to Home Screen")
+                    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                        val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                        com.sudhanshu.musicpaglu.ui.components.NeoBrutalist3DButton(
+                            text = "Add Custom Icon & Name to Home Screen",
+                            onClick = {
+                                val ok = com.sudhanshu.musicpaglu.data.settings.CustomBranding.pinCustomShortcut(context)
+                                if (!ok) {
+                                    Toast.makeText(context, "Home screen shortcut is not supported by this launcher", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            containerColor = nbP.accentCobalt,
+                            contentColor = nbP.onAccentCobalt,
+                            size = com.sudhanshu.musicpaglu.ui.components.NeoBrutalistButtonSize.SECONDARY,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        TextButton(
+                            onClick = {
+                                val ok = com.sudhanshu.musicpaglu.data.settings.CustomBranding.pinCustomShortcut(context)
+                                if (!ok) {
+                                    Toast.makeText(context, "Home screen shortcut is not supported by this launcher", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Add Custom Icon & Name to Home Screen")
+                        }
                     }
                 }
             }
@@ -3568,39 +3592,80 @@ private fun QualitySheet(
         }
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 
+        val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        if (nbP != null) Spacer(Modifier.height(10.dp))
         // Best first — the option most people want shouldn't be last.
         AudioQuality.entries.reversed().forEach { quality ->
             val chosen = quality == selected
+            val cardShape = RoundedCornerShape(14.dp)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(quality)
-                    }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                modifier = if (nbP != null) {
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 5.dp)
+                        .neoBrutalist3DInteractive(
+                            fill = if (chosen) nbP.accentYellow else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = cardShape,
+                            borderWidth = 2.dp,
+                            shadowOffset = if (chosen) 3.dp else 2.dp,
+                        )
+                        .clickable {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(quality)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 13.dp)
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(quality)
+                        }
+                        .padding(horizontal = 22.dp, vertical = 14.dp)
+                },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val titleColor = if (nbP != null) (if (chosen) nbP.onAccentYellow else nbP.ink) else MaterialTheme.colorScheme.onBackground
+                val subColor = if (nbP != null) (if (chosen) nbP.onAccentYellow.copy(alpha = 0.78f) else nbP.inkMuted) else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = quality.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style = if (nbP != null) MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.ExtraBold) else MaterialTheme.typography.bodyLarge,
+                        color = titleColor,
                     )
                     Text(
                         text = stringResource(R.string.quality_hourly, quality.detail, quality.hourly),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = subColor,
                     )
                 }
                 if (chosen) {
                     Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(R.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (nbP != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(nbP.accentCobalt, CircleShape)
+                                .border(1.5.dp, nbP.border, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = stringResource(R.string.selected),
+                                tint = nbP.onAccentCobalt,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }
@@ -3640,23 +3705,47 @@ private fun AutomixPerformanceSheet(
             }
         }
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+        val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        if (nbP != null) Spacer(Modifier.height(10.dp))
         AutomixPerformanceMode.entries.forEach { mode ->
             val chosen = mode == selected
+            val cardShape = RoundedCornerShape(14.dp)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelect(mode)
-                    }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                modifier = if (nbP != null) {
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 5.dp)
+                        .neoBrutalist3DInteractive(
+                            fill = if (chosen) nbP.accentYellow else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = cardShape,
+                            borderWidth = 2.dp,
+                            shadowOffset = if (chosen) 3.dp else 2.dp,
+                        )
+                        .clickable {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(mode)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 13.dp)
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(mode)
+                        }
+                        .padding(horizontal = 22.dp, vertical = 14.dp)
+                },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val titleColor = if (nbP != null) (if (chosen) nbP.onAccentYellow else nbP.ink) else MaterialTheme.colorScheme.onBackground
+                val subColor = if (nbP != null) (if (chosen) nbP.onAccentYellow.copy(alpha = 0.78f) else nbP.inkMuted) else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = mode.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style = if (nbP != null) MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.ExtraBold) else MaterialTheme.typography.bodyLarge,
+                        color = titleColor,
                     )
                     Text(
                         text = stringResource(
@@ -3667,17 +3756,34 @@ private fun AutomixPerformanceSheet(
                             },
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = subColor,
                     )
                 }
                 if (chosen) {
                     Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(R.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (nbP != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(nbP.accentCobalt, CircleShape)
+                                .border(1.5.dp, nbP.border, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = stringResource(R.string.selected),
+                                tint = nbP.onAccentCobalt,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }
@@ -3824,43 +3930,90 @@ private fun BitPerfectModeSheet(
             }
         }
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+        val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+        val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        if (nb) Spacer(Modifier.height(10.dp))
         BitPerfectMode.entries.forEach { mode ->
             val chosen = mode == selected
             val supported = mode.isSupported
+            val nbRowShape = RoundedCornerShape(14.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (nbP != null) {
+                            Modifier
+                                .padding(horizontal = 16.dp, vertical = 5.dp)
+                                .neoBrutalist3DInteractive(
+                                    fill = if (chosen) nbP.accentYellow else nbP.surface,
+                                    borderColor = nbP.border,
+                                    shadowColor = nbP.shadow,
+                                    shape = nbRowShape,
+                                    borderWidth = 2.dp,
+                                    shadowOffset = if (chosen) 3.dp else 0.dp,
+                                    enabled = supported,
+                                )
+                        } else {
+                            Modifier
+                        }
+                    )
                     .clickable(enabled = supported) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelect(mode)
                     }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                    .padding(horizontal = if (nb) 16.dp else 22.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = mode.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (supported) {
-                            MaterialTheme.colorScheme.onBackground
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = if (nb && chosen) FontWeight.Bold else MaterialTheme.typography.bodyLarge.fontWeight,
+                        ),
+                        color = when {
+                            nbP != null && chosen -> nbP.onAccentYellow
+                            nbP != null && supported -> nbP.ink
+                            nbP != null -> nbP.inkMuted
+                            supported -> MaterialTheme.colorScheme.onBackground
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
                     Text(
                         text = mode.description(),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = when {
+                            nbP != null && chosen -> nbP.onAccentYellow.copy(alpha = 0.78f)
+                            nbP != null -> nbP.inkMuted
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
                 if (chosen) {
                     Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(R.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (nbP != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(nbP.accentCobalt, CircleShape)
+                                .border(1.5.dp, nbP.border, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = stringResource(R.string.selected),
+                                tint = nbP.onAccentCobalt,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }
@@ -4344,38 +4497,86 @@ private fun DownloadQualitySheet(
 
         // Best first, matching [QualitySheet] — and here the best rung is also
         // the default, so the checkmark starts where the eye does.
+        val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+        val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        if (nb) Spacer(Modifier.height(10.dp))
         DownloadQuality.entries.reversed().forEach { quality ->
             val chosen = quality == selected
+            val nbRowShape = RoundedCornerShape(14.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (nbP != null) {
+                            Modifier
+                                .padding(horizontal = 16.dp, vertical = 5.dp)
+                                .neoBrutalist3DInteractive(
+                                    fill = if (chosen) nbP.accentYellow else nbP.surface,
+                                    borderColor = nbP.border,
+                                    shadowColor = nbP.shadow,
+                                    shape = nbRowShape,
+                                    borderWidth = 2.dp,
+                                    shadowOffset = if (chosen) 3.dp else 0.dp,
+                                )
+                        } else {
+                            Modifier
+                        }
+                    )
                     .clickable {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelect(quality)
                     }
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                    .padding(horizontal = if (nb) 16.dp else 22.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = quality.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = if (nb && chosen) FontWeight.Bold else MaterialTheme.typography.bodyLarge.fontWeight,
+                        ),
+                        color = when {
+                            nbP != null && chosen -> nbP.onAccentYellow
+                            nbP != null -> nbP.ink
+                            else -> MaterialTheme.colorScheme.onBackground
+                        },
                     )
                     Text(
                         text = stringResource(R.string.quality_per_track, quality.detail, quality.perTrack),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = when {
+                            nbP != null && chosen -> nbP.onAccentYellow.copy(alpha = 0.78f)
+                            nbP != null -> nbP.inkMuted
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
                 if (chosen) {
                     Spacer(Modifier.width(12.dp))
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = stringResource(R.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (nbP != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(nbP.accentCobalt, CircleShape)
+                                .border(1.5.dp, nbP.border, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = stringResource(R.string.selected),
+                                tint = nbP.onAccentCobalt,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }
@@ -4443,41 +4644,383 @@ private fun ListenTogetherRow(title: String, party: ListenTogether.State, onClic
     )
 }
 
-/** The main page's list of categories: a glyph and a name each, and a chevron into it. */
+private fun SettingsCategory.shortSubtitle(): String = when (this) {
+    SettingsCategory.DOWNLOADS -> "Offline tracks, quality & download paths"
+    SettingsCategory.PLAYBACK -> "Gapless, crossfade, speed & audio focus"
+    SettingsCategory.SPONSORBLOCK -> "Auto-skip intros, outros & non-music segments"
+    SettingsCategory.PLAYER -> "Player layouts, lyrics, controls & mini player"
+    SettingsCategory.APPEARANCE -> "Quick themes, colors, fonts & app icon"
+    SettingsCategory.LAYOUT -> "Navigation, shelves & home screen structure"
+    SettingsCategory.PERFORMANCE -> "Smoothness, blur quality & animations"
+    SettingsCategory.LOCAL_MUSIC -> "Device folders, scans & local library"
+    SettingsCategory.STORAGE -> "Audio, artwork & metadata cache limits"
+    SettingsCategory.YOUR_DATA -> "Cloud sync, backups & listening history"
+    SettingsCategory.WIDGET -> "Home screen widget layout & style"
+    SettingsCategory.MISCELLANEOUS -> "Shortcuts, extras & general tweaks"
+    SettingsCategory.LANGUAGE -> "App language & content region"
+    SettingsCategory.ADVANCED -> "Developer diagnostics & experimental flags"
+}
+
+/** Branded Music Paglu header card at the top of Settings with live animated P-waveform mark. */
+@Composable
+private fun MusicPagluSettingsBrandHeader(onOpenSection: (SettingsCategory) -> Unit = {}) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val cardShape = if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else GroupShape
+    Spacer(Modifier.height(14.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET)
+            .then(
+                if (nbP != null) {
+                    with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                        Modifier.neoBrutalistSurface(
+                            fill = nbP.accentYellow,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            borderWidth = BorderStandard,
+                            shadowOffset = ShadowStandard,
+                            cornerRadius = CornerCard,
+                        )
+                    }
+                } else {
+                    Modifier
+                        .clip(cardShape)
+                        .background(frostedSurfaceColor(MaterialTheme.colorScheme.surfaceVariant))
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                            cardShape,
+                        )
+                },
+            )
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .then(
+                    if (nbP != null) {
+                        with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                            Modifier.neoBrutalistSurface(
+                                fill = nbP.surface,
+                                borderColor = nbP.border,
+                                shadowColor = nbP.shadow,
+                                borderWidth = BorderThin,
+                                shadowOffset = ShadowCompact,
+                                cornerRadius = CornerSharp,
+                            )
+                        }
+                    } else {
+                        Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                    },
+                )
+                .padding(8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            SquareLogo(
+                color = nbP?.ink ?: MaterialTheme.colorScheme.primary,
+                ambientPulse = false,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Music Paglu",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Black,
+                ),
+                color = nbP?.onAccentYellow ?: MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (nb) "Neo-Brutalist Theme • Beta" else "Personalize playback, look & audio",
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontWeight = if (nb) FontWeight.Bold else FontWeight.Normal,
+                ),
+                color = nbP?.onAccentYellow?.copy(alpha = 0.78f)
+                    ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsQuickTile(
+            title = "Themes & Look",
+            subtitle = "Quick Themes & colors",
+            icon = Icons.Rounded.Palette,
+            accent = nbP?.accentCobalt ?: Color(0xFF3155E7),
+            onClick = { onOpenSection(SettingsCategory.APPEARANCE) },
+            modifier = Modifier.weight(1f),
+        )
+        SettingsQuickTile(
+            title = "Player & Lyrics",
+            subtitle = "Layouts & controls",
+            icon = Icons.Rounded.Album,
+            accent = nbP?.accentCoral ?: Color(0xFFFF705F),
+            onClick = { onOpenSection(SettingsCategory.PLAYER) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun SettingsQuickTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val tileShape = RoundedCornerShape(16.dp)
+    val contentOnAccent = com.sudhanshu.musicpaglu.ui.theme.brutalContentOn(accent)
+    Column(
+        modifier = modifier
+            .then(
+                if (nbP != null) {
+                    Modifier.neoBrutalist3DInteractive(
+                        fill = accent,
+                        borderColor = nbP.border,
+                        shadowColor = nbP.shadow,
+                        shape = tileShape,
+                        borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                        shadowOffset = 3.5.dp,
+                    )
+                } else {
+                    Modifier
+                        .clip(tileShape)
+                        .background(accent.copy(alpha = 0.14f))
+                        .border(1.dp, accent.copy(alpha = 0.28f), tileShape)
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (nbP != null) nbP.surface else accent.copy(alpha = 0.22f))
+                .then(
+                    if (nbP != null) {
+                        Modifier.border(1.5.dp, nbP.border, RoundedCornerShape(10.dp))
+                    } else {
+                        Modifier
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (nbP != null) nbP.ink else accent,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = if (nbP != null) contentOnAccent else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (nbP != null) contentOnAccent.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private data class SettingsCategorySection(
+    val title: String,
+    val items: List<SettingsCategory>,
+)
+
+private val SETTINGS_SECTIONS = listOf(
+    SettingsCategorySection(
+        title = "Look & Interface",
+        items = listOf(
+            SettingsCategory.APPEARANCE,
+            SettingsCategory.PLAYER,
+            SettingsCategory.LAYOUT,
+            SettingsCategory.WIDGET,
+        ),
+    ),
+    SettingsCategorySection(
+        title = "Listening & Playback",
+        items = listOf(
+            SettingsCategory.PLAYBACK,
+            SettingsCategory.DOWNLOADS,
+            SettingsCategory.SPONSORBLOCK,
+            SettingsCategory.YOUR_DATA, // slot where Listen Together renders
+        ),
+    ),
+    SettingsCategorySection(
+        title = "Library & Storage",
+        items = listOf(
+            SettingsCategory.LOCAL_MUSIC,
+            SettingsCategory.STORAGE,
+        ),
+    ),
+    SettingsCategorySection(
+        title = "App & System",
+        items = listOf(
+            SettingsCategory.PERFORMANCE,
+            SettingsCategory.LANGUAGE,
+            SettingsCategory.MISCELLANEOUS,
+            SettingsCategory.ADVANCED,
+        ),
+    ),
+)
+
+private fun SettingsCategory.modernAccentColor(): Color = when (this) {
+    SettingsCategory.APPEARANCE -> Color(0xFF3155E7)
+    SettingsCategory.PLAYER -> Color(0xFFFF705F)
+    SettingsCategory.LAYOUT -> Color(0xFFF5A623)
+    SettingsCategory.WIDGET -> Color(0xFF8B5CF6)
+    SettingsCategory.PLAYBACK -> Color(0xFF10B981)
+    SettingsCategory.DOWNLOADS -> Color(0xFF0EA5E9)
+    SettingsCategory.SPONSORBLOCK -> Color(0xFFEF4444)
+    SettingsCategory.LOCAL_MUSIC -> Color(0xFFEC4899)
+    SettingsCategory.STORAGE -> Color(0xFF14B8A6)
+    SettingsCategory.PERFORMANCE -> Color(0xFFF97316)
+    SettingsCategory.LANGUAGE -> Color(0xFF6366F1)
+    SettingsCategory.MISCELLANEOUS -> Color(0xFF64748B)
+    SettingsCategory.ADVANCED -> Color(0xFF475569)
+    SettingsCategory.YOUR_DATA -> Color(0xFF3B82F6)
+}
+
+/** The main page's modern category hub: 4 grouped sections with distinct color badges & subtitles. */
 @Composable
 private fun SettingsCategoryList(
     onOpen: (SettingsCategory) -> Unit,
     selected: SettingsCategory? = null,
     listenTogether: @Composable () -> Unit = {},
 ) {
-    SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
-            if (category == SettingsCategory.YOUR_DATA) {
-                listenTogether()
-                return@forEachIndexed
-            }
-            // The category open beside the list, in two panes, is marked.
-            val mark by androidx.compose.animation.animateColorAsState(
-                targetValue = if (category == selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                } else {
-                    Color.Transparent
-                },
-                label = "settingsCategoryMark",
-            )
-            Box(Modifier.background(mark)) {
-                SettingsRow(
-                    icon = category.icon,
-                    title = stringResource(category.title),
-                    onClick = { onOpen(category) },
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+
+    SETTINGS_SECTIONS.forEach { section ->
+        SettingsGroup(header = section.title) {
+            section.items.forEachIndexed { index, category ->
+                if (index > 0) RowDivider()
+                if (category == SettingsCategory.YOUR_DATA) {
+                    listenTogether()
+                    return@forEachIndexed
+                }
+                val isSelected = category == selected
+                val mark by androidx.compose.animation.animateColorAsState(
+                    targetValue = when {
+                        isSelected && nbP != null -> nbP.accentYellow.copy(alpha = 0.28f)
+                        isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                        else -> Color.Transparent
+                    },
+                    label = "settingsCategoryMark",
                 )
+                val accent = category.modernAccentColor()
+                val badgeBg = when {
+                    nbP != null -> when (category) {
+                        SettingsCategory.APPEARANCE, SettingsCategory.LANGUAGE -> nbP.accentCobalt
+                        SettingsCategory.PLAYER, SettingsCategory.SPONSORBLOCK -> nbP.accentCoral
+                        SettingsCategory.LAYOUT, SettingsCategory.WIDGET -> nbP.accentYellow
+                        SettingsCategory.PLAYBACK, SettingsCategory.DOWNLOADS, SettingsCategory.LOCAL_MUSIC -> nbP.accentGreen
+                        else -> nbP.surfaceMuted
+                    }
+                    else -> accent.copy(alpha = if (isSelected) 0.24f else 0.15f)
+                }
+                val badgeTint = when {
+                    nbP != null -> com.sudhanshu.musicpaglu.ui.theme.brutalContentOn(badgeBg)
+                    else -> accent
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(mark)
+                        .clickable { onOpen(category) }
+                        .padding(horizontal = ROW_INSET, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .then(
+                                if (nbP != null) {
+                                    with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                                        Modifier.neoBrutalistSurface(
+                                            fill = badgeBg,
+                                            borderColor = nbP.border,
+                                            shadowColor = nbP.shadow,
+                                            borderWidth = BorderThin,
+                                            shadowOffset = ShadowCompact,
+                                            cornerRadius = CornerSharp,
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(badgeBg)
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = category.icon,
+                            contentDescription = null,
+                            tint = badgeTint,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(category.title),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (nb) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            ),
+                            color = nbP?.ink ?: MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = category.shortSubtitle(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = nbP?.inkMuted ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = (nbP?.ink ?: MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = if (nb) 0.8f else 0.55f),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
 }
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GroupShape = RoundedCornerShape(18.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 22.dp
@@ -4610,6 +5153,8 @@ internal fun SettingsGroup(
     headerBadge: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val isNeoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (isNeoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     if (header != null) {
         androidx.compose.foundation.layout.Row(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
@@ -4620,10 +5165,22 @@ internal fun SettingsGroup(
                 bottom = 8.dp,
             ),
         ) {
+            if (nbPalette != null) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 4.dp, height = 14.dp)
+                        .background(nbPalette.primary)
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
                 text = header.uppercase(Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = if (nbPalette != null) {
+                    MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                } else {
+                    MaterialTheme.typography.labelSmall
+                },
+                color = nbPalette?.ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (headerBadge != null) {
                 Spacer(Modifier.width(8.dp))
@@ -4637,8 +5194,24 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
-            .background(frostedSurfaceColor(MaterialTheme.colorScheme.surfaceVariant)),
+            .then(
+                if (nbPalette != null) {
+                    with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+                        Modifier.neoBrutalistSurface(
+                            fill = nbPalette.surface,
+                            borderColor = nbPalette.border,
+                            shadowColor = nbPalette.shadow,
+                            borderWidth = BorderStandard,
+                            shadowOffset = ShadowStandard,
+                            cornerRadius = CornerCard,
+                        )
+                    }
+                } else {
+                    Modifier
+                        .clip(GroupShape)
+                        .background(frostedSurfaceColor(MaterialTheme.colorScheme.surfaceVariant))
+                },
+            ),
     ) {
         content()
     }
@@ -4662,7 +5235,17 @@ internal fun SettingsGroup(
  * lose it together.
  */
 @Composable
-internal fun RowDivider() = Unit
+internal fun RowDivider() {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(p.border.copy(alpha = 0.28f)),
+        )
+    }
+}
 
 /**
  * The standard row: glyph, title, optional subtitle, and on the right either
@@ -4692,37 +5275,96 @@ internal fun SettingsRow(
     /** Drawn after the title on its line, such as the account plan's [PlanBadge]. */
     titleBadge: (@Composable () -> Unit)? = null,
 ) {
-    val ink = if (danger) destructiveRed() else MaterialTheme.colorScheme.onBackground
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val ink = when {
+        danger -> destructiveRed()
+        nbP != null -> nbP.ink
+        else -> MaterialTheme.colorScheme.onBackground
+    }
+    val hasIcon = iconPainter != null || icon != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 56.dp)
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconPainter != null) {
-            Icon(
-                painter = iconPainter,
-                contentDescription = null,
-                tint = if (iconPainterTinted) ink else Color.Unspecified,
-                modifier = Modifier.size(ICON_SIZE),
-            )
-        } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = ink,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+        if (hasIcon) {
+            val badgeShape = RoundedCornerShape(10.dp)
+            val colorSlot = (title.hashCode() and 0x7FFFFFFF) % 4
+            val badgeBg = when {
+                danger -> if (nbP != null) nbP.accentRed else destructiveRed().copy(alpha = 0.14f)
+                nbP != null -> when (colorSlot) {
+                    0 -> nbP.accentCobalt
+                    1 -> nbP.accentYellow
+                    2 -> nbP.accentCoral
+                    else -> nbP.accentGreen
+                }
+                else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.11f)
+            }
+            val iconTint = when {
+                danger -> if (nbP != null) nbP.onAccentRed else destructiveRed()
+                nbP != null -> when (colorSlot) {
+                    0 -> nbP.onAccentCobalt
+                    1 -> nbP.onAccentYellow
+                    2 -> nbP.onAccentCoral
+                    else -> nbP.onAccentGreen
+                }
+                else -> MaterialTheme.colorScheme.primary
+            }
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .then(
+                        if (nbP != null) {
+                            Modifier.neoBrutalistShadow(
+                                offset = 2.dp,
+                                color = nbP.shadow,
+                                shape = badgeShape,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clip(badgeShape)
+                    .background(badgeBg, badgeShape)
+                    .then(
+                        if (nbP != null) {
+                            Modifier.border(1.5.dp, nbP.border, badgeShape)
+                        } else {
+                            Modifier
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (iconPainter != null) {
+                    Icon(
+                        painter = iconPainter,
+                        contentDescription = null,
+                        tint = if (iconPainterTinted) iconTint else Color.Unspecified,
+                        modifier = Modifier.size(19.dp),
+                    )
+                } else if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(13.dp))
         }
-        Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (nb) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    ),
                     color = ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -4741,8 +5383,8 @@ internal fun SettingsRow(
             } else if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = nbP?.inkMuted ?: MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 5,
                 )
             }
@@ -4752,13 +5394,44 @@ internal fun SettingsRow(
             trailing()
         } else if (value != null || onClick != null) {
             if (value != null) {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-                Spacer(Modifier.width(4.dp))
+                val pillShape = RoundedCornerShape(percent = 50)
+                Box(
+                    modifier = Modifier
+                        .then(
+                            if (nbP != null) {
+                                Modifier.neoBrutalistShadow(
+                                    offset = 2.dp,
+                                    color = nbP.shadow,
+                                    shape = pillShape,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clip(pillShape)
+                        .background(
+                            if (nbP != null) nbP.accentYellow else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                            pillShape,
+                        )
+                        .then(
+                            if (nbP != null) {
+                                Modifier.border(1.5.dp, nbP.border, pillShape)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = if (nb) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        ),
+                        color = nbP?.onAccentYellow ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.width(6.dp))
             }
             Chevron()
         }

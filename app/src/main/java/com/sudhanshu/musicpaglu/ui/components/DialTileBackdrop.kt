@@ -8,5 +8,6 @@ import androidx.compose.ui.Modifier
 /** The colour behind the pages, drawn under them: the ambient blobs. */
 @Composable
 fun DialTileBackdropLayer(blobs: AmbientBlobs?) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) return
     Box(Modifier.fillMaxSize().ambientBlobs(blobs))
 }

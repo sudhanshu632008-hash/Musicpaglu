@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -8,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -290,13 +293,31 @@ fun NavMoreMenu(
     BackHandler(enabled = visible, onBack = onDismiss)
 
     val google = googleTheme()
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val scheme = MaterialTheme.colorScheme
     val accent = LocalNowPlayingTint.current ?: scheme.primary
     val dark = scheme.background.luminance() < 0.5f
-    val pillFill = if (google) m3SecondaryContainer(accent, dark) else null
-    val pillInk = pillFill?.let { tonalInk(it) } ?: popupContentColor()
-    val closeFill = if (google) accent else null
-    val closeInk = closeFill?.let { tonalInk(it) } ?: popupContentColor()
+    val pillFill = when {
+        nbP != null -> nbP.surface
+        google -> m3SecondaryContainer(accent, dark)
+        else -> null
+    }
+    val pillInk = when {
+        nbP != null -> nbP.ink
+        pillFill != null -> tonalInk(pillFill)
+        else -> popupContentColor()
+    }
+    val closeFill = when {
+        nbP != null -> nbP.accentCoral
+        google -> accent
+        else -> null
+    }
+    val closeInk = when {
+        nbP != null -> nbP.onAccentCoral
+        closeFill != null -> tonalInk(closeFill)
+        else -> popupContentColor()
+    }
     val pillShape = RoundedCornerShape(percent = 50)
     val anchor = NavSearchAnchor.bounds
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -409,8 +430,20 @@ fun NavMoreMenu(
                                 scaleY = 0.7f + 0.3f * progress.value
                             }
                         }
-                        .clip(CircleShape)
-                        .then(if (closeFill != null) Modifier.background(closeFill) else Modifier.popupSurface(CircleShape, hazeState))
+                        .then(
+                            when {
+                                nbP != null -> Modifier.neoBrutalist3DInteractive(
+                                    fill = nbP.accentCoral,
+                                    borderColor = nbP.border,
+                                    shadowColor = nbP.shadow,
+                                    shape = CircleShape,
+                                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                    shadowOffset = 3.dp,
+                                )
+                                closeFill != null -> Modifier.clip(CircleShape).background(closeFill)
+                                else -> Modifier.clip(CircleShape).popupSurface(CircleShape, hazeState)
+                            },
+                        )
                         .clickable(enabled = visible, role = Role.Button, onClick = onDismiss),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -484,18 +517,62 @@ private fun NavMorePill(
                 }
             }
             .height(NAV_MORE_ITEM_HEIGHT)
-            .clip(shape)
-            .then(if (fill != null) Modifier.background(fill) else Modifier.popupSurface(shape, hazeState))
+            .then(
+                if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                    val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                    Modifier.neoBrutalist3DInteractive(
+                        fill = nbP.surface,
+                        borderColor = nbP.border,
+                        shadowColor = nbP.shadow,
+                        shape = shape,
+                        borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                        shadowOffset = 3.5.dp,
+                    )
+                } else if (fill != null) {
+                    Modifier.clip(shape).background(fill)
+                } else {
+                    Modifier.clip(shape).popupSurface(shape, hazeState)
+                },
+            )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(start = 20.dp, end = 24.dp),
+            .padding(start = 16.dp, end = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
+        val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        if (nbP != null) {
+            val slot = (label.hashCode() and 0x7FFFFFFF) % 4
+            val badgeBg = when (slot) {
+                0 -> nbP.accentCobalt
+                1 -> nbP.accentYellow
+                2 -> nbP.accentCoral
+                else -> nbP.accentGreen
+            }
+            val badgeFg = when (slot) {
+                0 -> nbP.onAccentCobalt
+                1 -> nbP.onAccentYellow
+                2 -> nbP.onAccentCoral
+                else -> nbP.onAccentGreen
+            }
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(badgeBg, CircleShape)
+                    .border(1.5.dp, nbP.border, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = badgeFg, modifier = Modifier.size(18.dp))
+            }
+        } else {
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp))
+        }
         Spacer(Modifier.width(12.dp))
         Text(
             label,
-            color = ink,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+            color = nbP?.ink ?: ink,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = if (nbP != null) FontWeight.ExtraBold else FontWeight.Medium,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

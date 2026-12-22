@@ -1,5 +1,9 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
+
 import com.sudhanshu.musicpaglu.ui.components.cardPress
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -265,76 +269,107 @@ fun LibraryHomeScreen(
                         browseId = OfflinePlaylists.PREFIX + OfflinePlaylists.LIKED_ID,
                     )
                 }
+                val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+                val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-                        .then(press.gestureModifier)
-                        .graphicsLayer { press.applyTo(this) }
-                        .clip(likedShape)
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFFE91E63).copy(alpha = 0.24f),
-                                    Color(0xFF7C4DFF).copy(alpha = 0.20f),
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                ),
-                            ),
+                        .then(
+                            if (nbP != null) {
+                                Modifier.neoBrutalist3DInteractive(
+                                    fill = nbP.accentCoral,
+                                    borderColor = nbP.border,
+                                    shadowColor = nbP.shadow,
+                                    shape = likedShape,
+                                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                    shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                                )
+                            } else {
+                                Modifier
+                                    .then(press.gestureModifier)
+                                    .graphicsLayer { press.applyTo(this) }
+                                    .clip(likedShape)
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color(0xFFE91E63).copy(alpha = 0.24f),
+                                                Color(0xFF7C4DFF).copy(alpha = 0.20f),
+                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                            ),
+                                        ),
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        brush = Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color(0xFFFF6090).copy(alpha = 0.55f),
+                                                Color(0xFFB388FF).copy(alpha = 0.35f),
+                                            ),
+                                        ),
+                                        shape = likedShape,
+                                    )
+                                    .then(press.glowModifier(glow))
+                            },
                         )
-                        .border(
-                            width = 1.dp,
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFFFF6090).copy(alpha = 0.55f),
-                                    Color(0xFFB388FF).copy(alpha = 0.35f),
-                                ),
-                            ),
-                            shape = likedShape,
-                        )
-                        .then(press.glowModifier(glow))
                         .clickable { onLinkClick(likedBrowseItem) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
+                    val heartShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(Color(0xFFFF2A7F), Color(0xFF7B2FF7)),
-                                ),
+                            .size(46.dp)
+                            .clip(heartShape)
+                            .then(
+                                if (nbP != null) {
+                                    Modifier
+                                        .background(nbP.surface, heartShape)
+                                        .border(2.dp, nbP.border, heartShape)
+                                } else {
+                                    Modifier.background(
+                                        Brush.linearGradient(
+                                            colors = listOf(Color(0xFFFF2A7F), Color(0xFF7B2FF7)),
+                                        ),
+                                    )
+                                },
                             ),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Favorite,
                             contentDescription = "Liked Songs",
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp),
+                            tint = if (nbP != null) nbP.accentCoral else Color.White,
+                            modifier = Modifier.size(25.dp),
                         )
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Liked Songs",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            style = if (nbP != null) {
+                                MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                            } else {
+                                MaterialTheme.typography.titleMedium
+                            },
+                            color = nbP?.onAccentCoral ?: MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                         )
                         Text(
                             text = if (likedCount == 0) "Tap ♥ on any song to save here"
                                 else if (likedCount == 1) "1 liked song"
                                 else "$likedCount liked songs",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = if (nbP != null) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                            ),
+                            color = nbP?.onAccentCoral?.copy(alpha = 0.82f) ?: MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
                     }
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = nbP?.onAccentCoral ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -734,6 +769,89 @@ private val MENU_ICON_GAP = 16.dp
 @Composable
 private fun LibraryMenuRows(rows: List<MenuRow>, accent: Color) {
     val haptics = com.sudhanshu.musicpaglu.ui.haptics.rememberHaptics()
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    if (nbP != null) {
+        val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+        val badgeFills = listOf(nbP.accentCobalt, nbP.accentCoral, nbP.accentYellow, nbP.accentGreen)
+        val badgeInks = listOf(nbP.onAccentCobalt, nbP.onAccentCoral, nbP.onAccentYellow, nbP.onAccentGreen)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = PAGE_GUTTER, vertical = 6.dp)
+                .neoBrutalistSurface(
+                    fill = nbP.surface,
+                    borderColor = nbP.border,
+                    shadowColor = nbP.shadow,
+                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                    shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                    shape = cardShape,
+                ),
+        ) {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(nbP.border.copy(alpha = 0.25f)),
+                    )
+                }
+                val badgeShape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+                val fill = badgeFills[index % badgeFills.size]
+                val tint = badgeInks[index % badgeInks.size]
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 58.dp)
+                        .clickable {
+                            haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Tap)
+                            row.onClick()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .neoBrutalistShadow(
+                                offset = 2.dp,
+                                color = nbP.shadow,
+                                shape = badgeShape,
+                            )
+                            .clip(badgeShape)
+                            .background(fill, badgeShape)
+                            .border(1.5.dp, nbP.border, badgeShape),
+                    ) {
+                        Icon(
+                            imageVector = row.icon,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        text = row.title,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                        color = nbP.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = BitChordIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = nbP.ink,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        return
+    }
     Column(Modifier.padding(top = 4.dp, bottom = 18.dp)) {
         rows.forEachIndexed { index, row ->
             Row(

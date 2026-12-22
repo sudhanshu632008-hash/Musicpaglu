@@ -61,7 +61,7 @@ fun ArtworkBackdrop(
     artPx: Int = CARD_ART_PX,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val canBlur = !reduceDynamicBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val canBlur = !reduceDynamicBlur && !com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     Box(modifier.background(palette.background)) {
         if (canBlur && imageUrl != null) {

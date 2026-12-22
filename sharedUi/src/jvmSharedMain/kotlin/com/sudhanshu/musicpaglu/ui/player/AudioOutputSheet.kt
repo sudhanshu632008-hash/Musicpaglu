@@ -1,6 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -160,6 +161,7 @@ private fun AudioPipelineRow(onClick: (Offset?) -> Unit) {
             .onGloballyPositioned { rowCenter = it.boundsInWindow().center }
             .clip(ROW_SHAPE)
             .background(c.row)
+            .then(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier.border(2.dp, com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().border, ROW_SHAPE) else Modifier)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -226,6 +228,7 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(ROW_SHAPE)
             .background(if (casting) c.rowActive else c.row)
+            .then(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier.border(2.dp, com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().border, ROW_SHAPE) else Modifier)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -401,6 +404,7 @@ private fun VolumeRow(routeKey: Any) {
             .fillMaxWidth()
             .clip(ROW_SHAPE)
             .background(c.row)
+            .then(if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier.border(2.dp, com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().border, ROW_SHAPE) else Modifier)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

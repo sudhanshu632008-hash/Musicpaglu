@@ -10769,7 +10769,7 @@ class PlaybackService : MediaLibraryService() {
         const val FAR_BUFFER_MS = 15 * 60 * 1000
 
         /** ~6 minutes at 160kbps: a whole track, for all but the longest. */
-        const val FAR_BUFFER_BYTES = 8 * 1024 * 1024
+        const val FAR_BUFFER_BYTES = 16 * 1024 * 1024
 
         /**
          * A short nudge backwards, and no more: this shares the byte ceiling
@@ -10778,10 +10778,10 @@ class PlaybackService : MediaLibraryService() {
         const val BACK_BUFFER_MS = 30 * 1000
 
         /** Enough to cover the decoder's own latency, not seconds of dead air. */
-        const val START_PLAYBACK_MS = 250
+        const val START_PLAYBACK_MS = 200
 
         /** More room after a stall than at the start — see the load control. */
-        const val RESUME_PLAYBACK_MS = 900
+        const val RESUME_PLAYBACK_MS = 750
 
         /**
          * Outer cap on stream resolution. Individual client calls and probes

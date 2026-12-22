@@ -129,7 +129,9 @@ internal fun SegmentedControl(
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && com.sudhanshu.musicpaglu.ui.components.extraGlassLayers()
     // Solid: the track and the thumb are each one flat colour, no sheen, rim or shadow.
     // The Apple theme's selectors are flat too, as the Google theme's are.
-    val solid = appStyle() == AppStyle.SOLID || com.sudhanshu.musicpaglu.ui.components.appleTheme()
+    val neoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (neoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val solid = appStyle() == AppStyle.SOLID || com.sudhanshu.musicpaglu.ui.components.appleTheme() || neoBrutalist
 
     val count = options.size
     // Nothing is marked when the choice is not one of the options.
@@ -204,7 +206,9 @@ internal fun SegmentedControl(
     // The Google theme's thumb: the second accent (the song's, or the theme's),
     // easing with the page's colours, its label in the ink that reads on it.
     val googleFill = com.sudhanshu.musicpaglu.ui.components.googleSecondAccent()
-    val chosenInk = googleFill?.let { remember(it) { com.sudhanshu.musicpaglu.ui.player.tonalInk(it) } } ?: Color.Black.copy(alpha = 0.87f)
+    val chosenInk = nbPalette?.onAccentYellow
+        ?: googleFill?.let { remember(it) { com.sudhanshu.musicpaglu.ui.player.tonalInk(it) } }
+        ?: Color.Black.copy(alpha = 0.87f)
 
     // Not clipped: the lifted thumb stands past the track's edges.
     Box(modifier.fillMaxWidth()) {
@@ -214,13 +218,35 @@ internal fun SegmentedControl(
             Modifier
                 .matchParentSize()
                 .then(
-                    if (glass && !solid) {
-                        Modifier.lightweightLiquidGlass(
+                    when {
+                        nbPalette != null -> Modifier
+                            .drawBehind {
+                                val shift = 2.5.dp.toPx()
+                                val r = CornerRadius(size.height / 2f)
+                                drawRoundRect(
+                                    color = nbPalette.shadow,
+                                    topLeft = Offset(shift, shift),
+                                    size = size,
+                                    cornerRadius = r,
+                                )
+                                drawRoundRect(
+                                    color = nbPalette.surfaceMuted,
+                                    cornerRadius = r,
+                                )
+                                val stroke = 2.dp.toPx()
+                                drawRoundRect(
+                                    color = nbPalette.border,
+                                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                                    size = Size(size.width - stroke, size.height - stroke),
+                                    cornerRadius = CornerRadius((size.height - stroke) / 2f),
+                                    style = Stroke(stroke),
+                                )
+                            }
+                        glass && !solid -> Modifier.lightweightLiquidGlass(
                             shape = TrackShape,
                             fallbackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                         )
-                    } else {
-                        Modifier.frostedGlassFill(frostedTrackTint(dark, glassDensity), TrackShape, dark, solid)
+                        else -> Modifier.frostedGlassFill(frostedTrackTint(dark, glassDensity), TrackShape, dark, solid)
                     },
                 ),
         )
@@ -236,6 +262,19 @@ internal fun SegmentedControl(
                     )
                     .then(if (solid) Modifier else thumbShadow)
                     .drawBehind {
+                        if (nbPalette != null) {
+                            val r = CornerRadius(size.height / 2f)
+                            val stroke = 1.5.dp.toPx()
+                            drawRoundRect(color = nbPalette.accentYellow, cornerRadius = r)
+                            drawRoundRect(
+                                color = nbPalette.border,
+                                topLeft = Offset(stroke / 2f, stroke / 2f),
+                                size = Size(size.width - stroke, size.height - stroke),
+                                cornerRadius = CornerRadius((size.height - stroke) / 2f),
+                                style = Stroke(stroke),
+                            )
+                            return@drawBehind
+                        }
                         val radius = CornerRadius(THUMB_CORNER.toPx())
                         if (googleFill != null) {
                             drawRoundRect(color = googleFill, cornerRadius = radius)

@@ -35,12 +35,15 @@ object QuickThemeWatcher {
             AppSettings.playerLayout,
             AppSettings.playerTheme,
         )
+        fun sync(active: QuickTheme?) {
+            DialSettings.expressiveDie.value = active == QuickTheme.GOOGLE
+            DialSettings.googleTheme.value = active == QuickTheme.GOOGLE
+            DialSettings.appleTheme.value = active == QuickTheme.APPLE
+            DialSettings.neoBrutalistTheme.value = active == QuickTheme.NEO_BRUTALIST
+        }
+        sync(QuickThemes.active(CustomizationSettings.quickThemeSelected.value, QuickThemes.current()))
         combine(watched) { QuickThemes.active(CustomizationSettings.quickThemeSelected.value, QuickThemes.current()) }
-            .onEach {
-                DialSettings.expressiveDie.value = it == QuickTheme.GOOGLE
-                DialSettings.googleTheme.value = it == QuickTheme.GOOGLE
-                DialSettings.appleTheme.value = it == QuickTheme.APPLE
-            }
+            .onEach(::sync)
             .launchIn(scope)
     }
 }

@@ -1,6 +1,8 @@
 package com.sudhanshu.musicpaglu.ui.player
 
 import com.sudhanshu.musicpaglu.ui.components.PlayPauseGlyph
+import com.sudhanshu.musicpaglu.ui.components.neoBrutalist3DPress
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
 import com.sudhanshu.musicpaglu.ui.rememberIsForeground
 import com.sudhanshu.musicpaglu.ui.components.pressPulse
 import androidx.compose.ui.graphics.graphicsLayer
@@ -573,6 +575,19 @@ internal fun TransportRow(
     onNext: () -> Unit,
     compact: Boolean = false,
 ) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        NeoBrutalistTransportRow(
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            previousEnabled = previousEnabled,
+            nextEnabled = nextEnabled,
+            onPrevious = onPrevious,
+            onPlayPause = onPlayPause,
+            onNext = onNext,
+            compact = compact,
+        )
+        return
+    }
     val playSize = if (compact) 58.dp else 74.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
@@ -785,24 +800,38 @@ internal fun CircleGlyph(
     // The sleeve decides the ground, not the theme: dark ink means a bright one.
     val darkGround = !LocalPlayerInkDark.current
     val interaction = remember { MutableInteractionSource() }
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val nbFill = if (nbP != null) (if (active) nbP.accentCoral else nbP.surface) else Color.Unspecified
+    val nbTint = if (nbP != null) (if (active) nbP.onAccentCoral else nbP.ink) else PlayerInk
     Box(
         modifier = Modifier
-            .size(34.dp)
-            .pressPulse(interaction, color = PlayerInk, spread = 1.7f)
+            .size(if (nb) 38.dp else 34.dp)
             .let { sized ->
-                // The app's glass when it is on, the same disc for the heart
-                // and the ⋯ beside it: the filled heart says it is liked, and
-                // a brighter disc under it only made the pair look mismatched.
-                if (glass != null) {
+                if (nbP != null) {
+                    sized
+                        .neoBrutalist3DPress(
+                            interactionSource = interaction,
+                            shadowColor = nbP.shadow,
+                            shadowDepth = 2.5.dp,
+                            shape = CircleShape,
+                        )
+                        .clip(CircleShape)
+                        .background(nbFill, CircleShape)
+                        .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard, nbP.border, CircleShape)
+                } else if (glass != null) {
                     glass.surface(
-                        sized,
+                        sized.pressPulse(interaction, color = PlayerInk, spread = 1.7f),
                         CircleShape,
                         underlay = playerControlsUnderlay,
                         darkGround = darkGround,
                         button = true,
                     )
                 } else {
-                    sized.clip(CircleShape).background(Color.White.copy(alpha = discAlpha))
+                    sized
+                        .pressPulse(interaction, color = PlayerInk, spread = 1.7f)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = discAlpha))
                 }
             }
             .clickable(
@@ -825,7 +854,7 @@ internal fun CircleGlyph(
                 Icon(
                     imageVector = vector,
                     contentDescription = contentDescription,
-                    tint = PlayerInk,
+                    tint = nbTint,
                     modifier = Modifier.size(19.dp),
                 )
             }
@@ -851,10 +880,11 @@ internal fun LikeCircleGlyph(
         active = liked,
         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
         glyph = {
+            val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
             LikeHeart(
                 liked = liked,
                 animation = animation,
-                tint = PlayerInk,
+                tint = if (nbP != null) (if (liked) nbP.onAccentCoral else nbP.ink) else PlayerInk,
                 size = 19.dp,
                 contentDescription = contentDescription,
             )
@@ -1009,11 +1039,22 @@ private fun Pill(
     glass: PlayerGlass? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Row(
         modifier = modifier
             .height(BOTTOM_ACTION_SIZE)
             .let { sized ->
-                if (glass != null) {
+                if (nbP != null) {
+                    sized
+                        .neoBrutalistShadow(
+                            offset = 3.dp,
+                            color = nbP.shadow,
+                            shape = CircleShape,
+                        )
+                        .clip(CircleShape)
+                        .background(nbP.surface, CircleShape)
+                        .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard, nbP.border, CircleShape)
+                } else if (glass != null) {
                     glass.surface(
                         sized,
                         CircleShape,
@@ -1038,11 +1079,12 @@ private fun Pill(
 
 @Composable
 private fun PillDivider() {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Box(
         Modifier
-            .width(1.dp)
+            .width(if (nbP != null) 1.5.dp else 1.dp)
             .fillMaxHeight()
-            .background(PlayerInk.copy(alpha = 0.20f)),
+            .background(nbP?.border?.copy(alpha = 0.55f) ?: PlayerInk.copy(alpha = 0.20f)),
     )
 }
 
@@ -1177,11 +1219,14 @@ private fun OutputIconMenu(expanded: Boolean, onDismiss: () -> Unit) {
         PlayerSettings.setOutputIcon(key, icon?.name)
         onDismiss()
     }
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(14.dp),
-        containerColor = Color(0xFF2A2A2C),
+        shape = if (nb) com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CardShape else RoundedCornerShape(14.dp),
+        containerColor = nbP?.surface ?: Color(0xFF2A2A2C),
+        border = nbP?.let { androidx.compose.foundation.BorderStroke(2.dp, it.border) },
         modifier = Modifier.heightIn(max = 420.dp),
     ) {
         val automatic = stringResource(Res.string.output_icon_automatic)
@@ -1191,7 +1236,7 @@ private fun OutputIconMenu(expanded: Boolean, onDismiss: () -> Unit) {
             checked = current == null,
             onClick = { choose(null) },
         )
-        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+        HorizontalDivider(color = nbP?.border?.copy(alpha = 0.25f) ?: Color.White.copy(alpha = 0.12f))
         AudioOutputIcon.entries.forEach { option ->
             OutputIconRow(
                 name = stringResource(option.label),
@@ -1205,15 +1250,22 @@ private fun OutputIconMenu(expanded: Boolean, onDismiss: () -> Unit) {
 
 @Composable
 private fun OutputIconRow(name: String, icon: ImageVector, checked: Boolean, onClick: () -> Unit) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+    } else {
+        null
+    }
+    val fg = nbP?.ink ?: Color.White
+    val checkTint = nbP?.accentCobalt ?: Color.White
     DropdownMenuItem(
-        text = { Text(name, color = Color.White, fontSize = 15.sp) },
+        text = { Text(name, color = fg, fontSize = 15.sp) },
         leadingIcon = {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(20.dp))
         },
         trailingIcon = {
             Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                 if (checked) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = checkTint, modifier = Modifier.size(18.dp))
                 }
             }
         },
@@ -1250,14 +1302,20 @@ private fun PillSegment(
     val haptics = rememberHaptics()
     val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
     val interaction = remember { MutableInteractionSource() }
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Box(
         modifier = Modifier
             .width(width)
             .height(BOTTOM_ACTION_SIZE)
             .background(
                 androidx.compose.animation.animateColorAsState(
-                    targetValue = if (highlighted) PlayerInk.copy(alpha = 0.14f) else PlayerInk.copy(alpha = 0f),
-                    animationSpec = tween(180),
+                    targetValue = when {
+                        nbP != null && highlighted -> nbP.accentCobalt
+                        nbP != null -> Color.Transparent
+                        highlighted -> PlayerInk.copy(alpha = 0.14f)
+                        else -> PlayerInk.copy(alpha = 0f)
+                    },
+                    animationSpec = tween(150),
                     label = "pillSegmentHighlight",
                 ).value,
             )
@@ -1284,7 +1342,11 @@ private fun PillSegment(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        val tint = playerInk(alpha = if (highlighted) 1f else 0.75f)
+        val tint = when {
+            nbP != null && highlighted -> nbP.onAccentCobalt
+            nbP != null -> nbP.ink
+            else -> playerInk(alpha = if (highlighted) 1f else 0.75f)
+        }
         Crossfade(
             targetState = loading,
             animationSpec = tween(durationMillis = 200),
@@ -1532,13 +1594,29 @@ private fun BottomGlyph(
     // is never the one that gets swallowed.
     val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
     val interaction = remember { MutableInteractionSource() }
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Box(
         modifier = Modifier
             .size(BOTTOM_ACTION_SIZE)
-            .pressPulse(interaction, color = PlayerInk)
-            // No disc behind it, lit or not: being lit is the glyph going
-            // from dimmed to full white.
-            .clip(CircleShape)
+            .then(
+                if (nbP != null) {
+                    val fill = if (highlighted) nbP.accentCobalt else nbP.surface
+                    Modifier
+                        .neoBrutalist3DPress(
+                            interactionSource = interaction,
+                            shadowColor = nbP.shadow,
+                            shadowDepth = 2.5.dp,
+                            shape = CircleShape,
+                        )
+                        .clip(CircleShape)
+                        .background(fill, CircleShape)
+                        .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard, nbP.border, CircleShape)
+                } else {
+                    Modifier
+                        .pressPulse(interaction, color = PlayerInk)
+                        .clip(CircleShape)
+                },
+            )
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -1559,13 +1637,17 @@ private fun BottomGlyph(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        val tint = playerInk(alpha = if (highlighted) 1f else 0.75f)
+        val tint = when {
+            nbP != null && highlighted -> nbP.onAccentCobalt
+            nbP != null -> nbP.ink
+            else -> playerInk(alpha = if (highlighted) 1f else 0.75f)
+        }
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier.size(if (nbP != null) 22.dp else 26.dp),
             )
         } else if (label != null) {
             Text(
@@ -2314,6 +2396,17 @@ private fun ShimmerText(
     // The sweep runs only while the song plays, the app is in front and
     // "Reduce animation" is off. Otherwise the band holds off the text, so
     // the word shows in its plain base colour and no frame is drawn.
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        Text(
+            text = text,
+            style = style,
+            color = PlayerInk.copy(alpha = (baseAlpha + 0.25f).coerceAtMost(1f)),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier,
+        )
+        return
+    }
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val sweeping = playing && !reduceAnimation && rememberIsForeground()
     val progress: State<Float> = if (sweeping) {

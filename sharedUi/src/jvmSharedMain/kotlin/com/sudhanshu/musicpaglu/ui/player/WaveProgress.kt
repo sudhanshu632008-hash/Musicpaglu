@@ -217,6 +217,22 @@ fun ProvidePlayerInk(
     conditions: PlayerInkConditions? = null,
     content: @Composable () -> Unit,
 ) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val darkInk = !p.isDark
+        val sleeveTone = LocalPlayerSleeveTone.current
+        SideEffect { sleeveTone?.bright = darkInk }
+        CompositionLocalProvider(
+            LocalPlayerInkVeil provides 0f,
+            LocalPlayerControlsVeil provides 0f,
+            LocalPlayerInk provides p.ink,
+            LocalPlayerInkLift provides 0f,
+            LocalPlayerInkDark provides darkInk,
+            LocalPlayerControlsScrim provides 0f,
+            content = content,
+        )
+        return
+    }
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
     // The app's theme, not the player's own: in the light theme a bright band
     // takes dark ink on a white veil instead of light ink on a dark scrim.

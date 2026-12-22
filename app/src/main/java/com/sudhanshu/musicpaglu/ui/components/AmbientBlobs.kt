@@ -80,7 +80,9 @@ fun rememberAmbientBlobs(
     // load on every scroll. The blobs drift so slowly, and are so soft, that
     // the steps don't show.
     val phase = remember { mutableFloatStateOf(0.15f) }
-    if (animate) {
+    val foreground = com.sudhanshu.musicpaglu.ui.rememberIsForeground()
+    val thermalPaused by com.sudhanshu.musicpaglu.data.settings.ThermalGuard.pauseDecorative.collectAsStateWithLifecycle()
+    if (animate && foreground && !thermalPaused) {
         LaunchedEffect(Unit) {
             val start = withFrameNanos { it } - (phase.floatValue * AMBIENT_CYCLE_MS * 1_000_000L).toLong()
             while (true) {

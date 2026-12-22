@@ -170,10 +170,13 @@ fun FloatingBottomBar(
     // In the Solid style, over a page in its own colours, those colours; on
     // the tabs a dark tone of the accent (see [solidBarRest]).
     PageChromeTheme(restTone = solidBarRest()) {
-        // The Google quick theme: Material 3's own navigation bar.
-        if (com.sudhanshu.musicpaglu.ui.screens.activeQuickTheme() == com.sudhanshu.musicpaglu.data.settings.QuickTheme.GOOGLE) {
-            M3NavigationBar(tabs, selectedIndex, onTabSelected, modifier, compact)
-        } else {
+        // The Google and Neo-Brutalist quick themes each render their own flat bar.
+        when {
+            com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() ->
+                NeoBrutalistNavigationBar(tabs, selectedIndex, onTabSelected, modifier, compact)
+            com.sudhanshu.musicpaglu.ui.screens.activeQuickTheme() == com.sudhanshu.musicpaglu.data.settings.QuickTheme.GOOGLE ->
+                M3NavigationBar(tabs, selectedIndex, onTabSelected, modifier, compact)
+            else -> {
             FloatingBottomBarBody(
                 tabs = tabs,
                 selectedIndex = selectedIndex,
@@ -182,6 +185,7 @@ fun FloatingBottomBar(
                 compact = { compactTablet && compact() },
                 modifier = modifier,
             )
+            }
         }
     }
 }

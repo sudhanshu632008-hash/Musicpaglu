@@ -9,6 +9,7 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -239,12 +240,17 @@ fun AudioPipelineDialog(
         // The signal flow redraws every frame while playing. On its own
         // layer, each frame re-records just these lines rather than every
         // stage row and the frosted card they sit on.
+        val nbPipePalette = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+            com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        } else {
+            null
+        }
         Spacer(
             Modifier
                 .matchParentSize()
                 .graphicsLayer {}
                 .drawBehind {
-                    drawSignalFlow(stageCenters, flowAlpha, pulseProgress, interactionRadiusPx)
+                    drawSignalFlow(stageCenters, flowAlpha, pulseProgress, interactionRadiusPx, nbPipePalette)
                 },
         )
         Column(
@@ -579,6 +585,7 @@ private fun DrawScope.drawSignalFlow(
     flowAlpha: Float,
     pulseProgress: Float,
     interactionRadiusPx: Float,
+    nbPalette: com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistPalette? = null,
 ) {
     if (stageCenters.size < 5) return
 
@@ -716,10 +723,31 @@ private fun DrawScope.drawSignalFlow(
         }
     }
 
-    // 3. Precision Node Anchors & White Outline Glow at Each Stage
+    // 3. Precision Node Anchors & Outline Glow at Each Stage
     for (i in stagePoints.indices) {
         val stageCenter = Offset(xCenter, stagePoints[i].y)
         val act = calculateStageActivation(i, currentProgress, currentFlowAlpha, stageCenters, interactionRadiusPx)
+
+        if (nbPalette != null) {
+            val badgeFill = when (i % 4) {
+                0 -> nbPalette.accentYellow
+                1 -> nbPalette.accentCoral
+                2 -> nbPalette.accentMint
+                else -> nbPalette.accentCobalt
+            }
+            drawCircle(
+                color = badgeFill,
+                radius = nodeRadius + 1.dp.toPx(),
+                center = stageCenter,
+            )
+            drawCircle(
+                color = nbPalette.border,
+                radius = nodeRadius + 1.dp.toPx(),
+                center = stageCenter,
+                style = Stroke(width = 1.75.dp.toPx()),
+            )
+            continue
+        }
 
         // A. Dark Backing Base (Seamless with card, guarantees zero bleed into icon interior)
         drawCircle(
@@ -847,10 +875,19 @@ private fun PipelineSection(
             modifier = Modifier.size(24.dp),
             contentAlignment = Alignment.Center,
         ) {
+            val nbSec = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+            val nbIconTint = nbSec?.let { p ->
+                when (stageIndex % 4) {
+                    0 -> p.onAccentYellow
+                    1 -> p.onAccentCoral
+                    2 -> p.onAccentMint
+                    else -> p.onAccentCobalt
+                }
+            }
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = nbIconTint ?: Color.White,
                 modifier = Modifier
                     .size(15.dp)
                     .onGloballyPositioned { coords ->
@@ -880,7 +917,7 @@ private fun PipelineSection(
                     fontWeight = FontWeight.W600,
                     letterSpacing = 0.5.sp,
                 ),
-                color = Color.White,
+                color = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().accentCobalt else Color.White,
                 modifier = Modifier
                     .padding(top = 3.dp)
                     .graphicsLayer {
@@ -901,11 +938,14 @@ private fun PipelineRow(label: String, value: String) {
             .fillMaxWidth()
             .padding(vertical = 1.dp),
     ) {
+        val nbRow = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+        val rowInk = nbRow?.ink ?: Color.White
+        val rowSub = nbRow?.inkMuted ?: Color.White.copy(alpha = 0.82f)
         val text = buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Color.White)) {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = rowInk)) {
                 append("$label: ")
             }
-            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = Color.White.copy(alpha = 0.82f))) {
+            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = rowSub)) {
                 append(value)
             }
         }
@@ -922,17 +962,42 @@ private fun PipelineRow(label: String, value: String) {
 /** Hairline separator between stages, indented to align with the text column and clear the signal lane. */
 @Composable
 internal fun PipelineRule(modifier: Modifier = Modifier.padding(start = 52.dp, end = 16.dp)) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Box(
         modifier
             .fillMaxWidth()
-            .height(0.5.dp)
-            .background(Color.White.copy(alpha = 0.14f)),
+            .height(if (nbP != null) 1.5.dp else 0.5.dp)
+            .background(nbP?.border?.copy(alpha = 0.25f) ?: Color.White.copy(alpha = 0.14f)),
     )
 }
 
 /** Full-bleed closing action, [AlertAction]'s shape fixed to this screen's white-on-dark palette. */
 @Composable
 internal fun PipelineDoneAction(label: String, onClick: () -> Unit) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    if (nbP != null) {
+        val pill = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .height(46.dp)
+                .background(nbP.accentCobalt, pill)
+                .border(2.dp, nbP.border, pill)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = nbP.onAccentCobalt,
+            )
+        }
+        return
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     Box(
@@ -962,12 +1027,13 @@ internal fun PipelineDoneAction(label: String, onClick: () -> Unit) {
 
 @Composable
 private fun PipelineNote(text: String) {
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall.copy(
             fontSize = 11.sp,
             lineHeight = 14.sp,
-            color = Color.White.copy(alpha = 0.60f),
+            color = nbP?.inkMuted ?: Color.White.copy(alpha = 0.60f),
         ),
         modifier = Modifier
             .fillMaxWidth()

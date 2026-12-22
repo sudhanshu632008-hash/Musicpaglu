@@ -30,6 +30,7 @@ internal fun Modifier.pressBounce(
     interactionSource: InteractionSource,
     pressedScale: Float = PRESSED_SCALE,
 ): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) return this
     val scale = remember { Animatable(1f) }
     LaunchedEffect(interactionSource) {
         coroutineScope {

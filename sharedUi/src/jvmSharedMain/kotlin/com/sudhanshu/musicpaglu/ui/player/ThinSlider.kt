@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -306,6 +307,82 @@ fun ThinSlider(
                 inactiveColor = inactiveColor,
                 markerColor = markerColor,
             )
+        } else if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+            val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+            val trackH by animateDpAsState(
+                targetValue = if (dragging) 14.dp else 10.dp,
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessHigh),
+                label = "nbSliderH",
+            )
+            val shadowDp = 2.dp
+            val trackClipPath = remember { androidx.compose.ui.graphics.Path() }
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(trackH + shadowDp)
+                    .graphicsLayer(),
+            ) {
+                val shift = shadowDp.toPx()
+                val stroke = 2.dp.toPx()
+                val w = (size.width - shift).coerceAtLeast(1f)
+                val h = (size.height - shift).coerceAtLeast(1f)
+                val radiusPx = h / 2f
+                val r = CornerRadius(radiusPx, radiusPx)
+                val trackSize = Size(w, h)
+
+                // 1. Clean unclipped hard offset shadow
+                drawRoundRect(
+                    color = nbP.shadow,
+                    topLeft = Offset(shift, shift),
+                    size = trackSize,
+                    cornerRadius = r,
+                )
+                // 2. Crisp capsule track background
+                drawRoundRect(
+                    color = nbP.surfaceMuted,
+                    topLeft = Offset.Zero,
+                    size = trackSize,
+                    cornerRadius = r,
+                )
+                // 3. Geometrically clipped active Mint fill + playhead divider (zero corner squishing at 0:01!)
+                val base = drawn().coerceIn(0f, 1f)
+                val filled = (w * base * fillFactor).coerceIn(0f, w)
+                if (filled > 0.5f) {
+                    trackClipPath.reset()
+                    trackClipPath.addRoundRect(
+                        androidx.compose.ui.geometry.RoundRect(
+                            left = 0f,
+                            top = 0f,
+                            right = w,
+                            bottom = h,
+                            cornerRadius = r,
+                        ),
+                    )
+                    clipPath(trackClipPath) {
+                        drawRect(
+                            color = nbP.accentMint,
+                            topLeft = Offset.Zero,
+                            size = Size(filled, h),
+                        )
+                        if (filled > stroke && filled < w - stroke) {
+                            drawLine(
+                                color = nbP.border,
+                                start = Offset(filled, 0f),
+                                end = Offset(filled, h),
+                                strokeWidth = stroke,
+                            )
+                        }
+                    }
+                }
+                // 4. Crisp outer capsule ink border
+                drawRoundRect(
+                    color = nbP.border,
+                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                    size = Size((w - stroke).coerceAtLeast(0f), (h - stroke).coerceAtLeast(0f)),
+                    cornerRadius = CornerRadius((radiusPx - stroke / 2f).coerceAtLeast(0f)),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke),
+                )
+            }
         } else Canvas(
             Modifier
                 .fillMaxWidth()
@@ -651,7 +728,7 @@ private fun MixSheen(height: Dp, color: Color) {
     // Still, at the middle of its sweep, while the app is off the screen or
     // Reduce animation is on.
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    if (!com.sudhanshu.musicpaglu.ui.rememberIsForeground() || reduceAnimation) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() || !com.sudhanshu.musicpaglu.ui.rememberIsForeground() || reduceAnimation) {
         MixSheenBand(height, color) { 0.5f - SHEEN_BAND_FRACTION / 2f }
         return
     }

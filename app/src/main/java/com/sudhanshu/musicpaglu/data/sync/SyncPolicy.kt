@@ -137,7 +137,7 @@ object SyncPolicy {
         "show_queue_history", "reduce_dynamic_blur", "liquid_glass", "ui_flip", "full_bleed_artwork",
         "player_theme", "player_layout", "material_you_scheme", "player_style", "legacy_mesh_gradient",
         // Lyrics and canvas.
-        "lyrics_blur", "lyric_word_pop", "canvas_cover_thumbnail", "lyrics_line", "canvas_controls",
+        "lyrics_blur", "lyric_word_pop", "lyrics_style", "canvas_cover_thumbnail", "lyrics_line", "canvas_controls",
         "lyrics_offset_ms", "lyrics_offsets_by_song", "lyrics_baseline_moved", "translation_language",
         "content_country", "animated_canvas", "canvas_over_cellular", "spotify_canvas_auto_hide",
         "prioritize_spotify_canvas", "animated_art_order", "animated_art_enabled", "lyrics_sources",

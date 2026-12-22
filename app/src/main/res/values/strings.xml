@@ -1524,6 +1524,7 @@
     <string name="quick_themes_subtitle">Sets the app\'s look in one tap</string>
     <string name="quick_theme_apple" translatable="false">Apple</string>
     <string name="quick_theme_google" translatable="false">Google</string>
+    <string name="quick_theme_neo_brutalist" translatable="false">Neo Brutalist</string>
     <string name="download_location_title" translatable="false">Download Location</string>
     <string name="download_location_dialog_hint" translatable="false">Files save under %1$s. Leave blank to save directly in Music.</string>
     <string name="download_location_subfolder_label" translatable="false">Subfolder under Music</string>

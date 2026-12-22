@@ -1,42 +1,50 @@
-# Music Paglu v3.2.0
+# ▌ MUSIC PAGLU `v4.0.0` — THE NEO-BRUTALIST RELEASE
 
-A major upgrade bringing **LastWave-inspired Lyrics Styles**, **native Vivo / iQOO OriginOS & Origin Island support**, **faster playback startup**, **improved lyrics accuracy**, and **cooler, smoother 60/120fps performance** across the entire app.
+```text
++==================================================================================+
+|  RELEASE   :: MUSIC PAGLU v4.0.0 (versionCode 400)                               |
+|  EDITIONS  :: Universal (com.sudhanshu.musicpaglu)                               |
+|               Vivo / iQOO OriginOS Island (com.tencent.qqmusic)                  |
+|  ENGINE    :: R8-Minified · ART Baseline Profile · Real-Time ThermalGuard        |
++==================================================================================+
+```
 
----
-
-## Lyrics Styles & Accuracy Overhaul
-
-* **4 Synced Lyrics Styles (Settings › Player › Lyrics Style):**
-  * **Wave (Default):** Smooth left-to-right progressive karaoke fill, subtle word lift, soft luminous active glow, and balanced line falloff—all while keeping your existing player background untouched.
-  * **Flow:** High-contrast spotlight focus that smoothly scales down inactive lines while keeping upcoming lines sharp and legible.
-  * **Halo:** Theatrical focus mode with previous lines gently fading out, soft progressive blur on upcoming lines, airy spacing, and a brighter active halo.
-  * **Pop:** Classic Music Paglu word-pop highlight for word-synced tracks.
-* **Crisp Hindi & Non-Latin Rendering:** Automatic system bold fallback for Devanagari, Indic, and CJK scripts so Hindi lyrics remain sharp during karaoke sweep.
-* **Fixed Lyrics Mismatch & Sync Delay:**
-  * Added strict title, artist, and duration matching (`SongMatch`) across lyrics providers (including LastWave and Unison) plus smarter cleanup for YouTube/Bollywood pipe suffixes (`| Movie | Official Video`).
-  * Cut lyrics startup wait and tightened live playhead polling (`500ms → 200ms`) for noticeably tighter beat-to-word synchronization.
+Music Paglu **v4.0.0** is a ground-up visual, interactive, and performance release—combining a **tactile Neo-Brutalist 3D UI**, unified **custom `P` soundwave branding**, **zero-IPC queue dragging**, and **real-time thermal & smoothness control** across every theme, player style, and settings screen.
 
 ---
 
-## Vivo / iQOO OriginOS & Origin Island Support
+## 01 // NEO-BRUTALIST 3D DESIGN SYSTEM
 
-* **Dedicated OriginOS Edition (`MusicPaglu-v3.2.0-vivo-origin-arm64-v8a.apk`):** Built with the OriginOS-allowlisted package identity (`com.tencent.qqmusic`) so Music Paglu appears natively inside **Origin Island** and the **OriginOS lock-screen music card**.
-* **Full `com.vivo.musicwidgetmix` Protocol:** Supports live whole-song LRC lyrics on Origin Island (with automatic 4-second refresh so lyrics survive island collapse and lock-screen redraws), heart/favorite sync, loop/shuffle mode controls, and queue/favorites/local browse lists.
-* **Lock-Screen Media Card Fix:** Uses a silent `IMPORTANCE_DEFAULT` notification channel on Vivo/iQOO devices so OriginOS never suppresses playback controls.
-
----
-
-## Faster Playback Startup, Cooler Thermals & Buttery Smooth UI
-
-* **Much Faster Song Start:** Reduced addon lookup and fallback wait budgets (`30s → 4.5s`) and trimmed initial playback buffer thresholds (`500ms → 250ms`) so tracks begin playing rapidly while higher-quality upgrades continue seamlessly in the background.
-* **Eliminated Heat & Lag Spikes:**
-  * Replaced stacked blur passes on lyrics with a single lightweight glow active only on the currently singing line—zero offscreen GPU buffers on idle rows.
-  * Skipped unnecessary `RenderEffect` blur allocations on sharp rows and retuned ambient backdrop stepping with automatic `ThermalGuard` pacing for cooler long sessions.
-* **Cleaner Interface:** Removed the extra Appearance capsule and the startup name/stats prompt for a distraction-free launch straight into your music.
+* **Physical 3D Press Depth:** Buttons, pills, toggles, dock tabs, and action tiles feature crisp ink outlines, hard bottom-right offset shadows, tactile press-down translation, and subtle haptic feedback.
+* **Signature Palette:** Coral (`#FF6B6B`) Play/Pause & Liked Songs focal elements, Acid Yellow (`#FFE600`) Mini-Player & highlights, Mint (`#39D353`) capsule scrubber & active toggles, Cobalt (`#2962FF`) selected dock & loop controls, and Warm Cream / Obsidian surfaces.
+* **Zero-Leftover Coverage:**
+  * **Player Layouts & Styles:** Fixed contrast, icon visibility, and lyrics/queue legibility across **Apple Music**, **YouTube Music**, and **Material You** layouts under **Match App**, **Glass**, **Frost**, and **Solid** styles.
+  * **Redesigned Menus & Dialogs:** Upgraded `...` player popup menu (`IosMenu`) with bordered `30dp` icon badges and Acid Yellow press cards, redesigned `SongActionsSheet`, `QualitySheet`, `BitPerfectModeSheet`, `DownloadQualitySheet`, `AutomixPerformanceSheet`, `OutputIconMenu`, and `ExploreScreen` dropdowns.
+  * **Audio Pipeline Visualizer:** High-contrast colored Neo-Brutalist circular stage badges (`Yellow` Track Info, `Coral` Decoder, `Mint` Resampler, `Cobalt` Output) with crisp borders in both Light and Dark themes.
+  * **Precision Capsule Scrubber:** Rebuilt Neo-Brutalist time bar (`ThinSlider`) with unclipped `2dp` offset shadow and exact `clipPath` Mint fill + vertical playhead bar from `0:00` to `100%`.
+  * **Library, Settings & Slidable Dock:** Unified Neo-Brutalist cards, colored category badges, custom `P` App Icon picker, and swipeable floating dock with themed long-press quick-jump menu.
 
 ---
 
-## Which APK Should You Install?
+## 02 // CUSTOM `P` SOUNDWAVE BRANDING & ANIMATIONS
 
-* **`MusicPaglu-v3.2.0-arm64-v8a.apk` (Standard — All Android Devices):** Recommended for everyone. Installs under `com.sudhanshu.musicpaglu` (Android 8.0+ / `arm64-v8a`).
-* **`MusicPaglu-v3.2.0-vivo-origin-arm64-v8a.apk` (Vivo / iQOO OriginOS Edition):** For Vivo/iQOO users who want native **Origin Island** and **OriginOS music card** lyrics & controls. Installs separately from the standard build and cannot coexist with QQ Music due to OriginOS package allowlisting.
+* **100% Unified Branding:** Replaced every legacy icon asset across adaptive launcher icons, monochrome themed icons, Play Store icon, splash reveal, homescreen header, notification icon, and settings/about screens with the custom `P` soundwave mark.
+* **Live Playing Equalizer + Festive Touch:** Homescreen `P` soundwave bars animate smoothly with a dual-harmonic rhythm while playing and include a subtle seasonal Santa hat accent during late December.
+
+---
+
+## 03 // ZERO-LAG 120FPS & REAL-TIME THERMAL CONTROL
+
+* **Full R8 Production Optimization:** Compiled with R8 minification, shrinking, and ART Baseline Profiles for 3–5× faster Jetpack Compose frame pacing.
+* **Real-Time `ThermalGuard` (All Themes & Styles):** Uses Android's zero-polling `PowerManager.OnThermalStatusChangedListener` + Battery Saver detection to adaptively scale `LiquidGlass` blur resolution, throttle `AmbientBlobs`, and pause decorative infinite animations (`PlanBadge`, ambient drift) when the device warms up or moves to the background.
+* **Zero-IPC Queue Reordering:** Dragging tracks in the Queue updates optimistically in local Compose state using GPU `graphicsLayer` transforms—committing to Media3 only on drop for instant, stutter-free reordering.
+* **Settings & Sync Fixes:** Registered `lyrics_style` in `SyncPolicy` and `DebugSettingsTable` and verified **2,449 / 2,449** offline unit tests passing.
+
+---
+
+## 04 // DOWNLOAD THE RIGHT EDITION
+
+| Edition | APK Filename | Package Name | Best For |
+| :--- | :--- | :--- | :--- |
+| **Universal** | `MusicPaglu-v4.0.0-arm64-v8a.apk` | `com.sudhanshu.musicpaglu` | All Android 8.0+ devices (`arm64-v8a`) |
+| **Vivo / iQOO OriginOS** | `MusicPaglu-v4.0.0-vivo-origin-arm64-v8a.apk` | `com.tencent.qqmusic` | Vivo & iQOO phones for native **Origin Island** live pill & lyrics |

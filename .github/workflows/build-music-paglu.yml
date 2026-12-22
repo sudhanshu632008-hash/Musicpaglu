@@ -1,4 +1,4 @@
-name: Build Music Paglu v3.2.0
+name: Build Music Paglu v4.0.0
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Version label (e.g. v3.2.0)
+        description: Version label (e.g. v4.0.0)
         required: false
-        default: v3.2.0
+        default: v4.0.0
       build_variant:
         description: Which APK variant(s) to build
         required: false
@@ -116,7 +116,7 @@ jobs:
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           set -e
-          TAG="${TAG_INPUT:-v3.2.0}"
+          TAG="${TAG_INPUT:-v4.0.0}"
           mkdir -p build/release-assets
 
           PROD_DIR="app/build/outputs/apk/prod/benchmark"

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -196,12 +197,16 @@ internal fun AudioPopupCard(
                         ),
                 )
             }
+            val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(POPUP_CARD_SHAPE)
                     .then(
                         when {
+                            nbP != null -> Modifier
+                                .background(nbP.surface, POPUP_CARD_SHAPE)
+                                .border(2.dp, nbP.border, POPUP_CARD_SHAPE)
                             reduceDynamicBlur -> Modifier.background(POPUP_SURFACE)
                             glass != null -> Modifier
                             else -> Modifier
@@ -232,7 +237,7 @@ internal fun AudioPopupCard(
                             fontSize = 17.sp,
                             fontWeight = FontWeight.W600,
                         ),
-                        color = Color.White,
+                        color = nbP?.ink ?: Color.White,
                         textAlign = TextAlign.Center,
                     )
                     Text(
@@ -242,7 +247,7 @@ internal fun AudioPopupCard(
                             fontSize = 13.sp,
                             lineHeight = 17.sp,
                         ),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = nbP?.inkMuted ?: Color.White.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
                     )
                 }

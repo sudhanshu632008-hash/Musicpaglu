@@ -3,6 +3,8 @@ package com.sudhanshu.musicpaglu.ui.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.sudhanshu.musicpaglu.data.AudioOnlyVideos
 import com.sudhanshu.musicpaglu.R
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -510,12 +512,15 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
+    val isNeoBrutalist = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbPalette = if (isNeoBrutalist) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
     val shapeChoice by CustomizationSettings.miniPlayerShape.collectAsStateWithLifecycle()
-    val shape = remember(shapeChoice) {
-        when (shapeChoice) {
-            MiniPlayerShape.CIRCULAR -> RoundedCornerShape(percent = 50)
+    val shape = remember(shapeChoice, isNeoBrutalist) {
+        when {
+            shapeChoice == MiniPlayerShape.CIRCULAR -> RoundedCornerShape(percent = 50)
+            isNeoBrutalist -> RoundedCornerShape(20.dp)
             // Concentric with the artwork: its corner plus the padding around it.
-            MiniPlayerShape.SQUARED -> RoundedCornerShape(ART_CORNER + ROW_PADDING_VERTICAL)
+            else -> RoundedCornerShape(ART_CORNER + ROW_PADDING_VERTICAL)
         }
     }
     // With the Google quick theme, the bar in the app's second accent (Settings
@@ -547,12 +552,26 @@ fun MiniPlayer(
                 onBlocked = onBlockedControl,
                 swipe = swipe,
             )
+            .then(
+                if (nbPalette != null) {
+                    Modifier.neoBrutalistShadow(
+                        offset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                        color = nbPalette.shadow,
+                        shape = shape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clip(shape)
             // The app style's material, as the tab bar under it wears it:
             // glass, frost or solid (see [liquidGlass]). The page's haze
             // stands in where the device cannot draw that.
             .then(
                 when {
+                    nbPalette != null -> Modifier
+                        .background(nbPalette.accentYellow, shape)
+                        .border(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard, nbPalette.onAccentYellow, shape)
                     // The accent is a solid fill whatever the style.
                     accentFill != null -> Modifier.background(accentFill)
                     isGlassSupported() -> Modifier.liquidGlass(shape)
@@ -592,7 +611,11 @@ fun MiniPlayer(
           ) {
             // A round bar gets a round cover; half the side, so the player
             // also flies into a circle.
-            val artCorner = if (shapeChoice == MiniPlayerShape.CIRCULAR) 20.dp else ART_CORNER
+            val artCorner = when {
+                isNeoBrutalist -> com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerSharp
+                shapeChoice == MiniPlayerShape.CIRCULAR -> 20.dp
+                else -> ART_CORNER
+            }
             // A music video plays here at its own 16:9, as the web player's
             // mini player does, rather than cropped into the square cover.
             // A video with no song version playing as audio only is a song
@@ -608,7 +631,7 @@ fun MiniPlayer(
             )
             // A round bar's cover is a scalloped cookie, turning while the song
             // plays and smoothing to a circle when it is paused (see [rememberCookieArt]).
-            val cookie = shapeChoice == MiniPlayerShape.CIRCULAR && !showsVideo
+            val cookie = !isNeoBrutalist && shapeChoice == MiniPlayerShape.CIRCULAR && !showsVideo
             val reduceMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
             // No turning while nobody sees it: the app in the background, or
             // the player's panel standing where the pill is.
@@ -645,7 +668,7 @@ fun MiniPlayer(
                 ExplicitSongTitle(
                     song = song,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = nbPalette?.onAccentYellow ?: MaterialTheme.colorScheme.onBackground,
                 )
                 // From one artist to the next (or in, where the song came
                 // without one), faded rather than put there at once.
@@ -657,7 +680,7 @@ fun MiniPlayer(
                     Text(
                         text = artist,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = nbPalette?.onAccentYellow?.copy(alpha = 0.76f) ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -680,13 +703,28 @@ fun MiniPlayer(
                         onPlayPause()
                     },
                     interactionSource = playPausePress,
-                    modifier = Modifier.size(GLYPH_SLOT),
+                    modifier = Modifier
+                        .size(GLYPH_SLOT)
+                        .then(
+                            if (nbPalette != null) {
+                                Modifier.neoBrutalist3DInteractive(
+                                    fill = nbPalette.accentCoral,
+                                    borderColor = nbPalette.onAccentYellow,
+                                    shadowColor = nbPalette.onAccentYellow,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                    shadowOffset = 2.5.dp,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     PlayPauseGlyph(
                         isPlaying = isPlaying,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(GLYPH_SIZE),
+                        tint = nbPalette?.onAccentCoral ?: MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(if (nbPalette != null) 24.dp else GLYPH_SIZE),
                     )
                 }
             }
@@ -703,10 +741,26 @@ fun MiniPlayer(
                     },
                     enabled = !controlsLocked,
                     interactionSource = nextPress,
-                    modifier = Modifier.size(GLYPH_SLOT),
+                    modifier = Modifier
+                        .size(GLYPH_SLOT)
+                        .then(
+                            if (nbPalette != null) {
+                                Modifier.neoBrutalist3DInteractive(
+                                    fill = nbPalette.surface,
+                                    borderColor = nbPalette.onAccentYellow,
+                                    shadowColor = nbPalette.onAccentYellow,
+                                    shape = androidx.compose.foundation.shape.CircleShape,
+                                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                    shadowOffset = 2.5.dp,
+                                    enabled = !controlsLocked,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     MiniPlayerNextGlyph(
-                        tint = MaterialTheme.colorScheme.onBackground
+                        tint = (nbPalette?.onAccentYellow ?: MaterialTheme.colorScheme.onBackground)
                             .copy(alpha = if (controlsLocked) 0.3f else 1f),
                     )
                 }

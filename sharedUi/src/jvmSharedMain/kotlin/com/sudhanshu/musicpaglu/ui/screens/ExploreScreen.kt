@@ -505,10 +505,17 @@ private fun PinnedMoodGrid(
                             modifier = Modifier.fillMaxSize(),
                         )
 
+                        val nbMenuP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                            com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                        } else {
+                            null
+                        }
                         DropdownMenu(
                             expanded = menuKey == itemKey,
                             onDismissRequest = { menuKey = null },
                             shape = RoundedCornerShape(16.dp),
+                            containerColor = nbMenuP?.surface ?: MaterialTheme.colorScheme.surfaceContainer,
+                            border = nbMenuP?.let { androidx.compose.foundation.BorderStroke(2.dp, it.border) },
                         ) {
                             if (onUnpin != null) {
                                 DropdownMenuItem(
@@ -586,10 +593,17 @@ private fun MoodGenreRow(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (onTogglePin != null) {
+                    val nbMenuP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                        com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                    } else {
+                        null
+                    }
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
                         shape = RoundedCornerShape(16.dp),
+                        containerColor = nbMenuP?.surface ?: MaterialTheme.colorScheme.surfaceContainer,
+                        border = nbMenuP?.let { androidx.compose.foundation.BorderStroke(2.dp, it.border) },
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(Res.string.pin_to_top)) },

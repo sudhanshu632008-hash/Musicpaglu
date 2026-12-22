@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
+
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -26,6 +28,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -1292,8 +1295,31 @@ private fun SpeedDialTile(
                 drawn.record { this@drawWithContent.drawContent() }
                 drawLayer(drawn)
             }
+            .then(
+                if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                    val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                    Modifier.neoBrutalistShadow(
+                        offset = 3.5.dp,
+                        color = nbP.shadow,
+                        cornerRadius = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.CornerCard,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clip(shape)
-            .dialTileBorder(shape)
+            .then(
+                if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+                    val nbP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+                    Modifier.border(
+                        width = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                        color = nbP.border,
+                        shape = shape,
+                    )
+                } else {
+                    Modifier.dialTileBorder(shape)
+                },
+            )
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .longPressMenuClickable(
                 onClick = {

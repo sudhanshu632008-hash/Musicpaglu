@@ -249,8 +249,11 @@ fun BitChordTheme(
     vibrant: Color? = null,
     content: @Composable () -> Unit,
 ) {
+    val neoBrutalist by com.sudhanshu.musicpaglu.data.settings.DialSettings.neoBrutalistTheme.collectAsStateWithLifecycle()
+    val nbPalette = if (neoBrutalist) neoBrutalistPaletteFor(darkTheme) else null
     MaterialTheme(
         colorScheme = when {
+            neoBrutalist -> neoBrutalistColorScheme(darkTheme)
             vibrant != null -> vibrantColors(vibrant)
             darkTheme -> DarkColors
             else -> LightColors
@@ -258,16 +261,24 @@ fun BitChordTheme(
         typography = run {
             val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
             val allo by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
-            androidx.compose.runtime.remember(font, allo) { appTypography(font, allo) }
+            androidx.compose.runtime.remember(font, allo, neoBrutalist) {
+                val base = appTypography(font, allo)
+                if (neoBrutalist) neoBrutalistTypography(base) else base
+            }
         },
     ) {
         // A plain wash under the finger in place of Android's ripple, which
         // from Android 12 sparkles: a scatter of grain across the row tapped.
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.foundation.LocalIndication provides PressHighlight(
-                if (darkTheme || vibrant != null) Color.White else Color.Black,
+                when {
+                    nbPalette != null -> nbPalette.ink
+                    darkTheme || vibrant != null -> Color.White
+                    else -> Color.Black
+                },
             ),
-            LocalVibrantBackground provides vibrant,
+            LocalVibrantBackground provides if (neoBrutalist) null else vibrant,
+            LocalNeoBrutalistPalette provides nbPalette,
             content = content,
         )
     }
@@ -338,34 +349,40 @@ private const val PRESS_OUT_MS = 280
  */
 @Composable
 fun ChromeTheme(dark: Boolean, content: @Composable () -> Unit) {
+    val neoBrutalist = neoBrutalistTheme()
+    val lightColors = if (neoBrutalist) neoBrutalistColorScheme(dark = false) else LightColors
     // In the Vibrant theme the dark colours are Vibrant's, so the chrome's
     // frost and fills match the bars' (Dark's near-black surface made the top
     // bar's pill much darker than the frosted mini player and tab bar).
-    val darkColors = LocalVibrantBackground.current?.let { vibrantColors(it) } ?: DarkColors
+    val darkColors = when {
+        neoBrutalist -> neoBrutalistColorScheme(dark = true)
+        else -> LocalVibrantBackground.current?.let { vibrantColors(it) } ?: DarkColors
+    }
     val t by animateFloatAsState(
         targetValue = if (dark) 1f else 0f,
         animationSpec = tween(CHROME_TONE_MS),
         label = "chromeTone",
     )
     val scheme = when (t) {
-        0f -> LightColors
+        0f -> lightColors
         1f -> darkColors
-        else -> LightColors.copy(
-            primary = lerp(LightColors.primary, darkColors.primary, t),
-            onPrimary = lerp(LightColors.onPrimary, darkColors.onPrimary, t),
-            background = lerp(LightColors.background, darkColors.background, t),
-            onBackground = lerp(LightColors.onBackground, darkColors.onBackground, t),
-            surface = lerp(LightColors.surface, darkColors.surface, t),
-            onSurface = lerp(LightColors.onSurface, darkColors.onSurface, t),
-            surfaceVariant = lerp(LightColors.surfaceVariant, darkColors.surfaceVariant, t),
-            onSurfaceVariant = lerp(LightColors.onSurfaceVariant, darkColors.onSurfaceVariant, t),
-            outline = lerp(LightColors.outline, darkColors.outline, t),
+        else -> lightColors.copy(
+            primary = lerp(lightColors.primary, darkColors.primary, t),
+            onPrimary = lerp(lightColors.onPrimary, darkColors.onPrimary, t),
+            background = lerp(lightColors.background, darkColors.background, t),
+            onBackground = lerp(lightColors.onBackground, darkColors.onBackground, t),
+            surface = lerp(lightColors.surface, darkColors.surface, t),
+            onSurface = lerp(lightColors.onSurface, darkColors.onSurface, t),
+            surfaceVariant = lerp(lightColors.surfaceVariant, darkColors.surfaceVariant, t),
+            onSurfaceVariant = lerp(lightColors.onSurfaceVariant, darkColors.onSurfaceVariant, t),
+            outline = lerp(lightColors.outline, darkColors.outline, t),
         )
     }
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography) {
         // No sparkling ripple here either: see [PressHighlight].
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.foundation.LocalIndication provides PressHighlight(if (dark) Color.White else Color.Black),
+            LocalNeoBrutalistPalette provides if (neoBrutalist) neoBrutalistPaletteFor(dark) else null,
             content = content,
         )
     }
@@ -401,4 +418,3 @@ fun SystemBarIcons(
         com.sudhanshu.musicpaglu.ui.theme.setNavigationBarGlyphs(window, view, dark)
     }
 }
-

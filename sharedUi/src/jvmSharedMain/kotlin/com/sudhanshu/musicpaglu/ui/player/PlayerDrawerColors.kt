@@ -86,9 +86,37 @@ internal data class DrawerColors(
 /** A player drawer's look: the Material You player's accent [fill] (null elsewhere) and its [colors]. */
 internal class PlayerDrawerLook(val fill: Color?, val colors: DrawerColors)
 
+/** High-contrast Neo-Brutalist drawer palette so Light & Dark drawers are always 100% readable. */
+internal fun neoBrutalistDrawerColors(p: com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistPalette): DrawerColors =
+    DrawerColors(
+        ink = p.ink,
+        inkActive = p.onAccentYellow,
+        sub = p.inkMuted,
+        subActive = p.onAccentYellow.copy(alpha = 0.80f),
+        row = p.surface,
+        rowActive = p.accentYellow,
+        bubble = p.surfaceMuted,
+        bubbleActive = p.accentCoral,
+        icon = p.ink,
+        iconActive = p.onAccentCoral,
+        chevron = p.inkMuted,
+        sliderActive = p.accentMint,
+        sliderInactive = p.surfaceMuted,
+        switchThumbOn = p.onAccentMint,
+        switchTrackOn = p.accentMint,
+        switchThumbOff = p.ink,
+        switchTrackOff = p.surfaceMuted,
+        switchBorderOff = p.border,
+    )
+
 /** The look a player drawer takes here; see [DrawerColors]. Changes with the song, as the player's colours do. */
 @Composable
 internal fun playerDrawerLook(): PlayerDrawerLook {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val colors = remember(p) { neoBrutalistDrawerColors(p) }
+        return PlayerDrawerLook(p.canvas, colors)
+    }
     val myFill = materialYouMenuFill()?.copy(alpha = 1f)
     if (myFill == null) return PlayerDrawerLook(null, DrawerColors.Glass)
     val secondary = materialYouSecondaryFor(myFill)

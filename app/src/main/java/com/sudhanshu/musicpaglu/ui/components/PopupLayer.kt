@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sudhanshu.musicpaglu.data.settings.AppSettings
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -223,6 +224,19 @@ private val POPUP_CORNER_HINT = 28.dp
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun Modifier.popupSurface(shape: CornerBasedShape, hazeState: HazeState): Modifier {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        return with(com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens) {
+            this@popupSurface.neoBrutalistSurface(
+                fill = p.surface,
+                borderColor = p.border,
+                shadowColor = p.shadow,
+                borderWidth = BorderHeavy,
+                shadowOffset = ShadowHero,
+                cornerRadius = CornerCard,
+            )
+        }
+    }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val glass = LocalLiquidGlassEnabled.current && isGlassSupported()
     // The Google theme: the flat fill a step off the page, no rim.
@@ -249,6 +263,9 @@ fun Modifier.popupSurface(shape: CornerBasedShape, hazeState: HazeState): Modifi
 /** What text and icons on a [popupSurface] are drawn in. */
 @Composable
 fun popupContentColor(): Color {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        return com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette().ink
+    }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val glass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
     return if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface

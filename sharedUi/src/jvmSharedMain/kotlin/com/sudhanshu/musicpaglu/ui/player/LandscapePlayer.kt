@@ -712,7 +712,7 @@ internal fun LandscapeCanvasBackdrop(
             onRenderedChanged = onRenderedChange,
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier),
+                .then(if (blurRadius > 0.dp && !com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier.blur(blurRadius) else Modifier),
         )
         Box(
             Modifier

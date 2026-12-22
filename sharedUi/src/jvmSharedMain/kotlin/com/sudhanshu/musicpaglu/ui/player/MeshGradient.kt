@@ -178,7 +178,7 @@ fun MeshGradientBackground(
                 scaleY = 1.3f
             }
             .background(baseColor)
-            .then(if (reduceDynamicBlur) Modifier else Modifier.blur(blurRadius)),
+            .then(if (reduceDynamicBlur || com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) Modifier else Modifier.blur(blurRadius)),
     ) {
         val anchors = listOf(
             Offset(0.20f, 0.25f),

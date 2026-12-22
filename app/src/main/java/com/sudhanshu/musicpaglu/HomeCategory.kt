@@ -1,7 +1,10 @@
 package com.sudhanshu.musicpaglu
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.animation.AnimatedVisibility
@@ -430,6 +433,45 @@ private fun HomeCategoryChips(
 
 @Composable
 private fun CategoryChip(title: String, selected: Boolean, overPage: Boolean, onClick: () -> Unit) {
+    if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) {
+        val p = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+        val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val haptics = com.sudhanshu.musicpaglu.ui.haptics.rememberHaptics()
+        val fill = if (selected) p.accentCobalt else p.surface
+        val contentInk = if (selected) p.onAccentCobalt else p.ink
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .neoBrutalist3DInteractive(
+                    fill = fill,
+                    borderColor = p.border,
+                    shadowColor = p.shadow,
+                    shape = CHIP_SHAPE,
+                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                    shadowOffset = 2.5.dp,
+                )
+                .clickable(
+                    interactionSource = press,
+                    indication = null,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = {
+                        haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Select)
+                        onClick()
+                    },
+                )
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Black else androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                ),
+                color = contentInk,
+                maxLines = 1,
+            )
+        }
+        return
+    }
     // The accent the tab bar's selected tab wears; in the Google theme its
     // second accent, in the tone the mini player and the die wear (white words).
     val google = com.sudhanshu.musicpaglu.ui.components.googleTheme()
@@ -567,7 +609,8 @@ private fun Modifier.chipRowLeadFade(state: LazyListState, leadIn: Dp, strength:
             layout(placeable.width, (placeable.height - 2 * bleed).coerceAtLeast(0)) { placeable.place(0, -bleed) }
         }
         .graphicsLayer {
-            val on = chipLeadFadeOn(strength(), scrolled(CHIP_LEAD_FADE_EXTRA.toPx()))
+            val on = !com.sudhanshu.musicpaglu.data.settings.DialSettings.neoBrutalistTheme.value &&
+                chipLeadFadeOn(strength(), scrolled(CHIP_LEAD_FADE_EXTRA.toPx()))
             compositingStrategy = if (on) CompositingStrategy.Offscreen else CompositingStrategy.Auto
         }
         .drawWithContent {
@@ -575,7 +618,7 @@ private fun Modifier.chipRowLeadFade(state: LazyListState, leadIn: Dp, strength:
             val extra = CHIP_LEAD_FADE_EXTRA.toPx()
             val by = strength().coerceIn(0f, 1f)
             val scrolledPx = scrolled(extra)
-            if (!chipLeadFadeOn(by, scrolledPx)) return@drawWithContent
+            if (com.sudhanshu.musicpaglu.data.settings.DialSettings.neoBrutalistTheme.value || !chipLeadFadeOn(by, scrolledPx)) return@drawWithContent
             val width = chipLeadFadeWidth(leadIn.toPx(), scrolledPx, extra).coerceAtMost(size.width)
             if (width <= 0f) return@drawWithContent
             drawRect(

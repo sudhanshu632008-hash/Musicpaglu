@@ -171,6 +171,10 @@ Version **4.0.0** unifies every screen, sheet, popup menu, and player layout und
 
 ## 05 // DUAL APK EDITIONS & DOWNLOADS
 
+<p align="center">
+  <img src="./docs/readme/svg/dual-apks.svg" alt="Dual APK Editions: Universal and Vivo Origin Island" width="100%" />
+</p>
+
 Download the build tailored to your device from [**GitHub Releases**](https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest). Both APKs are **R8-minified**, **ART-profile compiled**, and built for **`arm64-v8a`**:
 
 | Edition | Release APK | Package Name | Target Devices |
@@ -187,7 +191,7 @@ Download the build tailored to your device from [**GitHub Releases**](https://gi
 ## 06 // BUILDING FROM SOURCE
 
 <details>
-<summary><b>▸ Requirements & Gradle Build Commands</b></summary>
+<summary><b>Requirements &amp; Gradle Build Commands</b></summary>
 
 ### Requirements
 * **JDK 21** · **Android SDK** (API 36 / Build Tools 37.0.0) · **Android NDK 27+** · **CMake 3.22.1**
@@ -208,7 +212,7 @@ Download the build tailored to your device from [**GitHub Releases**](https://gi
 </details>
 
 <details>
-<summary><b>▸ Repository Structure</b></summary>
+<summary><b>Repository Structure</b></summary>
 
 ```text
 Musicpaglu/
@@ -239,9 +243,14 @@ Musicpaglu/
 
 ## 07 // ACKNOWLEDGEMENTS & CONTRIBUTORS
 
+<p align="center">
+  <img src="./docs/readme/svg/credits-ribbon.svg" alt="Design & Ecosystem Inspirations: Melo, LastWave, Dial by Sheetube, Unison" width="100%" />
+</p>
+
 * [**Sudhanshu Singh (@sudhanshu632008-hash)**](https://github.com/sudhanshu632008-hash) — Creator & Maintainer ([Contributors](https://github.com/sudhanshu632008-hash/Musicpaglu/graphs/contributors))
 * [**Melo**](https://github.com/aarush-io/melo) — Inspiration for tactile Neo-Brutalist 3D button physics and hard-shadow visual hierarchy. *(Independent project; not affiliated with Music Paglu.)*
 * [**LastWave**](https://github.com/Clash-Projects/LastWave-Native) — Inspiration for the Wave, Flow, Halo, and Pop lyrics modes and provider architecture. *(Independent project; not affiliated with Music Paglu.)*
+* **Dial by Sheetube** — Inspiration for interface craft and tactile UI elements. *(Independent project; not affiliated with Music Paglu.)*
 * **Unison** — Lyrics provider integration, alongside all upstream open-source libraries, codecs, and UI frameworks declared in Gradle dependencies.
 
 Contributions, bug reports, and translations are welcome.
@@ -251,6 +260,10 @@ Contributions, bug reports, and translations are welcome.
 </p>
 
 ## 08 // SUPPORT MUSIC PAGLU
+
+<p align="center">
+  <img src="./docs/readme/svg/support-heart.svg" alt="Support Music Paglu Open Source Development" width="100%" />
+</p>
 
 <div align="center">
 
@@ -282,7 +295,7 @@ Contributions, bug reports, and translations are welcome.
 
 Music Paglu is a free, open-source, non-commercial project licensed under the [**GNU General Public License v3.0 (GPL-3.0)**](./LICENSE).
 
-* **No Affiliation:** Music Paglu is an independent project and is not affiliated with, endorsed by, or sponsored by Google LLC, YouTube, YouTube Music, Vivo, iQOO, Tencent / QQ Music, Tidal, Qobuz, JioSaavn, Melo, or LastWave.
+* **No Affiliation:** Music Paglu is an independent project and is not affiliated with, endorsed by, or sponsored by Google LLC, YouTube, YouTube Music, Vivo, iQOO, Tencent / QQ Music, Tidal, Qobuz, JioSaavn, Melo, LastWave, or Dial by Sheetube.
 * **Third-Party Add-ons & Content:** Music Paglu does not host, supply, approve, or distribute copyrighted audio or third-party add-ons. Users are solely responsible for the sources and content they choose to access.
 * **Trademarks:** All product names, logos, and trademarks belong to their respective owners.
 

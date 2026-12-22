@@ -1710,6 +1710,7 @@ fun NowPlayingScreen(
      * to remove — so the gesture answers instead of silently doing nothing.
      */
     onBlockedControl: () -> Unit,
+    swipeToSkipEnabled: Boolean = true,
     onSeek: (Long) -> Unit,
     /**
      * Seek to a fraction of the track, for the scrubber.
@@ -3298,8 +3299,8 @@ fun NowPlayingScreen(
     // screen, the landscape one on the sleeve alone — the right column there is
     // full of horizontal sliders and a lyric list that should not be one stray
     // sideways drag away from changing the song.
-    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked) {
-        if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
+    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked, swipeToSkipEnabled) {
+        if (!swipeToSkipEnabled || showAudioPipeline || showCast || panelScrolling) return@pointerInput
         var total = 0f
         detectHorizontalDragGestures(
             onDragStart = { total = 0f },

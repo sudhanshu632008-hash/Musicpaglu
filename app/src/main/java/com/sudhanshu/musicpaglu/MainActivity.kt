@@ -3865,6 +3865,7 @@ private fun BitChordApp(
             onNext = { controller?.seekToNextMediaItem() },
             onPrevious = { controller?.seekToPrevious() },
             onBlockedControl = showHostOnlyNotice,
+            swipeToSkipEnabled = CustomizationSettings.swipeToSkip.collectAsStateWithLifecycle().value,
             onSeekFraction = { fraction ->
                 controller?.let { player ->
                     // Read at the moment of the seek, not from the

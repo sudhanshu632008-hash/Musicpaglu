@@ -18,8 +18,18 @@ private fun String.isFor(abi: String): Boolean =
  * ABI in its name will do. An APK for another ABI never does, as it would
  * download and then fail to install: the answer is null.
  */
-fun pickUpdateApk(assetNames: List<String>, supportedAbis: List<String>): String? {
-    val apks = assetNames.filter { it.endsWith(".apk", ignoreCase = true) }
+fun pickUpdateApk(
+    assetNames: List<String>,
+    supportedAbis: List<String>,
+    isVivoOrigin: Boolean = false,
+    isLite: Boolean = false,
+): String? {
+    val isOriginAsset: (String) -> Boolean = { it.contains("vivo-origin", ignoreCase = true) }
+    val isLiteAsset: (String) -> Boolean = { it.contains("-lite", ignoreCase = true) }
+    // Keep updates strictly within the installed edition so updating never installs a second app.
+    val apks = assetNames
+        .filter { it.endsWith(".apk", ignoreCase = true) }
+        .filter { isOriginAsset(it) == isVivoOrigin && isLiteAsset(it) == isLite }
     for (abi in supportedAbis) {
         apks.firstOrNull { it.isFor(abi) }?.let { return it }
     }

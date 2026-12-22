@@ -77,7 +77,7 @@ object AppUpdateChecker {
     private const val CACHE_SUBDIR = "updates"
 
     private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/sudhanshu632008-hash/MusicpagluNew/releases/latest"
+        "https://api.github.com/repos/sudhanshu632008-hash/Musicpaglu/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -156,6 +156,8 @@ object AppUpdateChecker {
         val name = pickUpdateApk(
             assets.mapNotNull { it["name"]?.jsonPrimitive?.contentOrNull },
             Build.SUPPORTED_ABIS.toList(),
+            isVivoOrigin = BuildConfig.VIVO_ORIGIN,
+            isLite = BuildConfig.LITE_MODE,
         )
         assets.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == name }
             ?.get("browser_download_url")
@@ -307,8 +309,12 @@ object AppUpdateChecker {
     private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)
 
     private fun parseVersion(raw: String): ParsedVersion {
-        val dash = raw.indexOf('-')
-        val base = if (dash >= 0) raw.substring(0, dash) else raw
+        // Edition suffixes like "-vivo-origin" identify the APK variant, not a pre-release build.
+        val normalized = raw
+            .removePrefix("v").removePrefix("V")
+            .replace(Regex("""-(?:vivo-origin|origin|standard|universal|lite)$""", RegexOption.IGNORE_CASE), "")
+        val dash = normalized.indexOf('-')
+        val base = if (dash >= 0) normalized.substring(0, dash) else normalized
         return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0)
     }
 

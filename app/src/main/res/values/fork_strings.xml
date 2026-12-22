@@ -81,6 +81,8 @@
     <string name="youtube_music_library_subtitle">Everything in your YouTube Music library</string>
     <string name="speed_dial_grid">Speed Dial Grid</string>
     <string name="mini_player_next_button">Show Next Button on Mini-Player</string>
+    <string name="swipe_to_skip">Swipe to Skip Tracks</string>
+    <string name="swipe_to_skip_subtitle">Swipe left or right on the player and mini-player to change songs</string>
     <string name="crop_thumbnails">Crop Thumbnails</string>
     <string name="artist_local_files_only">Show only local files</string>
     <string name="mark_artist_as_ai">Mark as AI artist</string>

@@ -3,6 +3,7 @@ package com.sudhanshu.musicpaglu.data.settings
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
+import com.sudhanshu.musicpaglu.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,6 +66,7 @@ object ThermalGuard {
 
     private fun update(thermalStatus: Int, powerSave: Boolean) {
         val next = when {
+            BuildConfig.LITE_MODE -> Level.HOT
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE -> Level.HOT
             powerSave || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&

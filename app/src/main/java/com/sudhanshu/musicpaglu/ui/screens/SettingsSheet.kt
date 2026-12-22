@@ -77,6 +77,7 @@ import com.sudhanshu.musicpaglu.sharedui.resources.ic_player_next
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.BubbleChart
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -394,6 +395,7 @@ fun SettingsScreen(
     val navTabs by CustomizationSettings.navTabs.collectAsStateWithLifecycle()
     val keepNavBarExpanded by CustomizationSettings.keepNavBarExpanded.collectAsStateWithLifecycle()
     val miniPlayerNextButton by CustomizationSettings.miniPlayerNextButton.collectAsStateWithLifecycle()
+    val swipeToSkip by CustomizationSettings.swipeToSkip.collectAsStateWithLifecycle()
     val progressBarStyle by CustomizationSettings.progressBarStyle.collectAsStateWithLifecycle()
     // A Quick Theme is picked: the settings it decides are greyed until Custom.
     val quickTheme = activeQuickTheme()
@@ -1486,6 +1488,21 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { CustomizationSettings.setMiniPlayerNextButton(!miniPlayerNextButton) },
+                )
+            }
+            val swipeToSkipTitle = stringResource(R.string.swipe_to_skip)
+            row(swipeToSkipTitle, "swipe", "gesture", "player", "mini player", "skip", "next", "previous") {
+                SettingsRow(
+                    icon = Icons.Rounded.Swipe,
+                    title = swipeToSkipTitle,
+                    subtitle = stringResource(R.string.swipe_to_skip_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = swipeToSkip,
+                            onCheckedChange = CustomizationSettings::setSwipeToSkip,
+                        )
+                    },
+                    onClick = { CustomizationSettings.setSwipeToSkip(!swipeToSkip) },
                 )
             }
         }

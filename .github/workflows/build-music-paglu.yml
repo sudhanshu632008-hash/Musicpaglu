@@ -1,4 +1,4 @@
-name: Build Music Paglu v4.0.0
+name: Build Music Paglu v4.1.0
 
 on:
   push:
@@ -9,16 +9,17 @@ on:
       tag_name:
         description: Version label (e.g. v4.0.0)
         required: false
-        default: v4.0.0
+        default: v4.1.0
       build_variant:
         description: Which APK variant(s) to build
         required: false
         type: choice
-        default: both
+        default: all
         options:
-          - both
+          - all
           - standard
           - vivo-origin
+          - lite
       publish_release:
         description: Publish GitHub Release? (Keep UNCHECKED to only build APK artifacts)
         required: false
@@ -68,7 +69,7 @@ jobs:
           fi
 
       - name: Build Standard APK (arm64-v8a — All Users)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'both' || inputs.build_variant == 'standard' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'all' || inputs.build_variant == 'standard' }}
         env:
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
@@ -89,7 +90,7 @@ jobs:
           done
 
       - name: Build Vivo OriginOS Edition APK (arm64-v8a)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'both' || inputs.build_variant == 'vivo-origin' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'all' || inputs.build_variant == 'vivo-origin' }}
         env:
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
@@ -109,32 +110,56 @@ jobs:
             sleep 15
           done
 
-      - name: Collect Dual APK Artifacts
+      - name: Build Lite Edition APK (Low-End Devices — arm64-v8a)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_variant == 'all' || inputs.build_variant == 'lite' }}
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -e
+          if [ "$SIGNED" = "true" ]; then
+            TASK=":app:assembleProdLiteRelease"
+            SKIP_LINT="-x lintVitalProdLiteRelease"
+            EXTRA=""
+          else
+            TASK=":app:assembleProdLiteBenchmark"
+            SKIP_LINT="-x lintVitalProdLiteBenchmark"
+            EXTRA="-PnoBenchmarkSuffix"
+          fi
+          for attempt in 1 2 3; do
+            if ./gradlew $TASK $SKIP_LINT -Parm64Only $EXTRA --no-daemon --stacktrace; then break; fi
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep 15
+          done
+
+      - name: Collect Triple APK Artifacts
         id: prep_apk
         env:
           TAG_INPUT: ${{ inputs.tag_name }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           set -e
-          TAG="${TAG_INPUT:-v4.0.0}"
+          TAG="${TAG_INPUT:-v4.1.0}"
           mkdir -p build/release-assets
 
           PROD_DIR="app/build/outputs/apk/prod/benchmark"
           [ "$SIGNED" = "true" ] && PROD_DIR="app/build/outputs/apk/prod/release"
           if [ -d "$PROD_DIR" ]; then
             PROD_APK=$(find "$PROD_DIR" -name "*.apk" | head -n 1)
-            if [ -n "$PROD_APK" ]; then
-              cp "$PROD_APK" "build/release-assets/MusicPaglu-${TAG}-arm64-v8a.apk"
-            fi
+            [ -n "$PROD_APK" ] && cp "$PROD_APK" "build/release-assets/MusicPaglu-${TAG}-arm64-v8a.apk"
           fi
 
           VIVO_DIR="app/build/outputs/apk/vivoOrigin/benchmark"
           [ "$SIGNED" = "true" ] && VIVO_DIR="app/build/outputs/apk/vivoOrigin/release"
           if [ -d "$VIVO_DIR" ]; then
             VIVO_APK=$(find "$VIVO_DIR" -name "*.apk" | head -n 1)
-            if [ -n "$VIVO_APK" ]; then
-              cp "$VIVO_APK" "build/release-assets/MusicPaglu-${TAG}-vivo-origin-arm64-v8a.apk"
-            fi
+            [ -n "$VIVO_APK" ] && cp "$VIVO_APK" "build/release-assets/MusicPaglu-${TAG}-vivo-origin-arm64-v8a.apk"
+          fi
+
+          LITE_DIR="app/build/outputs/apk/prodLite/benchmark"
+          [ "$SIGNED" = "true" ] && LITE_DIR="app/build/outputs/apk/prodLite/release"
+          if [ -d "$LITE_DIR" ]; then
+            LITE_APK=$(find "$LITE_DIR" -name "*.apk" | head -n 1)
+            [ -n "$LITE_APK" ] && cp "$LITE_APK" "build/release-assets/MusicPaglu-${TAG}-lite-arm64-v8a.apk"
           fi
 
           ls -lh build/release-assets/

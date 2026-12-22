@@ -79,12 +79,13 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = 400
-        versionName = "4.0.0"
+        versionCode = 410
+        versionName = "4.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Last.fm credentials are supplied locally and never committed.
+        buildConfigField("boolean", "LITE_MODE", "false")
         buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         // The debug settings command (docs/debug-settings.md): only in a build
@@ -159,6 +160,13 @@ android {
             dimension = "env"
             // Matches defaultConfig — this is the package already shipped/installed.
         }
+        create("prodLite") {
+            dimension = "env"
+            applicationId = "com.sudhanshu.musicpaglu.lite"
+            versionNameSuffix = "-lite"
+            buildConfigField("boolean", "LITE_MODE", "true")
+            resValue("string", "app_name", "Music Paglu Lite")
+        }
     }
 
     signingConfigs {
@@ -202,6 +210,7 @@ android {
              * `benchmark` build type below before it ships.
              */
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

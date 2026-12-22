@@ -111,6 +111,9 @@ object CustomizationSettings {
     /** The skip button on the miniplayer. Off: swiping it sideways still skips either way. */
     val miniPlayerNextButton = MutableStateFlow(false)
 
+    /** Whether horizontal swipes on the full player and mini-player skip tracks. */
+    val swipeToSkip = MutableStateFlow(true)
+
     /** Fill thumbnails that aren't square, trimming any bars baked into them, instead of fitting them. */
     val cropThumbnails = MutableStateFlow(true)
 
@@ -410,6 +413,7 @@ object CustomizationSettings {
         startPage.value = NavPage.entries.firstOrNull { it.name == p.getString(KEY_START_PAGE, null) } ?: NavPage.HOME
         keepNavBarExpanded.value = p.getBoolean(KEY_KEEP_NAV_EXPANDED, false)
         miniPlayerNextButton.value = p.getBoolean(KEY_MINI_PLAYER_NEXT, false)
+        swipeToSkip.value = p.getBoolean(KEY_SWIPE_TO_SKIP, true)
         cropThumbnails.value = p.getBoolean(KEY_CROP_THUMBNAILS, true)
         // Find Your Mood is hidden until it is turned on.
         hiddenHomeSections.value = p.getStringSet(KEY_HIDDEN_HOME_SECTIONS, null)
@@ -759,6 +763,11 @@ object CustomizationSettings {
     fun setMiniPlayerNextButton(value: Boolean) {
         miniPlayerNextButton.value = value
         prefs?.edit()?.putBoolean(KEY_MINI_PLAYER_NEXT, value)?.apply()
+    }
+
+    fun setSwipeToSkip(value: Boolean) {
+        swipeToSkip.value = value
+        prefs?.edit()?.putBoolean(KEY_SWIPE_TO_SKIP, value)?.apply()
     }
 
     fun playlistBackdropKey(browseId: String): String = browseId.removePrefix("VL")
@@ -1165,6 +1174,7 @@ object CustomizationSettings {
     private const val KEY_LIBRARY_SOURCE = "custom_library_source"
     private const val KEY_LAST_SPEED_DIAL = "custom_last_speed_dial"
     private const val KEY_MINI_PLAYER_NEXT = "custom_mini_player_next"
+    private const val KEY_SWIPE_TO_SKIP = "custom_swipe_to_skip"
     private const val KEY_CROP_THUMBNAILS = "custom_crop_thumbnails"
     private const val KEY_HIDDEN_HOME_SECTIONS = "custom_hidden_home_sections"
     private const val KEY_GENERATE_PLAYLIST_IMAGES = "custom_generate_playlist_images"

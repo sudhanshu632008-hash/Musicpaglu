@@ -1,20 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 22" width="100%" role="img" aria-label="Animated Neo-Brutalist Divider">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 14" width="900" height="14" role="img" aria-label="Section Divider">
   <defs>
-    <clipPath id="divClip"><rect x="4" y="5" width="992" height="10" rx="5"/></clipPath>
+    <clipPath id="divClip">
+      <rect x="2" y="4" width="896" height="6" rx="3" />
+    </clipPath>
     <style>
-      @keyframes slideBar { 0% { transform: translateX(-220px); } 100% { transform: translateX(1000px); } }
-      .slider { animation: slideBar 4.2s linear infinite; }
+      .glide { animation: slideBar 7s ease-in-out infinite alternate; }
+      @keyframes slideBar {
+        0% { transform: translateX(0px); }
+        100% { transform: translateX(656px); }
+      }
     </style>
   </defs>
-  <rect x="6" y="7" width="992" height="10" rx="5" fill="#141414"/>
-  <rect x="4" y="5" width="992" height="10" rx="5" fill="#F6F1E7" stroke="#141414" stroke-width="2.5"/>
+  <rect x="2" y="4" width="896" height="6" rx="3" fill="#FAF7F2" stroke="#161618" stroke-width="1.5" />
   <g clip-path="url(#divClip)">
-    <g class="slider">
-      <rect x="0" y="5" width="55" height="10" fill="#FFE600"/>
-      <rect x="55" y="5" width="55" height="10" fill="#FF6B6B"/>
-      <rect x="110" y="5" width="55" height="10" fill="#39D353"/>
-      <rect x="165" y="5" width="55" height="10" fill="#2962FF"/>
+    <g class="glide">
+      <rect x="2" y="4" width="60" height="6" fill="#E8B931" />
+      <rect x="62" y="4" width="60" height="6" fill="#E06D53" />
+      <rect x="122" y="4" width="60" height="6" fill="#2E9E6B" />
+      <rect x="182" y="4" width="60" height="6" fill="#3B5BDB" />
     </g>
   </g>
-  <rect x="4" y="5" width="992" height="10" rx="5" fill="none" stroke="#141414" stroke-width="2.5"/>
 </svg>

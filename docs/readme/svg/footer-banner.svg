@@ -1,29 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 84" width="100%" role="img" aria-label="Music Paglu v4.0.0 Footer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 72" width="900" height="72" role="img" aria-label="Music Paglu v4.0.0 Footer Banner">
   <defs>
     <style>
-      .t-h { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 900; }
-      .t-m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
-      @keyframes waveA { 0%,100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
-      @keyframes waveB { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.35); } }
-      .wa { transform-box: fill-box; transform-origin: center; animation: waveA 0.9s ease-in-out infinite; }
-      .wb { transform-box: fill-box; transform-origin: center; animation: waveB 0.75s ease-in-out infinite; }
+      .ft-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 900; fill: #FAF7F2; letter-spacing: 1.2px; }
+      .ft-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #B8B2A6; letter-spacing: 0.8px; }
+      .bar { transform-box: fill-box; transform-origin: center; }
+      .b1 { animation: wave 1.1s ease-in-out infinite; }
+      .b2 { animation: wave 0.9s ease-in-out 0.2s infinite; }
+      .b3 { animation: wave 1.2s ease-in-out 0.35s infinite; }
+      @keyframes wave {
+        0%, 100% { transform: scaleY(0.35); }
+        50% { transform: scaleY(1); }
+      }
     </style>
   </defs>
-  <rect x="10" y="10" width="984" height="66" rx="16" fill="#FFE600"/>
-  <rect x="4" y="4" width="984" height="66" rx="16" fill="#141414" stroke="#141414" stroke-width="3"/>
+  <rect x="8" y="8" width="886" height="58" rx="12" fill="#E8B931" />
+  <rect x="4" y="4" width="886" height="58" rx="12" fill="#161618" stroke="#161618" stroke-width="2" />
 
-  <!-- Left bars -->
-  <rect class="wa" x="28" y="24" width="6" height="26" rx="3" fill="#FFE600"/>
-  <rect class="wb" x="39" y="19" width="6" height="36" rx="3" fill="#FF6B6B"/>
-  <rect class="wa" x="50" y="22" width="6" height="30" rx="3" fill="#39D353"/>
-  <rect class="wb" x="61" y="25" width="6" height="24" rx="3" fill="#2962FF"/>
+  <!-- Left Equalizer -->
+  <rect class="bar b1" x="28" y="21" width="4.5" height="24" rx="2.25" fill="#E8B931" />
+  <rect class="bar b2" x="37" y="17" width="4.5" height="32" rx="2.25" fill="#E06D53" />
+  <rect class="bar b3" x="46" y="23" width="4.5" height="20" rx="2.25" fill="#2E9E6B" />
 
-  <text x="500" y="34" class="t-h" font-size="18" fill="#FFE600" text-anchor="middle" letter-spacing="1.2">MUSIC PAGLU v4.0.0 — FREE &amp; OPEN SOURCE FOREVER</text>
-  <text x="500" y="54" class="t-m" font-size="11.5" fill="#F6F1E7" text-anchor="middle">BUILT BY SUDHANSHU SINGH · GNU GPL-3.0 · STAR THE REPO IF YOU LOVE IT ★</text>
+  <!-- Center Copy -->
+  <text x="447" y="30" text-anchor="middle" class="ft-main">MUSIC PAGLU  ·  v4.0.0</text>
+  <text x="447" y="49" text-anchor="middle" class="ft-sub">TACTILE 3D PHYSICS  ·  120FPS THERMALGUARD  ·  BIT-PERFECT AUDIO</text>
 
-  <!-- Right bars -->
-  <rect class="wb" x="926" y="25" width="6" height="24" rx="3" fill="#2962FF"/>
-  <rect class="wa" x="937" y="22" width="6" height="30" rx="3" fill="#39D353"/>
-  <rect class="wb" x="948" y="19" width="6" height="36" rx="3" fill="#FF6B6B"/>
-  <rect class="wa" x="959" y="24" width="6" height="26" rx="3" fill="#FFE600"/>
+  <!-- Right Equalizer -->
+  <rect class="bar b3" x="843" y="23" width="4.5" height="20" rx="2.25" fill="#2E9E6B" />
+  <rect class="bar b2" x="852" y="17" width="4.5" height="32" rx="2.25" fill="#E06D53" />
+  <rect class="bar b1" x="861" y="21" width="4.5" height="24" rx="2.25" fill="#E8B931" />
 </svg>

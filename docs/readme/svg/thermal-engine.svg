@@ -1,40 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 132" width="100%" role="img" aria-label="120fps R8 Compose and Real-Time ThermalGuard">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 112" width="900" height="112" role="img" aria-label="120FPS R8, Zero-IPC Queue Drag, and ThermalGuard Engine">
   <defs>
     <style>
-      .t-h { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 900; }
-      .t-m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
-      @keyframes fillBar { 0%,100% { width: 220px; } 50% { width: 256px; } }
-      @keyframes dragPulse { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-      @keyframes coolBeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-      .barAnim { animation: fillBar 2.4s ease-in-out infinite; }
-      .dragAnim { animation: dragPulse 1.8s ease-in-out infinite; }
-      .coolAnim { transform-box: fill-box; transform-origin: center; animation: coolBeat 2s ease-in-out infinite; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #6E6A63; letter-spacing: 0.8px; }
+      .val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17.5px; font-weight: 900; fill: #161618; }
+      .meta { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #161618; }
+      .bar-fill { transform-box: fill-box; transform-origin: left center; animation: fillPulse 3.2s ease-in-out infinite; }
+      .drag-pill { animation: dragFloat 2.8s ease-in-out infinite; }
+      .cool-dot { animation: coolPulse 2s ease-in-out infinite; }
+      @keyframes fillPulse {
+        0%, 100% { transform: scaleX(0.84); }
+        50% { transform: scaleX(1); }
+      }
+      @keyframes dragFloat {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(18px); }
+      }
+      @keyframes coolPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
     </style>
   </defs>
 
   <!-- KPI 1: 120 FPS R8 -->
-  <rect x="14" y="14" width="310" height="106" rx="16" fill="#141414"/>
-  <rect x="8" y="8" width="310" height="106" rx="16" fill="#F6F1E7" stroke="#141414" stroke-width="3.5"/>
-  <text x="26" y="34" class="t-m" font-size="11.5" fill="#141414">RENDERING ENGINE</text>
-  <text x="26" y="64" class="t-h" font-size="24" fill="#141414">120 FPS R8</text>
-  <rect x="26" y="78" width="268" height="18" rx="9" fill="#E6DFD2" stroke="#141414" stroke-width="2.5"/>
-  <rect class="barAnim" x="28" y="80" width="248" height="14" rx="7" fill="#39D353"/>
+  <rect x="10" y="10" width="282" height="94" rx="13" fill="#161618" />
+  <rect x="6" y="6" width="282" height="94" rx="13" fill="#FAF7F2" stroke="#161618" stroke-width="2.2" />
+  <rect x="6" y="6" width="8" height="94" rx="4" fill="#2E9E6B" />
+  <text x="26" y="29" class="lbl">RENDERING PIPELINE</text>
+  <text x="26" y="53" class="val">120 FPS · R8</text>
+  <rect x="26" y="66" width="244" height="18" rx="9" fill="#FFFFFF" stroke="#161618" stroke-width="1.5" />
+  <rect class="bar-fill" x="28" y="68" width="222" height="14" rx="7" fill="#2E9E6B" />
+  <text x="36" y="79" font-size="9" font-family="ui-monospace, monospace" font-weight="800" fill="#FFFFFF">ART BASELINE PROFILES</text>
 
-  <!-- KPI 2: Zero-IPC Queue -->
-  <rect x="348" y="14" width="310" height="106" rx="16" fill="#141414"/>
-  <rect x="342" y="8" width="310" height="106" rx="16" fill="#FFE600" stroke="#141414" stroke-width="3.5"/>
-  <text x="360" y="34" class="t-m" font-size="11.5" fill="#141414">QUEUE REORDERING</text>
-  <text x="360" y="64" class="t-h" font-size="24" fill="#141414">ZERO-IPC DRAG</text>
-  <g class="dragAnim">
-    <rect x="360" y="76" width="268" height="22" rx="7" fill="#141414"/>
-    <text x="494" y="91" class="t-m" font-size="11.5" fill="#FFE600" text-anchor="middle">≡ GPU graphicsLayer · 0ms JITTER</text>
+  <!-- KPI 2: ZERO-IPC DRAG -->
+  <rect x="313" y="10" width="282" height="94" rx="13" fill="#161618" />
+  <rect x="309" y="6" width="282" height="94" rx="13" fill="#FAF7F2" stroke="#161618" stroke-width="2.2" />
+  <rect x="309" y="6" width="8" height="94" rx="4" fill="#E8B931" />
+  <text x="329" y="29" class="lbl">QUEUE REORDERING</text>
+  <text x="329" y="53" class="val">ZERO-IPC DRAG</text>
+  <rect x="329" y="66" width="244" height="18" rx="9" fill="#FFFFFF" stroke="#161618" stroke-width="1.5" />
+  <g class="drag-pill">
+    <rect x="331" y="68" width="186" height="14" rx="7" fill="#161618" />
+    <text x="342" y="78" font-size="9" font-family="ui-monospace, monospace" font-weight="700" fill="#FAF7F2">GPU graphicsLayer · 0ms</text>
   </g>
 
-  <!-- KPI 3: ThermalGuard -->
-  <rect x="682" y="14" width="310" height="106" rx="16" fill="#141414"/>
-  <rect x="676" y="8" width="310" height="106" rx="16" fill="#2962FF" stroke="#141414" stroke-width="3.5"/>
-  <text x="694" y="34" class="t-m" font-size="11.5" fill="#F6F1E7">THERMAL &amp; BATTERY</text>
-  <text x="694" y="64" class="t-h" font-size="24" fill="#FFFFFF">THERMALGUARD</text>
-  <circle class="coolAnim" cx="704" cy="87" r="7" fill="#39D353" stroke="#141414" stroke-width="2"/>
-  <text x="720" y="91" class="t-m" font-size="11.5" fill="#FFFFFF">LIVE ADAPTIVE BLUR &amp; FPS</text>
+  <!-- KPI 3: THERMALGUARD -->
+  <rect x="616" y="10" width="278" height="94" rx="13" fill="#161618" />
+  <rect x="612" y="6" width="278" height="94" rx="13" fill="#FAF7F2" stroke="#161618" stroke-width="2.2" />
+  <rect x="612" y="6" width="8" height="94" rx="4" fill="#3B5BDB" />
+  <text x="632" y="29" class="lbl">THERMAL &amp; BATTERY</text>
+  <text x="632" y="53" class="val">THERMALGUARD</text>
+  <rect x="632" y="66" width="240" height="18" rx="9" fill="#FFFFFF" stroke="#161618" stroke-width="1.5" />
+  <circle class="cool-dot" cx="645" cy="75" r="4.5" fill="#3B5BDB" />
+  <text x="657" y="78.5" class="meta">ADAPTIVE BLUR &amp; FRAME PACING</text>
 </svg>

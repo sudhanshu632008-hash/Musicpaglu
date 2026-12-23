@@ -218,10 +218,16 @@ private fun PlayerPanelBody(
         covered || !pillVisible -> Modifier
         nbP != null -> Modifier
             .clip(shape)
-            .background(nbP.accentYellow, shape)
+            .drawBehind {
+                val pAlpha = (1f - dock.panelFill(pillUntil)).coerceIn(0f, 1f)
+                if (pAlpha > 0f) drawRect(nbP.accentYellow.copy(alpha = pAlpha))
+            }
             .border(2.dp, nbP.border, shape)
         glass -> Modifier.liquidGlass(shape, shadowFade = { panelShadowFade(dock.openFraction()) })
-        accentFill != null -> Modifier.clip(shape).background(accentFill)
+        accentFill != null -> Modifier.clip(shape).drawBehind {
+            val pAlpha = (1f - dock.panelFill(pillUntil)).coerceIn(0f, 1f)
+            if (pAlpha > 0f) drawRect(accentFill.copy(alpha = pAlpha))
+        }
         else -> Modifier.plainPillSurface(shape, hazeState)
     }
 
@@ -263,12 +269,12 @@ private fun PlayerPanelBody(
                 .playerPullDown(motion),
         ) {
             if (!covered) {
+                val themeSurface = MaterialTheme.colorScheme.surface
                 Box(
                     Modifier
                         .matchParentSize()
                         .graphicsLayer { alpha = dock.panelFill(pillUntil) }
-                        // In Neo-Brutalist mode, expand cleanly into nbP.background with zero dark-grey flash.
-                        .background(nbP?.canvas ?: accentFill ?: PanelFill, shape),
+                        .background(nbP?.canvas ?: accentFill ?: themeSurface, shape),
                 )
             }
             Box(Modifier.fillMaxSize().clip(shape)) {

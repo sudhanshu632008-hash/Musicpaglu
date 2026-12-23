@@ -85,7 +85,7 @@ object BiniLyrics {
         // on trust, as it always was.
         if (!isrc.isNullOrBlank()) return@withContext results.firstOrNull()
         results.firstOrNull { hit ->
-            hit.trackName.isNullOrBlank() || SongMatch.matches(
+            !hit.trackName.isNullOrBlank() && SongMatch.matches(
                 wantedTitle = title,
                 wantedArtist = artist,
                 wantedDurationMs = durationMs,

@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +27,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Link
@@ -205,24 +211,55 @@ fun PlaylistPickerSheet(
                 Spacer(Modifier.height(12.dp))
                 val adds = playlists.filter { it.playlistId in selected && it.playlistId !in members }
                 val removes = playlists.filter { it.playlistId in selected && it.playlistId in members }
-                Button(
-                    onClick = {
-                        if (adds.isNotEmpty()) onAdd(adds)
-                        if (removes.isNotEmpty()) onRemove?.invoke(removes)
-                    },
-                    enabled = adds.isNotEmpty() || (removes.isNotEmpty() && onRemove != null),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 22.dp),
-                ) {
-                    Text(
-                        when {
-                            // Taking the track out of a playlist is saved, not added.
-                            removes.isNotEmpty() -> stringResource(R.string.save)
-                            adds.isEmpty() -> stringResource(R.string.add_to_playlist)
-                            else -> pluralStringResource(R.plurals.add_to_playlists_count, adds.size, adds.size)
+                val ctaEnabled = adds.isNotEmpty() || (removes.isNotEmpty() && onRemove != null)
+                val ctaLabel = when {
+                    // Taking the track out of a playlist is saved, not added.
+                    removes.isNotEmpty() -> stringResource(R.string.save)
+                    adds.isEmpty() -> stringResource(R.string.add_to_playlist)
+                    else -> pluralStringResource(R.plurals.add_to_playlists_count, adds.size, adds.size)
+                }
+                val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+                val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+                if (nbP != null) {
+                    val btnShape = RoundedCornerShape(14.dp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 22.dp)
+                            .neoBrutalist3DInteractive(
+                                fill = if (ctaEnabled) nbP.accentCoral else nbP.surface,
+                                borderColor = if (ctaEnabled) nbP.border else nbP.border.copy(alpha = 0.45f),
+                                shadowColor = nbP.shadow,
+                                shape = btnShape,
+                                borderWidth = 2.dp,
+                                shadowOffset = if (ctaEnabled) 3.dp else 0.dp,
+                            )
+                            .clickable(enabled = ctaEnabled) {
+                                if (adds.isNotEmpty()) onAdd(adds)
+                                if (removes.isNotEmpty()) onRemove?.invoke(removes)
+                            }
+                            .padding(vertical = 13.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = ctaLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (ctaEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    Button(
+                        onClick = {
+                            if (adds.isNotEmpty()) onAdd(adds)
+                            if (removes.isNotEmpty()) onRemove?.invoke(removes)
                         },
-                    )
+                        enabled = ctaEnabled,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 22.dp),
+                    ) {
+                        Text(ctaLabel)
+                    }
                 }
             }
         }
@@ -232,29 +269,100 @@ fun PlaylistPickerSheet(
 
 @Composable
 private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -> Unit) {
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val isLikedPlaylist = playlist.playlistId == "LM" ||
+        playlist.playlistId == "VLLM" ||
+        playlist.playlistId.endsWith(":liked") ||
+        playlist.title.equals("Liked songs", ignoreCase = true)
+    val rowShape = RoundedCornerShape(14.dp)
+    val artShape = RoundedCornerShape(9.dp)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .neoBrutalist3DInteractive(
+                            fill = if (selected) nbP.accentYellow else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = rowShape,
+                            borderWidth = 2.dp,
+                            shadowOffset = if (selected) 3.dp else 0.dp,
+                        )
+                } else {
+                    Modifier
+                }
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 8.dp),
+            .padding(horizontal = if (nb) 14.dp else 22.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = playlist.thumbnailUrl.artworkAt(ROW_ART_PX),
-            contentDescription = null,
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .thumbnailBorder(RoundedCornerShape(7.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentScale = com.sudhanshu.musicpaglu.ui.components.thumbnailContentScale(),
-        )
-        Spacer(Modifier.width(16.dp))
+        when {
+            isLikedPlaylist -> {
+                val badgeFill = nbP?.accentCoral ?: Color(0xFFFF6B57)
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(artShape)
+                        .background(badgeFill)
+                        .then(
+                            if (nbP != null) Modifier.border(2.dp, nbP.border, artShape)
+                            else Modifier.thumbnailBorder(artShape)
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+            playlist.thumbnailUrl.isNullOrBlank() -> {
+                val badgeFill = nbP?.accentMint ?: MaterialTheme.colorScheme.surfaceVariant
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(artShape)
+                        .background(badgeFill)
+                        .then(
+                            if (nbP != null) Modifier.border(2.dp, nbP.border, artShape)
+                            else Modifier.thumbnailBorder(artShape)
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                        contentDescription = null,
+                        tint = if (nbP != null) nbP.border else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+            else -> {
+                AsyncImage(
+                    model = playlist.thumbnailUrl.artworkAt(ROW_ART_PX),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(artShape)
+                        .thumbnailBorder(artShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentScale = com.sudhanshu.musicpaglu.ui.components.thumbnailContentScale(),
+                )
+            }
+        }
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = playlist.title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = if (nbP != null && selected) nbP.border else MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -262,7 +370,7 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
                 Text(
                     text = com.sudhanshu.musicpaglu.ui.components.OwnerMask.hide(playlist.subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (nbP != null && selected) nbP.border.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -272,7 +380,11 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
         Icon(
             imageVector = if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
             contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = when {
+                nbP != null && selected -> nbP.border
+                selected -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
             modifier = Modifier.size(24.dp),
         )
     }

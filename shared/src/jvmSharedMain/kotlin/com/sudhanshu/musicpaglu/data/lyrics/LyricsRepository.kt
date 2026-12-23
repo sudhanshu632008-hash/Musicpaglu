@@ -293,10 +293,16 @@ object LyricsRepository {
      */
     private fun fitsTrack(lines: List<LyricLine>, durationMs: Long): Boolean {
         if (durationMs <= 0) return true
-        val lastSung = lines.filter { it.text.isNotBlank() }.maxOfOrNull { line ->
+        val sung = lines.filter { it.text.isNotBlank() }
+        if (sung.isEmpty()) return true
+        val timed = sung.any { it.timeMs > 0L }
+        val lastSung = sung.maxOfOrNull { line ->
             maxOf(line.timeMs, line.words.lastOrNull()?.endMs ?: 0L)
         } ?: return true
-        return lastSung <= durationMs + OVERRUN_MS
+        if (lastSung > durationMs + OVERRUN_MS) return false
+        // Reject tiny timed stubs (e.g. a 15s skit/wrong match) on full-length songs.
+        if (timed && durationMs >= 90_000L && lastSung < 20_000L) return false
+        return true
     }
 
     /** How far past the track's end a lyric may still be stamped; see [fitsTrack]. */

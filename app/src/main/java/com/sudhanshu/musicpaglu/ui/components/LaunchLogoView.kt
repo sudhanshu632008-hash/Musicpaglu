@@ -2,36 +2,31 @@ package com.sudhanshu.musicpaglu.ui.components
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import com.sudhanshu.musicpaglu.AppIcon
 import com.sudhanshu.musicpaglu.R
 
 /**
- * The splash's logo animation, drawn by the app itself.
- *
- * A start from a widget gets a plain splash from the system: its colour and
- * no logo, so the screen stayed black until the app let go and the lit logo
- * came on all at once (see [LaunchWipeView]). Where the app knows it was
- * started that way, it lays this over its window in the first frame instead:
- * the same black or white ground and the same squares building themselves
- * (`drawable/splash_logo`), centred as the system centres its icon. It goes
- * once the app is ready and the animation has played through, by the same
- * sweep as the system splash's, which takes over with the logo lit, so the
- * two starts end alike.
- *
- * Touches pass through: it is never clickable.
+ * The splash's logo animation, drawn by the app itself using the user's chosen
+ * launcher icon and harmonized background color.
  */
 class LaunchLogoView(context: Context, private val dark: Boolean) : View(context) {
+    private val chosenIcon: AppIcon = AppIcon.current(context)
+    private val bgColor: Int = chosenIcon.splashBackgroundColor(dark)
     private val logo: Drawable? =
-        context.getDrawable(if (dark) R.drawable.splash_logo else R.drawable.splash_logo_light)?.mutate()
+        runCatching { context.getDrawable(chosenIcon.iconRes)?.mutate() }.getOrNull()
+            ?: context.getDrawable(if (dark) R.drawable.splash_logo else R.drawable.splash_logo_light)?.mutate()
+    private val clipRect = RectF()
+    private val clipPath = Path()
     private var attachedAt = 0L
 
-    /** When the dim logo began to fade in, and when the squares began to build. */
     private var shownAt = 0L
     private var startedAt = 0L
     private var leaving = false
@@ -42,12 +37,6 @@ class LaunchLogoView(context: Context, private val dark: Boolean) : View(context
         postOnAnimation(::checkReady)
     }
 
-    /**
-     * The animation starts here, when the system's own splash lets go and this
-     * is first to be seen: the window is drawn well before that, behind the
-     * system's splash and the transition that opens the app, and an animation
-     * started at the first draw would be half over by the time anyone saw it.
-     */
     fun begin() {
         if (shownAt != 0L) return
         shownAt = SystemClock.uptimeMillis()
@@ -56,9 +45,8 @@ class LaunchLogoView(context: Context, private val dark: Boolean) : View(context
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(if (dark) Color.BLACK else Color.WHITE)
+        canvas.drawColor(bgColor)
         if (shownAt == 0L) return
-        // The dim logo fades in first, then the squares build themselves.
         val now = SystemClock.uptimeMillis()
         val fade = ((now - shownAt) / FADE_IN_MS.toFloat()).coerceIn(0f, 1f)
         logo?.alpha = (255 * fade).toInt()
@@ -72,14 +60,21 @@ class LaunchLogoView(context: Context, private val dark: Boolean) : View(context
         val cx = width / 2
         val cy = height / 2
         logo?.let {
-            it.bounds = Rect(cx - half, cy - half, cx + half, cy + half)
+            val box = Rect(cx - half, cy - half, cx + half, cy + half)
+            clipRect.set(box)
+            val corner = LOGO_CORNER_DP * resources.displayMetrics.density
+            clipPath.reset()
+            clipPath.addRoundRect(clipRect, corner, corner, Path.Direction.CW)
+            val save = canvas.save()
+            canvas.clipPath(clipPath)
+            it.bounds = box
             it.draw(canvas)
+            canvas.restoreToCount(save)
         }
     }
 
     private fun checkReady() {
         if (leaving || !isAttachedToWindow) return
-        // The system's splash should have let go long since: do not wait on it forever.
         if (startedAt == 0L) {
             if (shownAt == 0L && SystemClock.uptimeMillis() - attachedAt > SPLASH_WAIT_MS) begin()
             postOnAnimation(::checkReady)
@@ -93,18 +88,13 @@ class LaunchLogoView(context: Context, private val dark: Boolean) : View(context
         }
         leaving = true
         val root = parent as? ViewGroup ?: return
-        // The wipe draws the same ground and the lit logo, then this goes.
         LaunchWipeView(context, dark).runOver(root, null) { root.removeView(this) }
     }
 
     private companion object {
-        /** The splash icon's box when it has no icon background. */
-        const val LOGO_DP = 288f
-
-        /** How long the dim logo takes to fade in before the squares start to build. */
+        const val LOGO_DP = 112f
+        const val LOGO_CORNER_DP = 26f
         const val FADE_IN_MS = 200L
-
-        /** The longest to wait for the system's splash to let go before the logo starts anyway. */
         const val SPLASH_WAIT_MS = 3_000L
     }
 }

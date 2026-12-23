@@ -145,6 +145,8 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.Job
@@ -376,6 +378,8 @@ private const val SCROLL_LEAD_MAX_MS = 500L
  * start together.
  */
 private val LYRIC_EASING = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)
+/** Mochi-style unhurried ease-out curve for Halo: silky deceleration with zero snap. */
+private val HALO_MOCHY_EASING = CubicBezierEasing(0.25f, 0.10f, 0.20f, 1.0f)
 private const val LYRIC_SETTLE_MS = 400
 
 /** How long the strip's break bar and a sung line take to change places. */
@@ -529,7 +533,7 @@ internal fun LyricsStatusWithChange(
  * lyrics are brought forward by this much as the baseline; the offset the
  * listener sets is counted from here, and still reads 0.00 at this point.
  */
-internal const val LYRICS_BASELINE_OFFSET_MS = -350
+internal const val LYRICS_BASELINE_OFFSET_MS = -120
 
 internal fun adjustedLyricsPosition(positionMs: Long, offsetMs: Int): Long =
     (positionMs - (offsetMs + LYRICS_BASELINE_OFFSET_MS).toLong()).coerceAtLeast(0L)
@@ -937,11 +941,18 @@ private fun SweptLyricLine(
             (lineEndMs ?: line.sungUntilMs ?: (line.timeMs + 4_000L)).coerceAtLeast(line.timeMs + 350L)
         }
     }
+    val mochyProportionalWords = remember(line.text, line.timeMs, effectiveEndMs, line.words.isEmpty()) {
+        if (line.words.isNotEmpty() || line.text.isBlank()) {
+            emptyList()
+        } else {
+            buildMochyProportionalWords(line.text, line.timeMs, effectiveEndMs)
+        }
+    }
     val effectiveAnimUntilMs = remember(line, effectiveEndMs) {
         if (line.isWordSynced || line.timingSource != null) {
-            maxOf(line.animatesUntilMs, line.endMs + FEATHER_TAIL_MS)
+            maxOf(line.animatesUntilMs, line.endMs + maxOf(FEATHER_TAIL_MS, 360L))
         } else {
-            effectiveEndMs + FEATHER_TAIL_MS
+            effectiveEndMs + maxOf(FEATHER_TAIL_MS, 360L)
         }
     }
     val revealedAt: (Long) -> Float = { pos ->
@@ -1020,6 +1031,26 @@ private fun SweptLyricLine(
                 .then(inner)
         } else if (!rise) {
             inner
+        } else if (lyricsStyle == LyricsStyle.HALO) {
+            Modifier
+                .drawWithContent {
+                    val measured = layout
+                    if (measured == null) {
+                        drawContent()
+                    } else {
+                        val pos = drawnAt()
+                        drawMochyCharacterWave(
+                            layout = measured,
+                            line = line,
+                            fallbackWords = mochyProportionalWords,
+                            positionMs = pos,
+                            revealedChars = revealedAt(pos),
+                            inset = glowRoom.toPx(),
+                            floatPeakPx = 4.2.dp.toPx(),
+                        )
+                    }
+                }
+                .then(inner)
         } else {
             Modifier
                 .drawWithContent {
@@ -1119,13 +1150,13 @@ private fun SweptLyricLine(
         val isMovingNow = phase.value == PHASE_MOVING
         if (glowAlpha > 0.01f && !pop && !reduceDynamicBlur && isMovingNow) {
             val styleGlowStrength = when (lyricsStyle) {
-                LyricsStyle.HALO -> (glowAlpha * 0.78f).coerceIn(0f, 1f)
+                LyricsStyle.HALO -> (glowAlpha * 0.60f).coerceIn(0f, 1f)
                 LyricsStyle.WAVE -> (glowAlpha * 0.56f).coerceIn(0f, 1f)
                 LyricsStyle.FLOW -> (glowAlpha * 0.42f).coerceIn(0f, 1f)
                 LyricsStyle.POP -> 0f
             }
             val styleGlowRadius = when (lyricsStyle) {
-                LyricsStyle.HALO -> 8.5.dp
+                LyricsStyle.HALO -> 9.dp
                 LyricsStyle.WAVE -> glowRadius
                 LyricsStyle.FLOW -> 5.dp
                 LyricsStyle.POP -> glowRadius
@@ -1264,6 +1295,285 @@ private fun ContentDrawScope.glowGrown(
  * Costs nothing at all until something is off the floor: a line with no lift
  * on it draws exactly once, the same as it did before any of this.
  */
+private data class MochyWordTiming(
+    val startChar: Int,
+    val endChar: Int,
+    val startMs: Long,
+    val endMs: Long,
+)
+
+/**
+ * MochyLyrics.kt proportional word-timing synthesizer for line-synced lyrics:
+ * splits the line into words and distributes 95% of the line's active duration
+ * proportionally by character count so every word floats up smoothly even when
+ * the lyrics provider does not supply per-word timestamps.
+ */
+private fun buildMochyProportionalWords(
+    text: String,
+    lineStartMs: Long,
+    lineEndMs: Long,
+): List<MochyWordTiming> {
+    val spans = mutableListOf<IntRange>()
+    var i = 0
+    val n = text.length
+    while (i < n) {
+        while (i < n && text[i].isWhitespace()) i++
+        val start = i
+        while (i < n && !text[i].isWhitespace()) i++
+        if (i > start) spans.add(start until i)
+    }
+    if (spans.isEmpty()) return emptyList()
+    val totalChars = spans.sumOf { (it.last - it.first + 1) }.coerceAtLeast(1)
+    val activeDuration = ((lineEndMs - lineStartMs) * 0.95).toLong().coerceAtLeast(300L)
+    var cursor = lineStartMs
+    return spans.mapIndexed { idx, range ->
+        val len = range.last - range.first + 1
+        val dur = if (idx == spans.lastIndex) {
+            (lineStartMs + activeDuration - cursor).coerceAtLeast(80L)
+        } else {
+            ((activeDuration * len) / totalChars).coerceAtLeast(80L)
+        }
+        val wStart = cursor
+        val wEnd = wStart + dur
+        cursor = wEnd
+        MochyWordTiming(range.first, range.last + 1, wStart, wEnd)
+    }
+}
+
+private fun String.hasJoinedScript(): Boolean = any { ch ->
+    ch in '\u0600'..'\u06FF' || ch in '\u0900'..'\u097F' || ch in '\u0980'..'\u0D7F'
+}
+
+/**
+ * Exact Mochy MetroLyrics.kt per-character electric wave & spring renderer:
+ * As the sweep wavefront crosses each individual letter, that letter surges upward
+ * from its bottom-center pivot (scaleX +9%, scaleY +14%, lift -4.2dp) and then
+ * releases with a damped spring bounce (exp(-3.0*p) * cos(3.2*p*PI)) right as the
+ * next letter surges — creating the connected, electric chain-pull wave seen in Mochy.
+ * Held notes add a live traveling sine ripple across the word's letters.
+ * Joined scripts (Devanagari/Arabic) automatically fall back to word-level slicing so
+ * ligatures and matras never break.
+ */
+private fun ContentDrawScope.drawMochyCharacterWave(
+    layout: TextLayoutResult,
+    line: LyricLine,
+    fallbackWords: List<MochyWordTiming>,
+    positionMs: Long,
+    revealedChars: Float,
+    inset: Float,
+    floatPeakPx: Float,
+) {
+    val text = layout.layoutInput.text.text
+    val textLen = text.length
+    if (textLen == 0) {
+        drawContent()
+        return
+    }
+    // Fast path: before line starts or well after it has finished settling.
+    if (revealedChars <= 0.01f && positionMs < line.timeMs) {
+        drawContent()
+        return
+    }
+    val hasRealWords = line.words.isNotEmpty()
+    val lastEnd = when {
+        hasRealWords -> line.words.last().endMs
+        fallbackWords.isNotEmpty() -> fallbackWords.last().endMs
+        else -> line.endMs
+    }
+    if (positionMs > lastEnd + 420L && revealedChars >= textLen - 0.01f) {
+        drawContent()
+        return
+    }
+
+    // Joined scripts (Hindi/Devanagari, Arabic, etc.) must slice at word boundaries to preserve ligatures.
+    if (text.hasJoinedScript()) {
+        val wordCount = if (hasRealWords) line.words.size else fallbackWords.size
+        if (wordCount == 0) {
+            drawContent()
+            return
+        }
+        for (visualLine in 0 until layout.lineCount) {
+            val lineStart = layout.getLineStart(visualLine)
+            val lineEnd = layout.getLineEnd(visualLine, visibleEnd = true)
+            val top = layout.getLineTop(visualLine) + inset
+            val bottom = layout.getLineBottom(visualLine) + inset
+            var at = lineStart
+            var edge = layout.getLineLeft(visualLine) + inset
+            for (index in 0 until wordCount) {
+                val wStartChar: Int
+                val wEndChar: Int
+                val wStartMs: Long
+                val wEndMs: Long
+                if (hasRealWords) {
+                    val span = line.wordSpans[index]
+                    val w = line.words[index]
+                    wStartChar = span.first
+                    wEndChar = span.last + 1
+                    wStartMs = w.startMs
+                    wEndMs = w.endMs
+                } else {
+                    val w = fallbackWords[index]
+                    wStartChar = w.startChar
+                    wEndChar = w.endChar
+                    wStartMs = w.startMs
+                    wEndMs = w.endMs
+                }
+                val start = maxOf(wStartChar, lineStart)
+                val end = minOf(wEndChar, lineEnd, textLen)
+                if (start >= end) continue
+                val factor = when {
+                    positionMs < wStartMs -> 0f
+                    positionMs <= wEndMs -> {
+                        val dur = (wEndMs - wStartMs).coerceAtLeast(80L).toFloat()
+                        val p = ((positionMs - wStartMs) / dur).coerceIn(0f, 1f)
+                        sin(p * PI).toFloat()
+                    }
+                    positionMs < wEndMs + 350L -> {
+                        val pOut = ((positionMs - wEndMs) / 350f).coerceIn(0f, 1f)
+                        (exp(-3.0 * pOut) * cos(3.0 * pOut * PI) * (1f - pOut)).toFloat().coerceAtLeast(0f) * 0.25f
+                    }
+                    else -> 0f
+                }
+                if (factor <= 0.005f) continue
+                val from = layout.xOn(start, visualLine, inset)
+                val to = layout.xOn(end, visualLine, inset)
+                if (to <= from) continue
+                if (start > at) sliceRisen(edge, top, from, bottom, 0f)
+                val sx = 1f + 0.07f * factor
+                val sy = 1f + 0.11f * factor
+                val cx = (from + to) / 2f
+                val hw = (to - from) / 2f * sx + 2f
+                val dy = -floatPeakPx * factor
+                clipRect(
+                    left = cx - hw,
+                    top = minOf(bottom - (bottom - top) * sy + dy, top - floatPeakPx - 4f),
+                    right = cx + hw,
+                    bottom = bottom + 4f,
+                ) {
+                    translate(top = dy) {
+                        scale(sx, sy, Offset(cx, bottom)) {
+                            this@drawMochyCharacterWave.drawContent()
+                        }
+                    }
+                }
+                at = end
+                edge = to
+            }
+            if (at < lineEnd) {
+                sliceRisen(edge, top, layout.getLineRight(visualLine) + inset, bottom, 0f)
+            }
+        }
+        return
+    }
+
+    // Find currently held word (if any) for MetroLyrics live traveling ripple on sustained notes.
+    var heldStartChar = -1
+    var heldEndChar = -1
+    var heldFade = 0f
+    if (hasRealWords) {
+        for (i in line.words.indices) {
+            val w = line.words[i]
+            val dur = w.endMs - w.startMs
+            if (dur >= 520L && positionMs in w.startMs..(w.endMs + 280L)) {
+                val span = line.wordSpans[i]
+                heldStartChar = span.first
+                heldEndChar = span.last + 1
+                heldFade = if (positionMs <= w.endMs) {
+                    val p = ((positionMs - w.startMs).toFloat() / dur.toFloat()).coerceIn(0f, 1f)
+                    sin(p * PI).toFloat()
+                } else {
+                    (1f - (positionMs - w.endMs) / 280f).coerceIn(0f, 1f) * 0.35f
+                }
+                break
+            }
+        }
+    }
+
+    // Per-character electric wave + spring release (MetroLyrics.kt).
+    // Only characters inside the moving wavefront window (or held word) are drawn individually;
+    // all resting characters before/after are batched into a single flat sliceRisen call.
+    for (visualLine in 0 until layout.lineCount) {
+        val lineStart = layout.getLineStart(visualLine)
+        val lineEnd = layout.getLineEnd(visualLine, visibleEnd = true)
+        val top = layout.getLineTop(visualLine) + inset
+        val bottom = layout.getLineBottom(visualLine) + inset
+        val lineHeightPx = (bottom - top).coerceAtLeast(1f)
+        var at = lineStart
+        var edge = layout.getLineLeft(visualLine) + inset
+
+        for (charIdx in lineStart until minOf(lineEnd, textLen)) {
+            if (text[charIdx].isWhitespace()) continue
+
+            // Distance behind the sweeping wavefront in characters.
+            val dist = revealedChars - charIdx.toFloat()
+            val inHeld = charIdx in heldStartChar until heldEndChar
+
+            // Fast skip for resting characters far ahead or already settled behind the wave.
+            if (!inHeld && (dist < -0.55f || dist > 4.2f)) continue
+
+            // 1. Primary wavefront surge & damped elastic spring release (MetroLyrics.kt)
+            val waveEnergy: Float = when {
+                dist < -0.55f -> 0f
+                dist <= 0.85f -> {
+                    // Rapid electric pull-up as wavefront reaches this letter
+                    val u = ((dist + 0.55f) / 1.40f).coerceIn(0f, 1f)
+                    sin(u * PI * 0.5).toFloat()
+                }
+                dist <= 4.2f -> {
+                    // Damped spring release while next letters surge — creates connected chain-pull feel
+                    val pOut = ((dist - 0.85f) / 3.35f).coerceIn(0f, 1f)
+                    (exp(-2.8 * pOut) * cos(2.6 * pOut * PI) * (1f - pOut)).toFloat()
+                }
+                else -> 0f
+            }
+
+            // 2. Live traveling ripple on sustained/held notes (MetroLyrics.kt: sin(t*0.006 + i*0.4))
+            val heldWave = if (inHeld && heldFade > 0.01f) {
+                (0.55f + 0.45f * sin(positionMs * 0.006 + charIdx * 0.45).toFloat()) * heldFade
+            } else {
+                0f
+            }
+
+            val totalLift = (waveEnergy * 0.85f + heldWave * 0.55f).coerceIn(-0.18f, 1.15f)
+            val absEffect = abs(totalLift)
+            if (absEffect <= 0.006f) continue
+
+            val from = layout.xOn(charIdx, visualLine, inset)
+            val to = layout.xOn(charIdx + 1, visualLine, inset)
+            if (to <= from) continue
+
+            if (charIdx > at) sliceRisen(edge, top, from, bottom, 0f)
+
+            // MetroLyrics bottom-center pivot: letter swells & rises out of the baseline
+            val posLift = totalLift.coerceAtLeast(0f)
+            val sx = 1f + 0.085f * totalLift + 0.03f * heldWave
+            val sy = 1f + 0.145f * totalLift + 0.045f * heldWave
+            val dy = -floatPeakPx * totalLift
+            val cx = (from + to) / 2f
+            val charW = to - from
+            // Expand clip vertically (for upward rise + scaleY) while keeping tight horizontal glyph bounds
+            val extraX = (charW * (sx - 1f) * 0.5f).coerceAtLeast(0f) + 1.5f
+            clipRect(
+                left = from - extraX,
+                top = minOf(bottom - lineHeightPx * sy + dy, top - floatPeakPx * 1.4f - 4f),
+                right = to + extraX,
+                bottom = bottom + 4f,
+            ) {
+                translate(top = dy) {
+                    scale(sx, sy, Offset(cx, bottom)) {
+                        this@drawMochyCharacterWave.drawContent()
+                    }
+                }
+            }
+            at = charIdx + 1
+            edge = to
+        }
+        if (at < lineEnd) {
+            sliceRisen(edge, top, layout.getLineRight(visualLine) + inset, bottom, 0f)
+        }
+    }
+}
+
 private fun ContentDrawScope.riseWith(
     layout: TextLayoutResult,
     line: LyricLine,
@@ -2292,15 +2602,17 @@ internal fun LyricsPanel(
                 // given the run-up's own duration and curve instead of the
                 // list's default spring.
                 visible != null -> {
-                    val span = scrollLead(lines, clock.longValue).toInt()
+                    val baseSpan = scrollLead(lines, clock.longValue).toInt()
+                    val span = if (lyricsStyle == LyricsStyle.HALO) {
+                        (baseSpan + 420).coerceIn(820, 1020)
+                    } else {
+                        baseSpan
+                    }
+                    val scrollEasing = if (lyricsStyle == LyricsStyle.HALO) HALO_MOCHY_EASING else LYRIC_EASING
                     run = ScrollRun(run.id + 1, visible.offset.toFloat(), span)
-                    // The same curve the rows catch up on. Two different
-                    // curves and a row with no delay at all still trails the
-                    // list it is sitting in, which is most of the way to
-                    // looking like the panel cannot keep up with itself.
                     listState.animateScrollBy(
                         value = visible.offset.toFloat(),
-                        animationSpec = tween(durationMillis = span, easing = LYRIC_EASING),
+                        animationSpec = tween(durationMillis = span, easing = scrollEasing),
                     )
                 }
                 // Somewhere off screen — after a seek, or a long instrumental
@@ -2365,7 +2677,7 @@ internal fun LyricsPanel(
         // list hands that much back — otherwise the lines would sit a glow's
         // width further apart and further in than they used to.
         contentPadding = PaddingValues(
-            top = 40.dp - GLOW_ROOM,
+            top = (if (lyricsStyle == LyricsStyle.HALO) 104.dp else 40.dp) - GLOW_ROOM,
             bottom = with(LocalDensity.current) { viewportHeight.toDp() } * 0.8f,
             start = PLAYER_GUTTER - GLOW_ROOM,
             end = PLAYER_GUTTER - GLOW_ROOM,
@@ -2420,9 +2732,10 @@ internal fun LyricsPanel(
             // the same floor rather than fading to nothing.
             val step = distance.coerceAtMost(LINE_FALLOFF_ALPHA.lastIndex)
             val isPastLine = offset < 0
+            val rowEasing = if (lyricsStyle == LyricsStyle.HALO) HALO_MOCHY_EASING else LYRIC_EASING
             val styleSettleMs = when (lyricsStyle) {
                 LyricsStyle.FLOW -> 300
-                LyricsStyle.HALO -> if (isPastLine) 650 else 480
+                LyricsStyle.HALO -> if (isPastLine) 850 else 720
                 else -> LYRIC_SETTLE_MS
             }
             val targetBlur = when {
@@ -2434,20 +2747,20 @@ internal fun LyricsPanel(
                 }
                 lyricsStyle == LyricsStyle.FLOW -> if (isPastLine) 2.2.dp else 0.dp
                 lyricsStyle == LyricsStyle.HALO -> if (isPastLine) {
-                    3.2.dp
+                    3.6.dp
                 } else {
                     when (distance) {
-                        1 -> 1.2.dp
-                        2 -> 2.2.dp
-                        3 -> 3.0.dp
-                        else -> 3.8.dp
+                        1 -> 1.4.dp
+                        2 -> 2.8.dp
+                        3 -> 4.2.dp
+                        else -> 5.4.dp
                     }
                 }
                 else -> LINE_FALLOFF_BLUR[step]
             }
             val blur by animateDpAsState(
                 targetValue = targetBlur,
-                animationSpec = tween(styleSettleMs, easing = LYRIC_EASING),
+                animationSpec = tween(styleSettleMs, easing = rowEasing),
                 label = "lyricBlur",
             )
             val targetLineAlpha = when {
@@ -2470,16 +2783,17 @@ internal fun LyricsPanel(
                     else -> 0.24f
                 }
                 lyricsStyle == LyricsStyle.HALO -> when {
-                    isPastLine -> 0.08f
-                    distance == 1 -> 0.28f
-                    distance == 2 -> 0.22f
-                    else -> 0.14f
+                    isPastLine -> 0.13f
+                    distance == 1 -> 0.42f
+                    distance == 2 -> 0.28f
+                    distance == 3 -> 0.19f
+                    else -> 0.12f
                 }
                 else -> LINE_FALLOFF_ALPHA[step]
             }
             val lineAlpha by animateFloatAsState(
                 targetValue = targetLineAlpha,
-                animationSpec = tween(styleSettleMs, easing = LYRIC_EASING),
+                animationSpec = tween(styleSettleMs, easing = rowEasing),
                 label = "lyricAlpha",
             )
             if (line.isGap) {
@@ -2534,7 +2848,7 @@ internal fun LyricsPanel(
                     horizontalArrangement = Arrangement.spacedBy(GAP_NOTE_GAP),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .then(if (blur > 0.25.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
+                        .then(if (blur >= 0.5.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
                         .clip(RoundedCornerShape(10.dp))
                         // A gap is nothing to pick, so it only ever seeks — and
                         // not even that while a pick is open, where a stray tap
@@ -2583,19 +2897,19 @@ internal fun LyricsPanel(
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
                         fontSize = when (lyricsStyle) {
-                            LyricsStyle.HALO -> 35.sp
+                            LyricsStyle.HALO -> 33.sp
                             else -> 34.sp
                         },
                         lineHeight = when (lyricsStyle) {
-                            LyricsStyle.HALO -> 45.sp
+                            LyricsStyle.HALO -> 41.sp
                             LyricsStyle.FLOW -> 43.sp
                             else -> 41.sp
                         },
                         letterSpacing = when (lyricsStyle) {
-                            LyricsStyle.HALO -> (-0.5).sp
+                            LyricsStyle.HALO -> (-0.6).sp
                             else -> (-0.2).sp
                         },
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = if (lyricsStyle == LyricsStyle.HALO) FontWeight.Bold else FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
                     )
                 } else {
@@ -2621,27 +2935,34 @@ internal fun LyricsPanel(
                 // Rows behind the one being scrolled to are the ones that
                 // fan out; the ones it is moving away from arrive together.
                 val behind = if (run.delta >= 0f) index - focusLine else focusLine - index
+                val staggerFraction = if (lyricsStyle == LyricsStyle.HALO) 0.11f else STAGGER_FRACTION
                 val staggerDelay = if (reduceAnimation) {
                     0f
                 } else {
-                    behind.coerceIn(0, STAGGER_STEPS) * STAGGER_FRACTION * run.durationMs
+                    behind.coerceIn(0, STAGGER_STEPS) * staggerFraction * run.durationMs
                 }
                 val interaction = remember { MutableInteractionSource() }
                 val pressed by interaction.collectIsPressedAsState()
                 val targetScale = when {
                     pressed -> PRESSED_SCALE
-                    isActive -> if (lyricsStyle == LyricsStyle.HALO) 1.03f else 1f
+                    isActive -> 1f
                     browsing -> 0.96f
                     lyricsStyle == LyricsStyle.WAVE -> if (distance == 1) 0.94f else 0.91f
                     lyricsStyle == LyricsStyle.FLOW -> if (distance == 1) 0.80f else 0.74f
-                    lyricsStyle == LyricsStyle.HALO -> 0.92f
+                    lyricsStyle == LyricsStyle.HALO -> when {
+                        isPastLine -> 0.95f
+                        distance == 1 -> 0.97f
+                        distance == 2 -> 0.95f
+                        distance == 3 -> 0.93f
+                        else -> 0.91f
+                    }
                     else -> INACTIVE_SCALE
                 }
                 val scale by animateFloatAsState(
                     targetValue = targetScale,
                     animationSpec = tween(
                         durationMillis = if (pressed) 120 else styleSettleMs,
-                        easing = LYRIC_EASING,
+                        easing = rowEasing,
                     ),
                     label = "lyricScale",
                 )
@@ -2685,16 +3006,16 @@ internal fun LyricsPanel(
                         } else {
                             val elapsed = since.floatValue
                             run.delta * (
-                                LYRIC_EASING.transform(
+                                rowEasing.transform(
                                     (elapsed / run.durationMs).coerceIn(0f, 1f),
-                                ) - LYRIC_EASING.transform(
+                                ) - rowEasing.transform(
                                     ((elapsed - staggerDelay) / run.durationMs)
                                         .coerceIn(0f, 1f),
                                 )
                                 )
                         }
                     }
-                    .then(if (blur > 0.25.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
+                    .then(if (blur >= 0.5.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
                     .clip(RoundedCornerShape(10.dp))
                     // The chosen lines are marked on the row itself rather
                     // than with a mark beside it: a lane down the side would
@@ -2968,8 +3289,10 @@ private fun PanelVoice(
         // disagreed about the brightness of the words: the tail of the line
         // popped up to meet the rest of it in a single frame. Animating the
         // tail instead lets a finished line close up as it dims away.
+        val haloStyle = PlayerSettings.lyricsStyle.collectAsStateWithLifecycle().value == LyricsStyle.HALO
+        val unsungTarget = if (haloStyle) 0.45f else UNSUNG_ALPHA
         val tail by animateFloatAsState(
-            targetValue = if (sung) 1f else UNSUNG_ALPHA,
+            targetValue = if (sung) 1f else unsungTarget,
             label = "lyricTail",
         )
         SweptLyricLine(
@@ -2981,7 +3304,7 @@ private fun PanelVoice(
             glowAlpha = glowAlpha,
             glowRoom = room,
             feather = isActive,
-            rise = rise && line.isWordSynced,
+            rise = rise && (line.isWordSynced || haloStyle),
             alignEnd = alignEnd,
             translationProgress = translationProgress,
             holdLast = isActive,

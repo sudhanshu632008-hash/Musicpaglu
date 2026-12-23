@@ -1,15 +1,17 @@
-name: Build Music Paglu v4.1.0
+name: Build & Release Music Paglu v4.1.1
 
 on:
   push:
     branches:
       - main
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Version label (e.g. v4.0.0)
+        description: Version label (e.g. v4.1.1)
         required: false
-        default: v4.1.0
+        default: v4.1.1
       build_variant:
         description: Which APK variant(s) to build
         required: false
@@ -21,10 +23,10 @@ on:
           - vivo-origin
           - lite
       publish_release:
-        description: Publish GitHub Release? (Keep UNCHECKED to only build APK artifacts)
+        description: Publish GitHub Release automatically
         required: false
         type: boolean
-        default: false
+        default: true
 
 jobs:
   build-apks:
@@ -135,10 +137,18 @@ jobs:
         id: prep_apk
         env:
           TAG_INPUT: ${{ inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
           SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           set -e
-          TAG="${TAG_INPUT:-v4.1.0}"
+          if [ -n "$TAG_INPUT" ]; then
+            TAG="$TAG_INPUT"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG="v4.1.1"
+          fi
           mkdir -p build/release-assets
 
           PROD_DIR="app/build/outputs/apk/prod/benchmark"
@@ -166,14 +176,14 @@ jobs:
           test "$(ls -1 build/release-assets/*.apk | wc -l)" -ge 1
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK Artifacts (No Public Release)
+      - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: MusicPaglu-${{ steps.prep_apk.outputs.tag }}-arm64-APKs
           path: build/release-assets/*.apk
 
-      - name: Publish GitHub Release (Manual Only)
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+      - name: Publish GitHub Release Automatically
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.prep_apk.outputs.tag }}
@@ -182,3 +192,4 @@ jobs:
           files: build/release-assets/*.apk
           draft: false
           prerelease: false
+          make_latest: true

@@ -117,6 +117,26 @@ object LyricsPlus {
         val body = lyricsGet(url.toString()) ?: return@withContext null
         val response = runCatching { lyricsJson.decodeFromString<Response>(body) }.getOrNull()
             ?: return@withContext null
+        if (isrc.isNullOrBlank()) {
+            val meta = response.metadata
+            val metaTitle = meta?.title?.takeIf { it.isNotBlank() }
+            if (metaTitle != null) {
+                val metaDurationMs = meta.duration?.let { d ->
+                    if (d > 10_000L) d else d * 1000L
+                }
+                if (!SongMatch.matches(
+                        wantedTitle = title,
+                        wantedArtist = artist,
+                        wantedDurationMs = durationMs,
+                        title = metaTitle,
+                        artist = meta.artist,
+                        durationMs = metaDurationMs,
+                    )
+                ) {
+                    return@withContext null
+                }
+            }
+        }
         parse(response).takeIf { it.isNotEmpty() }
     }
 
@@ -217,6 +237,9 @@ object LyricsPlus {
     @Serializable
     data class Metadata(
         val agents: Map<String, Agent>? = null,
+        val title: String? = null,
+        val artist: String? = null,
+        val duration: Long? = null,
     )
 
     @Serializable

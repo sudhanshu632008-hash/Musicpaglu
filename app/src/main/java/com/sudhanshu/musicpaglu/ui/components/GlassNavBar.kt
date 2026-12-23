@@ -114,6 +114,7 @@ fun GlassNavBar(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onExpand: () -> Unit,
+    onDismiss: (() -> Unit)? = null,
     /** @see com.sudhanshu.musicpaglu.data.listentogether.ListenTogether.State.controlsLocked */
     controlsLocked: Boolean = false,
     onBlockedControl: () -> Unit = {},
@@ -342,6 +343,7 @@ fun GlassNavBar(
                     onNext = onNext,
                     onPrevious = onPrevious,
                     onExpand = onExpand,
+                    onDismiss = onDismiss,
                     controlsLocked = controlsLocked,
                     onBlockedControl = onBlockedControl,
                     dock = dock,
@@ -384,6 +386,7 @@ private fun GlassNowPlaying(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onExpand: () -> Unit,
+    onDismiss: (() -> Unit)? = null,
     controlsLocked: Boolean,
     onBlockedControl: () -> Unit,
     dock: PlayerDock?,
@@ -398,6 +401,10 @@ private fun GlassNowPlaying(
     val haptics = rememberHaptics()
     val showNext by CustomizationSettings.miniPlayerNextButton.collectAsStateWithLifecycle()
     val swipe = rememberMiniPlayerSwipe()
+    val dismissAnimatable = remember { Animatable(0f) }
+    LaunchedEffect(song.videoId) {
+        if (dismissAnimatable.value != 0f) dismissAnimatable.snapTo(0f)
+    }
     val artUrl = rememberRemoteArtworkUrl(song)
     // The app's accent, so the playhead matches the icons and nav pill around it.
     val progressColor = pageAccent()
@@ -441,6 +448,22 @@ private fun GlassNowPlaying(
         modifier = Modifier
             .playerDockPill(dock, corner = if (circular) null else SQUARED_ACCESSORY_CORNER)
             // Outside the press scale, which it lifts along with everything else.
+            .then(
+                if (dismissAnimatable.value > 0f) {
+                    Modifier.graphicsLayer {
+                        val dy = dismissAnimatable.value
+                        translationY = dy
+                        val maxDist = 118.dp.toPx().coerceAtLeast(1f)
+                        val progress = (dy / maxDist).coerceIn(0f, 1f)
+                        alpha = (1f - progress * 1.05f).coerceIn(0f, 1f)
+                        val sc = 1f - 0.06f * progress
+                        scaleX = sc
+                        scaleY = sc
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .miniPlayerGestures(
                 pull = pull,
                 onNext = {
@@ -454,6 +477,8 @@ private fun GlassNowPlaying(
                 locked = controlsLocked,
                 onBlocked = onBlockedControl,
                 swipe = swipe,
+                onDismiss = onDismiss,
+                dismissOffset = dismissAnimatable,
             )
             // Drawn larger rather than laid out larger: the press swells
             // what is seen and nothing else, so the cover measured as the

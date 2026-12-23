@@ -5,6 +5,8 @@ import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
 import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
 
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Timer
@@ -396,6 +398,8 @@ fun SettingsScreen(
     val keepNavBarExpanded by CustomizationSettings.keepNavBarExpanded.collectAsStateWithLifecycle()
     val miniPlayerNextButton by CustomizationSettings.miniPlayerNextButton.collectAsStateWithLifecycle()
     val swipeToSkip by CustomizationSettings.swipeToSkip.collectAsStateWithLifecycle()
+    val swipeDownDismiss by AppSettings.swipeDownToDismissMiniPlayer.collectAsStateWithLifecycle()
+    val tapToPlayHomeCards by AppSettings.tapToPlayHomeCards.collectAsStateWithLifecycle()
     val progressBarStyle by CustomizationSettings.progressBarStyle.collectAsStateWithLifecycle()
     // A Quick Theme is picked: the settings it decides are greyed until Custom.
     val quickTheme = activeQuickTheme()
@@ -651,127 +655,109 @@ fun SettingsScreen(
                     },
             )
 
-            // User requested clean Settings top without extra quick-access banner/tiles.
+            val accountSubtitleText = account?.email?.takeIf { it.isNotBlank() }
+                ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in)
+            val audioQualitySummary = "${wifiQuality.localizedLabel()} · ${cellularQuality.localizedLabel()}"
 
-            SearchableSettingsGroup(search) {
-                val accountTitle = stringResource(R.string.account_integrations)
-                // What the row opens is the scrobbling screen, so the services it
-                // signs into are worth typing at this field even though none of
-                // them is named on the row itself.
-                row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
-                    SettingsRow(
-                        icon = Icons.Rounded.Person,
-                        title = accountTitle,
-                        subtitle = account?.email?.takeIf { it.isNotBlank() }
-                            ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
-                        onClick = onAccountScrobbling,
-                    )
-                }
-                // Cloud Sync and Backup (once "Your Data", in the list below):
-                // its page is still a category, opened from here.
-                val cloudSyncTitle = stringResource(R.string.cloud_sync_title)
-                row(cloudSyncTitle, "sync", "backup", "google drive", "webdav", "your data", "export", "import", "restore") {
-                    CloudSyncEntryRow(
-                        title = cloudSyncTitle,
-                        selected = selectedSection == SettingsCategory.YOUR_DATA,
-                        onOpen = { onOpenSection(SettingsCategory.YOUR_DATA) },
-                    )
-                }
-                // Listen Together is in the list of categories now; a search
-                // still finds it here, where the list is not shown.
-                if (searching) {
+            if (searching) {
+                SearchableSettingsGroup(search) {
+                    val accountTitle = stringResource(R.string.account_integrations)
+                    row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
+                        SettingsRow(
+                            icon = Icons.Rounded.Person,
+                            title = accountTitle,
+                            subtitle = accountSubtitleText,
+                            iconAccent = Color(0xFF4F8CFF),
+                            onClick = onAccountScrobbling,
+                        )
+                    }
+                    val cloudSyncTitle = stringResource(R.string.cloud_sync_title)
+                    row(cloudSyncTitle, "sync", "backup", "google drive", "webdav", "your data", "export", "import", "restore") {
+                        CloudSyncEntryRow(
+                            title = cloudSyncTitle,
+                            selected = selectedSection == SettingsCategory.YOUR_DATA,
+                            onOpen = { onOpenSection(SettingsCategory.YOUR_DATA) },
+                        )
+                    }
                     val listenTogetherTitle = stringResource(R.string.listen_together)
                     row(listenTogetherTitle, "jam", "party", "sync", "friends") {
                         ListenTogetherRow(listenTogetherTitle, party, onListenTogether)
                     }
                 }
-            }
-
-            // The row that used to sit at the top of this group was called
-            // "Lossless / HQ Audio" and toggled `SourceRegistry.setModuleEnabled` —
-            // it switched the *module source* on and off, not lossless. Sources
-            // above lists that as the module's own row now. Lossless itself is no
-            // longer a setting at all — see
-            // [SourceResolver.requestForNow][com.sudhanshu.musicpaglu.data.sources.SourceResolver.requestForNow].
-            SearchableSettingsGroup(search, header = stringResource(R.string.audio_quality)) {
-                val sourceTitle = stringResource(R.string.source)
-                val sourceSubtitle = stringResource(R.string.sources_subtitle)
-                row(sourceTitle, sourceSubtitle, "addon", "lossless") {
-                    SettingsRow(
-                        icon = Icons.Rounded.Extension,
-                        title = sourceTitle,
-                        subtitle = sourceSubtitle,
-                        onClick = onSources,
-                    )
-                }
-                val onWifiTitle = stringResource(R.string.on_wifi)
-                row(onWifiTitle, "wi-fi", "streaming quality") {
-                    SettingsRow(
-                        icon = Icons.Rounded.Wifi,
-                        title = onWifiTitle,
-                        badge = stringResource(R.string.in_use).takeIf { metered == false },
-                        value = wifiQuality.localizedLabel(),
-                        onClick = { picking = QualityTarget.WIFI },
-                    )
-                }
-                val onMobileDataTitle = stringResource(R.string.on_mobile_data)
-                row(onMobileDataTitle, "cellular", "streaming quality") {
-                    SettingsRow(
-                        icon = Icons.Rounded.SignalCellularAlt,
-                        title = onMobileDataTitle,
-                        badge = stringResource(R.string.in_use).takeIf { metered == true },
-                        value = cellularQuality.localizedLabel(),
-                        onClick = { picking = QualityTarget.CELLULAR },
-                    )
-                }
-                // Sits with the quality ceilings rather than with Playback: it
-                // decides which version of a track gets fetched, the same question
-                // the two rows above answer, and not how one is played back.
-                //
-                // Greyed rather than hidden where the device can't decode E-AC-3.
-                // A missing row reads as a feature the app doesn't have; a disabled
-                // one with a reason under it is the difference between "BitChord
-                // has no Atmos" and "this phone has no Dolby decoder", and only the
-                // second is true. The stored preference is left untouched either
-                // way — see [AppSettings.dolbyAtmos].
-                val dolbyAtmosTitle = stringResource(R.string.dolby_atmos)
-                row(dolbyAtmosTitle, "surround", "e-ac-3") {
-                    BypassedByBitPerfect(bitPerfectReady) {
-                        SettingsRow(
-                            iconPainter = painterResource(R.drawable.ic_dolby_atmos),
-                            title = dolbyAtmosTitle,
-                            subtitle = stringResource(
-                                if (dolbyAtmosSupported) {
-                                    R.string.dolby_atmos_subtitle
-                                } else {
-                                    R.string.dolby_atmos_unavailable
-                                },
-                            ),
-                            enabled = dolbyAtmosSupported,
-                            trailing = {
-                                IosSwitch(
-                                    checked = dolbyAtmos && dolbyAtmosSupported,
-                                    onCheckedChange = AppSettings::setDolbyAtmos,
-                                    enabled = dolbyAtmosSupported,
-                                )
-                            },
-                            onClick = { AppSettings.setDolbyAtmos(!dolbyAtmos) },
-                        )
-                    }
-                }
-            }
-
-            // The rest of Settings, a category to a page: the main page lists
-            // them, until a search lays out what answers from every one of them.
-            if (!searching) {
-                SettingsCategoryList(
+            } else {
+                // Full Mochy-style Bento Settings hub starting right under Search settings.
+                SettingsBentoHub(
                     onOpen = onOpenSection,
                     selected = selectedSection,
-                    // Where Your Data was, between Storage and Widget.
-                    listenTogether = {
-                        ListenTogetherRow(stringResource(R.string.listen_together), party, onListenTogether)
-                    },
+                    party = party,
+                    onListenTogether = onListenTogether,
+                    accountSubtitle = accountSubtitleText,
+                    onAccountScrobbling = onAccountScrobbling,
+                    onSources = onSources,
+                    audioQualitySubtitle = audioQualitySummary,
                 )
+            }
+        }
+
+        if (shows(SettingsCategory.AUDIO_QUALITY)) SearchableSettingsGroup(search, header = stringResource(R.string.audio_quality)) {
+            val sourceTitle = stringResource(R.string.source)
+            val sourceSubtitle = stringResource(R.string.sources_subtitle)
+            row(sourceTitle, sourceSubtitle, "addon", "lossless") {
+                SettingsRow(
+                    icon = Icons.Rounded.Extension,
+                    title = sourceTitle,
+                    subtitle = sourceSubtitle,
+                    iconAccent = Color(0xFF9B6BFF),
+                    onClick = onSources,
+                )
+            }
+            val onWifiTitle = stringResource(R.string.on_wifi)
+            row(onWifiTitle, "wi-fi", "streaming quality") {
+                SettingsRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = onWifiTitle,
+                    badge = stringResource(R.string.in_use).takeIf { metered == false },
+                    value = wifiQuality.localizedLabel(),
+                    iconAccent = Color(0xFF28C76F),
+                    onClick = { picking = QualityTarget.WIFI },
+                )
+            }
+            val onMobileDataTitle = stringResource(R.string.on_mobile_data)
+            row(onMobileDataTitle, "cellular", "streaming quality") {
+                SettingsRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = onMobileDataTitle,
+                    badge = stringResource(R.string.in_use).takeIf { metered == true },
+                    value = cellularQuality.localizedLabel(),
+                    iconAccent = Color(0xFFFF922B),
+                    onClick = { picking = QualityTarget.CELLULAR },
+                )
+            }
+            val dolbyAtmosTitle = stringResource(R.string.dolby_atmos)
+            row(dolbyAtmosTitle, "surround", "e-ac-3") {
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        iconPainter = painterResource(R.drawable.ic_dolby_atmos),
+                        title = dolbyAtmosTitle,
+                        iconAccent = Color(0xFF6C63FF),
+                        subtitle = stringResource(
+                            if (dolbyAtmosSupported) {
+                                R.string.dolby_atmos_subtitle
+                            } else {
+                                R.string.dolby_atmos_unavailable
+                            },
+                        ),
+                        enabled = dolbyAtmosSupported,
+                        trailing = {
+                            IosSwitch(
+                                checked = dolbyAtmos && dolbyAtmosSupported,
+                                onCheckedChange = AppSettings::setDolbyAtmos,
+                                enabled = dolbyAtmosSupported,
+                            )
+                        },
+                        onClick = { AppSettings.setDolbyAtmos(!dolbyAtmos) },
+                    )
+                }
             }
         }
 
@@ -1505,6 +1491,36 @@ fun SettingsScreen(
                     onClick = { CustomizationSettings.setSwipeToSkip(!swipeToSkip) },
                 )
             }
+            val swipeDownTitle = "Swipe down to dismiss"
+            row(swipeDownTitle, "swipe", "down", "dismiss", "close", "stop", "mini player", "gesture") {
+                SettingsRow(
+                    icon = Icons.Rounded.KeyboardArrowDown,
+                    title = swipeDownTitle,
+                    subtitle = "Swipe down on the mini-player to stop playback and dismiss it",
+                    trailing = {
+                        IosSwitch(
+                            checked = swipeDownDismiss,
+                            onCheckedChange = AppSettings::setSwipeDownToDismissMiniPlayer,
+                        )
+                    },
+                    onClick = { AppSettings.setSwipeDownToDismissMiniPlayer(!swipeDownDismiss) },
+                )
+            }
+            val tapHomeTitle = "Tap to play on Home cards"
+            row(tapHomeTitle, "home", "card", "playlist", "tap", "play") {
+                SettingsRow(
+                    icon = Icons.Rounded.PlayArrow,
+                    title = tapHomeTitle,
+                    subtitle = "Play preview songs directly from Home playlist cards instead of opening the playlist",
+                    trailing = {
+                        IosSwitch(
+                            checked = tapToPlayHomeCards,
+                            onCheckedChange = AppSettings::setTapToPlayHomeCards,
+                        )
+                    },
+                    onClick = { AppSettings.setTapToPlayHomeCards(!tapToPlayHomeCards) },
+                )
+            }
         }
 
         // Quick Themes on a card of its own, the rest of Appearance on the next.
@@ -1534,73 +1550,8 @@ fun SettingsScreen(
                 )
             }
             val appIconTitle = stringResource(R.string.app_icon)
-            row(appIconTitle, "icon", "launcher", "logo") {
-                // Read from the package manager rather than a setting, so it is
-                // whatever the launcher is really showing.
-                var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
-                SettingsRow(icon = Icons.Rounded.Apps, title = appIconTitle)
-                // Dark icons on the top row, each colour's bright version under
-                // it. Both rows scroll together so the pairs stay lined up.
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    listOf(true, false).forEach { dark ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppIconColor.entries.forEach { color ->
-                                val option = AppIcon.of(color, dark)
-                                val selected = option == selectedIcon
-                                Column(
-                                    modifier = Modifier
-                                        .width(72.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable {
-                                            if (option != selectedIcon) {
-                                                selectedIcon = option
-                                                AppIcon.apply(context, option)
-                                            }
-                                        }
-                                        .padding(vertical = 6.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    val tile = Modifier
-                                        .size(60.dp)
-                                        .then(
-                                            if (selected) {
-                                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(18.dp))
-                                            } else {
-                                                Modifier
-                                            },
-                                        )
-                                        .padding(4.dp)
-                                    // An ImageView draws the adaptive icon through the
-                                    // device's own mask, the shape the launcher will use.
-                                    AndroidView(
-                                        factory = { ctx -> android.widget.ImageView(ctx) },
-                                        update = { it.setImageResource(option.iconRes) },
-                                        modifier = tile,
-                                    )
-                                    // Colour names once, under the bright row.
-                                    if (!dark) {
-                                        Text(
-                                            text = stringResource(color.labelRes),
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = if (AppIcon.of(color, true) == selectedIcon || selected) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontWeight = if (AppIcon.of(color, true) == selectedIcon || selected) FontWeight.Bold else FontWeight.Normal,
-                                            modifier = Modifier.padding(top = 6.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            row(appIconTitle, "icon", "launcher", "logo", "customize", "monochrome", "glass", "neo") {
+                com.sudhanshu.musicpaglu.ui.components.CategorizedAppIconPicker()
             }
             val customAppName by com.sudhanshu.musicpaglu.data.settings.CustomBranding.appName.collectAsStateWithLifecycle()
             val customIconRev by com.sudhanshu.musicpaglu.data.settings.CustomBranding.iconRevision.collectAsStateWithLifecycle()
@@ -2436,8 +2387,10 @@ fun SettingsScreen(
                         AppSettings.setAudioCacheLimitBytes(
                             when {
                                 stop >= CACHE_STOP_UNLIMITED -> AppSettings.UNLIMITED_CACHE_LIMIT_BYTES
-                                stop <= 0 -> AppSettings.DEFAULT_CACHE_LIMIT_BYTES
-                                else -> stop * CACHE_STEP_GB * 1024L * 1024 * 1024
+                                stop <= 0 -> 100L * 1024 * 1024
+                                stop == 1 -> 200L * 1024 * 1024
+                                stop == 2 -> AppSettings.DEFAULT_CACHE_LIMIT_BYTES
+                                else -> (stop - 2) * CACHE_STEP_GB * 1024L * 1024 * 1024
                             },
                         )
                     },
@@ -2992,29 +2945,49 @@ fun SettingsScreen(
                     }
                 }
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+                val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+                if (nb) Spacer(Modifier.height(10.dp))
                 AppSettings.DownloadFolderStructure.entries.forEach { mode ->
                     val chosen = mode == downloadFolderStructure
+                    val nbRowShape = RoundedCornerShape(14.dp)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(
+                                if (nbP != null) {
+                                    Modifier
+                                        .padding(horizontal = 16.dp, vertical = 5.dp)
+                                        .neoBrutalist3DInteractive(
+                                            fill = if (chosen) nbP.accentYellow else nbP.surface,
+                                            borderColor = nbP.border,
+                                            shadowColor = nbP.shadow,
+                                            shape = nbRowShape,
+                                            borderWidth = 2.dp,
+                                            shadowOffset = if (chosen) 3.dp else 0.dp,
+                                        )
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .clickable {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 AppSettings.setDownloadFolderStructure(mode)
                                 pickingDownloadFolderStructure = false
                             }
-                            .padding(horizontal = 22.dp, vertical = 14.dp),
+                            .padding(horizontal = if (nb) 16.dp else 22.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 text = mode.label,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = if (nbP != null && chosen) nbP.border else MaterialTheme.colorScheme.onBackground,
                             )
                             Text(
                                 text = mode.example.replace("<Folder>", downloadFolderPath.ifEmpty { "" }).replace("//", "/"),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (nbP != null && chosen) nbP.border.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (chosen) {
@@ -3022,7 +2995,7 @@ fun SettingsScreen(
                             Icon(
                                 Icons.Rounded.Check,
                                 contentDescription = stringResource(R.string.selected),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = if (nbP != null) nbP.border else MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp),
                             )
                         }
@@ -3464,14 +3437,15 @@ private const val CACHE_UNLIMITED_STOP_MB = 50 * 1024 + 5 * 1024
 
 /** The cache slider's step past its first stop, and the stop that means Unlimited (after 50 GB). */
 private const val CACHE_STEP_GB = 5
-private const val CACHE_STOP_UNLIMITED = 11
+private const val CACHE_STOP_UNLIMITED = 13
 
-/** The slider stop nearest a limit of [mb]: 0 for the default, then one per 5 GB. */
+/** Slider stops: 0 = 100 MB, 1 = 200 MB, 2 = 512 MB (default), 3..12 = 5 GB..50 GB, 13 = Unlimited. */
 private fun cacheStopOf(mb: Int): Int =
-    if (mb <= AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024)) {
-        0
-    } else {
-        (mb / (CACHE_STEP_GB * 1024f)).roundToInt().coerceIn(1, CACHE_STOP_UNLIMITED - 1)
+    when {
+        mb <= 150 -> 0
+        mb <= 350 -> 1
+        mb <= AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024) -> 2
+        else -> (mb / (CACHE_STEP_GB * 1024f)).roundToInt().coerceIn(1, 10) + 2
     }
 
 /** "512 MB", "2 GB", "2.5 GB" — whichever reads more naturally at that size. */
@@ -4610,6 +4584,7 @@ private fun DownloadQualitySheet(
  * they stay on the main page, where they always were.
  */
 enum class SettingsCategory(@param:StringRes val title: Int) {
+    AUDIO_QUALITY(R.string.audio_quality),
     DOWNLOADS(R.string.downloads),
     PLAYBACK(R.string.playback),
     SPONSORBLOCK(R.string.sponsorblock),
@@ -4629,6 +4604,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
     val icon: ImageVector
         get() = when (this) {
+            AUDIO_QUALITY -> Icons.Rounded.GraphicEq
             DOWNLOADS -> Icons.Rounded.Download
             PLAYBACK -> Icons.Rounded.PlayCircleOutline
             SPONSORBLOCK -> Icons.Rounded.FastForward
@@ -4662,6 +4638,7 @@ private fun ListenTogetherRow(title: String, party: ListenTogether.State, onClic
 }
 
 private fun SettingsCategory.shortSubtitle(): String = when (this) {
+    SettingsCategory.AUDIO_QUALITY -> "Streaming quality on Wi-Fi, mobile data & Dolby Atmos"
     SettingsCategory.DOWNLOADS -> "Offline tracks, quality & download paths"
     SettingsCategory.PLAYBACK -> "Gapless, crossfade, speed & audio focus"
     SettingsCategory.SPONSORBLOCK -> "Auto-skip intros, outros & non-music segments"
@@ -4909,6 +4886,7 @@ private val SETTINGS_SECTIONS = listOf(
 )
 
 private fun SettingsCategory.modernAccentColor(): Color = when (this) {
+    SettingsCategory.AUDIO_QUALITY -> Color(0xFF28C76F)
     SettingsCategory.APPEARANCE -> Color(0xFF3155E7)
     SettingsCategory.PLAYER -> Color(0xFFFF705F)
     SettingsCategory.LAYOUT -> Color(0xFFF5A623)
@@ -5291,6 +5269,8 @@ internal fun SettingsRow(
     danger: Boolean = false,
     /** Drawn after the title on its line, such as the account plan's [PlanBadge]. */
     titleBadge: (@Composable () -> Unit)? = null,
+    /** Vibrant accent color for the leading icon badge (matches the modern Settings category icons). */
+    iconAccent: Color? = null,
 ) {
     val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
     val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
@@ -5310,31 +5290,39 @@ internal fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (hasIcon) {
-            val badgeShape = RoundedCornerShape(10.dp)
-            val colorSlot = (title.hashCode() and 0x7FFFFFFF) % 4
+            val badgeShape = RoundedCornerShape(11.dp)
+            val colorSlot = (title.hashCode() and 0x7FFFFFFF) % 6
+            val resolvedAccent = iconAccent ?: when (colorSlot) {
+                0 -> Color(0xFF4F8CFF) // Cobalt Blue
+                1 -> Color(0xFF28C76F) // Emerald Green
+                2 -> Color(0xFF9B6BFF) // Electric Purple
+                3 -> Color(0xFFFF922B) // Warm Amber
+                4 -> Color(0xFF22B8CF) // Sky Cyan
+                else -> Color(0xFFFF6B81) // Coral Rose
+            }
             val badgeBg = when {
-                danger -> if (nbP != null) nbP.accentRed else destructiveRed().copy(alpha = 0.14f)
-                nbP != null -> when (colorSlot) {
+                danger -> if (nbP != null) nbP.accentRed else destructiveRed().copy(alpha = 0.16f)
+                nbP != null -> when (colorSlot % 4) {
                     0 -> nbP.accentCobalt
                     1 -> nbP.accentYellow
                     2 -> nbP.accentCoral
                     else -> nbP.accentGreen
                 }
-                else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.11f)
+                else -> resolvedAccent.copy(alpha = 0.16f)
             }
             val iconTint = when {
                 danger -> if (nbP != null) nbP.onAccentRed else destructiveRed()
-                nbP != null -> when (colorSlot) {
+                nbP != null -> when (colorSlot % 4) {
                     0 -> nbP.onAccentCobalt
                     1 -> nbP.onAccentYellow
                     2 -> nbP.onAccentCoral
                     else -> nbP.onAccentGreen
                 }
-                else -> MaterialTheme.colorScheme.primary
+                else -> resolvedAccent
             }
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(38.dp)
                     .then(
                         if (nbP != null) {
                             Modifier.neoBrutalistShadow(
@@ -5718,7 +5706,8 @@ private fun VideoQualityChoice(
 }
 
 /** This app's own repository, linked from the foot of the page. */
-private const val REPO_URL = "https://github.com/sudhanshu632008-hash/MusicpagluNew"
+private const val REPO_URL = "https://github.com/sudhanshu632008-hash/Musicpaglu"
+private const val TELEGRAM_URL = "https://t.me/officialMusicpaglu"
 
 /** The GPL-3.0 licence in the repository, word for word. */
 private const val LICENSE_URL = "$REPO_URL/blob/main/LICENSE"
@@ -5815,7 +5804,20 @@ private fun SettingsColophon(version: String, onShowUpdate: () -> Unit) {
                 ) {
                     append("GitHub")
                 }
-
+                append("  ·  ")
+                withLink(
+                    LinkAnnotation.Url(
+                        TELEGRAM_URL,
+                        TextLinkStyles(
+                            style = SpanStyle(
+                                color = MaterialTheme.colorScheme.primary,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        ),
+                    ),
+                ) {
+                    append("Telegram")
+                }
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

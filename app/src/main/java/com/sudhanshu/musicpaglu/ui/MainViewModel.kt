@@ -1728,7 +1728,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * tab do not each ask for the list on every open. [force] reads it anyway.
      */
     fun loadPlaylists(force: Boolean = false) {
-        if (!_signedIn.value || _playlistsLoading.value) return
+        if (!_signedIn.value) {
+            _playlistsLoading.value = false
+            return
+        }
+        if (_playlistsLoading.value) return
         val identity = listenerKey()
         val now = android.os.SystemClock.elapsedRealtime()
         if (!force && playlistsReadAtMs > 0L && identity == playlistsReadFor &&
@@ -1756,7 +1760,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
                 .onFailure { com.sudhanshu.musicpaglu.data.TrackLog.w("PlaylistEdit", "picker list failed: ${it.message}") }
-            if (identity == listenerKey()) _playlistsLoading.value = false
+            _playlistsLoading.value = false
         }
     }
 
@@ -5502,6 +5506,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun retitleDetail(browseId: String, title: String) {
         if (title.isBlank()) return
         _detailStack.value = _detailStack.value.map { if (it.browseId == browseId) it.copy(title = title) else it }
+    }
+
+    fun refreshOfflineDetail(browseId: String, reordered: List<Song>) {
+        _detailStack.value = _detailStack.value.map { page ->
+            if (page.browseId == browseId) page.copy(songs = UiState.Success(reordered)) else page
+        }
     }
 
     fun reloadLocalDetail(browseId: String): kotlinx.coroutines.Job {

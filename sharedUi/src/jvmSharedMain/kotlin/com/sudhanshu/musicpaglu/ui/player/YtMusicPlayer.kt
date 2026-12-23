@@ -4152,6 +4152,9 @@ private fun YtRatingChip(
                         haptics.play(if (liked) Haptic.ToggleOff else Haptic.ToggleOn)
                         dislikeAnimation.cancel()
                         heartAnimation.onToggle(wasLiked = liked)
+                        if (!liked) {
+                            com.sudhanshu.musicpaglu.ui.components.MochyLikeBurst.trigger(anchors.likeCenter)
+                        }
                         onToggleLike()
                     }
                     .padding(start = 13.dp, end = 11.dp),

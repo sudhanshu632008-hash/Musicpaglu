@@ -1541,6 +1541,7 @@
     <string name="update_new_version_body">A new version is available.</string>
     <string name="update_changelog">Changelog</string>
     <string name="quick_theme_locked_ask">This setting is locked while using a Quick Theme. Would you like to swap to the custom theme?</string>
+    <string name="app_icon_color_neobrutalist">Neo-Brutalist</string>
     <string name="app_icon_color_adaptive">Adaptive</string>
     <string name="multi_select">Multi-select</string>
     <string name="menu_artist">Artist</string>

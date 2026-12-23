@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Protocol
 import okhttp3.Request
 import java.io.File
 
@@ -81,6 +82,14 @@ object AppUpdateChecker {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Dedicated HTTP/1.1 client for large APK downloads to avoid HTTP/2 RST_STREAM PROTOCOL_ERROR on mobile CDN paths.
+    private val downloadClient by lazy {
+        Http.client.newBuilder()
+            .protocols(listOf(Protocol.HTTP_1_1))
+            .retryOnConnectionFailure(true)
+            .build()
+    }
+
     private val _available = MutableStateFlow<UpdateInfo?>(null)
     val available = _available.asStateFlow()
 
@@ -123,7 +132,8 @@ object AppUpdateChecker {
             // The picture heads the notice; the notes go on without it.
             val notes = notesBody?.let { withoutImage(it, header) }?.let(::dialReleaseNotes)?.let(::withoutVersionTitle)?.takeIf { it.isNotBlank() }
             val latest = tag.removePrefix("v").removePrefix("V")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
+            // Only notify when this exact installed edition (Universal / Vivo Origin / Lite) has a matching APK in the release.
+            if (apkUrl != null && isNewer(latest, BuildConfig.VERSION_NAME)) {
                 _available.value = UpdateInfo(latest, url, apkUrl, notes, header)
                 CheckResult.UPDATE
             } else {
@@ -190,7 +200,7 @@ object AppUpdateChecker {
                 .build()
             var expectedLength: Long? = null
             var downloadedBytes = 0L
-            Http.client.newCall(request).execute().use { response ->
+            downloadClient.newCall(request).execute().use { response ->
                 check(response.isSuccessful) { "Download failed: HTTP ${response.code}" }
                 val body = response.body ?: error("Empty download body")
                 expectedLength = body.contentLength().takeIf { it > 0 }
@@ -282,16 +292,66 @@ object AppUpdateChecker {
             _download.value = DownloadState.Failed("Update file missing or incomplete. Please download again.")
             return
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            clipData = ClipData.newRawUri("", uri)
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_ACTIVITY_NEW_TASK,
+        val apkUrl = _available.value?.apkUrl
+        val installedViaSession = runCatching {
+            val installer = context.packageManager.packageInstaller
+            val params = android.content.pm.PackageInstaller.SessionParams(
+                android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+            ).apply {
+                setAppPackageName(context.packageName)
+                if (!apkUrl.isNullOrBlank()) {
+                    setOriginatingUri(Uri.parse(apkUrl))
+                }
+                setReferrerUri(Uri.parse("https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                }
+            }
+            val sessionId = installer.createSession(params)
+            installer.openSession(sessionId).use { session ->
+                session.openWrite("musicpaglu_update.apk", 0, file.length()).use { out ->
+                    file.inputStream().use { ins -> ins.copyTo(out, bufferSize = 64 * 1024) }
+                    session.fsync(out)
+                }
+                val intent = Intent(context, Class.forName("com.sudhanshu.musicpaglu.MainActivity")).apply {
+                    action = "com.sudhanshu.musicpaglu.UPDATE_INSTALL_STATUS"
+                }
+                val pendingIntent = android.app.PendingIntent.getActivity(
+                    context,
+                    sessionId,
+                    intent,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) android.app.PendingIntent.FLAG_MUTABLE else 0,
+                )
+                session.commit(pendingIntent.intentSender)
+            }
+            true
+        }.getOrDefault(false)
+
+        if (!installedViaSession) {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                clipData = ClipData.newRawUri("", uri)
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_ACTIVITY_NEW_TASK,
+                )
+            }
+            context.startActivity(intent)
+        }
+    }
+
+    /** Opens the APK (or GitHub release page) directly in the browser to bypass self-updater warnings. */
+    fun openInBrowser(context: Context) {
+        val url = _available.value?.apkUrl
+            ?: "https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"
+        runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
-        context.startActivity(intent)
     }
 
     private fun hasZipMagic(file: File): Boolean = runCatching {
@@ -326,9 +386,13 @@ object AppUpdateChecker {
      * the tag it was testing toward. Without this, a beta and the release it
      * matches compare equal and testers never get nudged onto the real build.
      */
+    private fun stripEditionSuffix(version: String): String =
+        version
+            .replace(Regex("-(vivo-origin|vivo_origin|lite|universal|dev)$", RegexOption.IGNORE_CASE), "")
+
     internal fun isNewer(latest: String, current: String): Boolean {
-        val l = parseVersion(latest)
-        val c = parseVersion(current)
+        val l = parseVersion(stripEditionSuffix(latest))
+        val c = parseVersion(stripEditionSuffix(current))
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {
             val a = l.parts.getOrElse(i) { 0 }
             val b = c.parts.getOrElse(i) { 0 }

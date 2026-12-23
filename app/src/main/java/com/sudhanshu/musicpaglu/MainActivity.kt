@@ -540,7 +540,7 @@ private const val LIBRARY_DUPLICATES_SCREEN = "library_duplicates"
 private const val SETTINGS_SECTION_KEY_PREFIX = "settings:"
 
 // Settings' own pages that slide in off its main page as a category does.
-private val SETTINGS_PAGE_KEYS = setOf("sources", "account_scrobbling", "listen_together")
+private val SETTINGS_PAGE_KEYS = setOf("sources", "account_scrobbling", "listen_together", "equalizer")
 
 /**
  * Where the iOS menus hang from, and which Settings category is open. Kept
@@ -646,7 +646,9 @@ class MainActivity : AppCompatActivity() {
             intent?.getBooleanExtra(com.sudhanshu.musicpaglu.widget.EXTRA_FROM_WIDGET, false) == true &&
             !AppSettings.reduceAnimation.value
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            var splashMorphStarted = false
             splashScreen.setOnExitAnimationListener { view ->
+                splashMorphStarted = true
                 val decor = window.decorView as? android.view.ViewGroup
                 if (ownSplash) {
                     // The app's own logo is under it: it starts as this goes.
@@ -663,6 +665,22 @@ class MainActivity : AppCompatActivity() {
                     com.sudhanshu.musicpaglu.ui.components.LaunchWipeView(this, splashDark)
                         .runOver(decor, view.iconView) { view.remove() }
                 }
+            }
+            if (savedInstanceState == null && !ownSplash && !AppSettings.reduceAnimation.value) {
+                // Some OEM launchers (e.g. OriginOS/MIUI) occasionally skip the system
+                // splash exit callback on fast relaunches; ensure the continuous P morph
+                // still runs cleanly when the system callback didn't fire.
+                window.decorView.postDelayed({
+                    if (!splashMorphStarted && !isFinishing && !isDestroyed) {
+                        val decor = window.decorView as? android.view.ViewGroup
+                        if (decor != null) {
+                            splashMorphStarted = true
+                            val splashDark = com.sudhanshu.musicpaglu.ui.components.SplashTheme.isDark(this, AppSettings.themeMode.value)
+                            com.sudhanshu.musicpaglu.ui.components.LaunchWipeView(this, splashDark)
+                                .runOver(decor, null) {}
+                        }
+                    }
+                }, 260L)
             }
             // Hold the first frame, and so the system splash and its animation,
             // until Home is ready to be seen (see LaunchGate). A rotation or
@@ -1808,7 +1826,18 @@ private fun BitChordApp(
     val customCovers by com.sudhanshu.musicpaglu.data.CustomCovers.covers.collectAsStateWithLifecycle()
     val albumArtChoices by com.sudhanshu.musicpaglu.data.AlbumArtChoices.choices.collectAsStateWithLifecycle()
     val albumSongArt by com.sudhanshu.musicpaglu.data.AlbumArtChoices.songArt.collectAsStateWithLifecycle()
-    val localPlaylistItems = localPlaylists.map { playlist ->
+    val offlinePlaylistItems = offlinePlaylists
+        .filterNot { it.isLiked }
+        .map { playlist ->
+            ShelfItem(
+                title = playlist.title,
+                subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
+                thumbnailUrl = playlist.songs.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }?.thumbnailUrl,
+                videoId = null,
+                browseId = playlist.browseId,
+            )
+        }
+    val localPlaylistItems = (localPlaylists.map { playlist ->
         ShelfItem(
             title = playlist.title,
             subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
@@ -1816,7 +1845,7 @@ private fun BitChordApp(
             videoId = null,
             browseId = playlist.browseId,
         )
-    }
+    } + offlinePlaylistItems).distinctBy { it.browseId }
     // What a browse id is recorded under in Downloads.collections, when it names
     // a release downloaded whole — see BrowseTarget.downloadId. A downloaded
     // playlist's own page and its card both carry the id under the
@@ -5046,20 +5075,33 @@ private fun BitChordApp(
                             },
                             // For You's playlists as YouTube Music draws them:
                             // a card with the first songs, which play from here.
-                            playlistPreviews = if (homeFeed.filtered) {
-                                null
-                            } else {
-                                remember {
-                                    com.sudhanshu.musicpaglu.ui.screens.PlaylistPreviewActions(
-                                        onSongClick = { item, songs, index ->
-                                            playFrom(
-                                                songs,
-                                                index,
-                                                QueueSource(item.title, PlaybackSourceType.BROWSE, item.browseId),
-                                            )
-                                        },
-                                        onSongMenu = { song -> openSongMenu(song) },
-                                    )
+                            playlistPreviews = run {
+                                val tapToPlayHome by AppSettings.tapToPlayHomeCards.collectAsStateWithLifecycle()
+                                val currentPlayFrom by androidx.compose.runtime.rememberUpdatedState<(List<Song>, Int, QueueSource) -> Unit> { songs, index, source ->
+                                    playFrom(songs, index, source)
+                                }
+                                val currentOpenSongMenu by androidx.compose.runtime.rememberUpdatedState<(Song) -> Unit> { song ->
+                                    openSongMenu(song)
+                                }
+                                if (homeFeed.filtered) {
+                                    null
+                                } else {
+                                    remember(tapToPlayHome) {
+                                        com.sudhanshu.musicpaglu.ui.screens.PlaylistPreviewActions(
+                                            onSongClick = { item, songs, index ->
+                                                if (tapToPlayHome) {
+                                                    currentPlayFrom(
+                                                        songs,
+                                                        index,
+                                                        QueueSource(item.title, PlaybackSourceType.BROWSE, item.browseId),
+                                                    )
+                                                } else {
+                                                    viewModel.openDetail(item.browseId ?: return@PlaylistPreviewActions, item.title, item.subtitle, item.thumbnailUrl)
+                                                }
+                                            },
+                                            onSongMenu = { song -> currentOpenSongMenu(song) },
+                                        )
+                                    }
                                 }
                             },
                             onRetry = if (homeFeed.filtered) HomeCategory::reload else viewModel::loadHome,
@@ -5198,19 +5240,62 @@ private fun BitChordApp(
                                         scaleIn(tween(DialLaunch.CLOSE_UNDER_MS, easing = FastOutSlowInEasing), initialScale = DIAL_HOME_SINK)
                                     ) togetherWith ExitTransition.None
                                 ).apply { targetContentZIndex = -1f }
-                            // Settings closing over the tab it was opened from: it fades out and
-                            // the tab is there under it, not faded in after.
+                            // Settings closing over the tab it was opened from: smooth Mochy-like
+                            // scale + fade so the tab rises cleanly underneath.
                             initialState == "settings" && targetState.startsWith(TAB_KEY) && !reduceAnimationSetting ->
-                                (fadeIn(tween(SETTINGS_FADE_MS)) togetherWith fadeOut(tween(SETTINGS_FADE_MS)))
-                                    .apply { targetContentZIndex = -1f }
-                            // Settings opening: half as fast as the other pages' fade (180).
+                                (
+                                    (
+                                        fadeIn(tween(SETTINGS_FADE_MS, easing = LinearOutSlowInEasing)) +
+                                            scaleIn(tween(SETTINGS_FADE_MS, easing = FastOutSlowInEasing), initialScale = 0.96f)
+                                        ) togetherWith (
+                                        fadeOut(tween(SETTINGS_FADE_MS * 3 / 4, easing = FastOutLinearInEasing)) +
+                                            scaleOut(tween(SETTINGS_FADE_MS, easing = FastOutSlowInEasing), targetScale = 0.96f)
+                                        )
+                                    ).apply { targetContentZIndex = -1f }
+                            // Settings opening: smooth floating reveal over the tab.
                             targetState == "settings" && !settingsStep && !reduceAnimationSetting ->
-                                fadeIn(tween(SETTINGS_FADE_MS * 9 / 11)) togetherWith fadeOut(tween(SETTINGS_FADE_MS * 9 / 11))
+                                (
+                                    fadeIn(tween(SETTINGS_FADE_MS * 9 / 11, easing = LinearOutSlowInEasing)) +
+                                        scaleIn(tween(SETTINGS_FADE_MS, easing = FastOutSlowInEasing), initialScale = 0.96f)
+                                    ) togetherWith (
+                                    fadeOut(tween(SETTINGS_FADE_MS * 7 / 11, easing = FastOutLinearInEasing)) +
+                                        scaleOut(tween(SETTINGS_FADE_MS, easing = FastOutSlowInEasing), targetScale = 0.96f)
+                                    )
                             settingsStep && !reduceAnimationSetting -> {
-                                val forward = targetState.startsWith(SETTINGS_SECTION_KEY_PREFIX) || targetState in SETTINGS_PAGE_KEYS
-                                val slide = tween<IntOffset>(PAGE_SLIDE_MS, easing = FastOutSlowInEasing)
-                                slideInHorizontally(slide) { if (forward) it else -it } togetherWith
-                                    slideOutHorizontally(slide) { if (forward) -it else it }
+                                val morphs = com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.matches(initialState, targetState)
+                                val mochyEase = com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.OpenEasing
+                                if (morphs && com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.isOpening(initialState, targetState)) {
+                                    EnterTransition.None togetherWith (
+                                        scaleOut(
+                                            tween(com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.OPEN_MS, easing = mochyEase),
+                                            targetScale = 0.93f,
+                                        ) + fadeOut(
+                                            tween(com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.OPEN_MS * 7 / 10, easing = FastOutSlowInEasing),
+                                        )
+                                    )
+                                } else if (morphs) {
+                                    (
+                                        (
+                                            scaleIn(
+                                                tween(com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.CLOSE_MS, easing = mochyEase),
+                                                initialScale = 0.93f,
+                                            ) + fadeIn(
+                                                tween(com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.CLOSE_MS * 8 / 10, easing = LinearOutSlowInEasing),
+                                            )
+                                        ) togetherWith ExitTransition.None
+                                    ).apply { targetContentZIndex = -1f }
+                                } else {
+                                    val forward = targetState.startsWith(SETTINGS_SECTION_KEY_PREFIX) || targetState in SETTINGS_PAGE_KEYS
+                                    val slide = tween<IntOffset>(PAGE_SLIDE_MS, easing = mochyEase)
+                                    val fade = tween<Float>(PAGE_SLIDE_MS, easing = mochyEase)
+                                    if (forward) {
+                                        (slideInHorizontally(slide) { it } + fadeIn(fade)) togetherWith
+                                            (slideOutHorizontally(slide) { -(it / 4) } + scaleOut(fade, targetScale = 0.96f) + fadeOut(fade))
+                                    } else {
+                                        (slideInHorizontally(slide) { -(it / 4) } + scaleIn(fade, initialScale = 0.96f) + fadeIn(fade)) togetherWith
+                                            (slideOutHorizontally(slide) { it } + fadeOut(fade))
+                                    }
+                                }
                             }
                             statsMotion -> {
                                 val forward = statsOpening || statsToChild
@@ -5395,7 +5480,7 @@ private fun BitChordApp(
                                 // Only the Playlists shelf can grow one — see
                                 // [PlaylistShelf].
                                 onNewPlaylist = if (shelf.title == YtMusicRepository.PLAYLISTS_SHELF) {
-                                    { creatingPlaylist = true }
+                                    { if (signedIn) creatingPlaylist = true else creatingOfflinePlaylist = true }
                                 } else {
                                     null
                                 },
@@ -5446,55 +5531,79 @@ private fun BitChordApp(
                             contentPadding = listPadding,
                         )
                     } else if (key == "account_scrobbling") {
-                        AccountAndScrobblingScreen(
-                            signedIn = signedIn,
-                            account = account,
-                            channelName = selectedChannelName,
-                            onSignIn = {
-                                showAccountScrobbling = false
-                                if (settingsSubScreen == "account_scrobbling") settingsSubScreen = null
-                                showSettings = false
-                                webSession = WebSessionMode.SIGN_IN
-                            },
-                            onSwitchChannel = {
-                                viewModel.loadChannels()
-                                showAccountSelector = true
-                            },
-                            onSignOut = { viewModel.signOut() },
-                            onOpenListenBrainzLogin = { showListenBrainzLogin = true },
-                            onOpenLastfmLogin = { showLastfmLogin = true },
-                            onOpenDiscord = { showDiscord = true },
-                            onOpenSpotify = { showSpotify = true },
-                            contentPadding = listPadding,
-                        )
+                        com.sudhanshu.musicpaglu.ui.screens.SettingsMorphPage(
+                            key = key,
+                            visibility = transition,
+                            enabled = !reduceAnimationSetting,
+                        ) {
+                            AccountAndScrobblingScreen(
+                                signedIn = signedIn,
+                                account = account,
+                                channelName = selectedChannelName,
+                                onSignIn = {
+                                    showAccountScrobbling = false
+                                    if (settingsSubScreen == "account_scrobbling") settingsSubScreen = null
+                                    showSettings = false
+                                    webSession = WebSessionMode.SIGN_IN
+                                },
+                                onSwitchChannel = {
+                                    viewModel.loadChannels()
+                                    showAccountSelector = true
+                                },
+                                onSignOut = { viewModel.signOut() },
+                                onOpenListenBrainzLogin = { showListenBrainzLogin = true },
+                                onOpenLastfmLogin = { showLastfmLogin = true },
+                                onOpenDiscord = { showDiscord = true },
+                                onOpenSpotify = { showSpotify = true },
+                                contentPadding = listPadding,
+                            )
+                        }
                     } else if (key == "sources") {
-                        SourcesScreen(
-                            contentPadding = listPadding,
-                            onEditSource = { editingSource = it },
-                            onEditWebDav = { showWebDavEditor = true },
-                            onEditSmb = { showSmbEditor = true },
-                            onConfirmJioSaavn = { confirmJioSaavn = true },
-                        )
+                        com.sudhanshu.musicpaglu.ui.screens.SettingsMorphPage(
+                            key = key,
+                            visibility = transition,
+                            enabled = !reduceAnimationSetting,
+                        ) {
+                            SourcesScreen(
+                                contentPadding = listPadding,
+                                onEditSource = { editingSource = it },
+                                onEditWebDav = { showWebDavEditor = true },
+                                onEditSmb = { showSmbEditor = true },
+                                onConfirmJioSaavn = { confirmJioSaavn = true },
+                            )
+                        }
                     } else if (key == "listen_together") {
-                        ListenTogetherScreen(
-                            signedIn = signedIn,
-                            inviteCode = activeJamInviteCode,
-                            inviteServer = activeJamInviteServer,
-                            onInviteHandled = {
-                                activeJamInviteCode = null
-                                activeJamInviteServer = null
-                            },
-                            onSignIn = {
-                                showListenTogether = false
-                                if (settingsSubScreen == "listen_together") settingsSubScreen = null
-                                showSettings = false
-                                webSession = WebSessionMode.SIGN_IN
-                            },
-                            contentPadding = listPadding,
-                            onEditServer = { editingPartyServer = true },
-                        )
+                        com.sudhanshu.musicpaglu.ui.screens.SettingsMorphPage(
+                            key = key,
+                            visibility = transition,
+                            enabled = !reduceAnimationSetting,
+                        ) {
+                            ListenTogetherScreen(
+                                signedIn = signedIn,
+                                inviteCode = activeJamInviteCode,
+                                inviteServer = activeJamInviteServer,
+                                onInviteHandled = {
+                                    activeJamInviteCode = null
+                                    activeJamInviteServer = null
+                                },
+                                onSignIn = {
+                                    showListenTogether = false
+                                    if (settingsSubScreen == "listen_together") settingsSubScreen = null
+                                    showSettings = false
+                                    webSession = WebSessionMode.SIGN_IN
+                                },
+                                contentPadding = listPadding,
+                                onEditServer = { editingPartyServer = true },
+                            )
+                        }
                     } else if (key == "equalizer") {
-                        EqualizerScreen(contentPadding = listPadding)
+                        com.sudhanshu.musicpaglu.ui.screens.SettingsMorphPage(
+                            key = key,
+                            visibility = transition,
+                            enabled = !reduceAnimationSetting,
+                        ) {
+                            EqualizerScreen(contentPadding = listPadding)
+                        }
                     } else if (key == "settings" || key.startsWith(SETTINGS_SECTION_KEY_PREFIX)) {
                         // Read off the key, not the state: see `live` above.
                         val keySection = com.sudhanshu.musicpaglu.ui.screens.SettingsCategory.entries.firstOrNull {
@@ -5588,8 +5697,14 @@ private fun BitChordApp(
                             }
                         } else {
                             // Not across the whole of a tablet's page: margins at the sides.
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                                settingsPane(keySection, Modifier.widthIn(max = SETTINGS_PAGE_MAX))
+                            com.sudhanshu.musicpaglu.ui.screens.SettingsMorphPage(
+                                key = key,
+                                visibility = transition,
+                                enabled = !reduceAnimationSetting && keySection != null,
+                            ) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                    settingsPane(keySection, Modifier.widthIn(max = SETTINGS_PAGE_MAX))
+                                }
                             }
                         }
                     } else if (page != null && page.browseId == com.sudhanshu.musicpaglu.ui.components.PODCAST_SUBSCRIPTIONS_ID) {
@@ -5868,6 +5983,57 @@ private fun BitChordApp(
                             // is where a whole release is asked for — and the tracks
                             // arrive stamped with the album they came off, which is what
                             // the download record groups them under.
+                            onReorderPlaylist = run {
+                                val ytOwn = playlists.firstOrNull { it.browseId == page.browseId }
+                                val offlineOwn = com.sudhanshu.musicpaglu.data.OfflinePlaylists.get(page.browseId)
+                                when {
+                                    ytOwn != null -> ({
+                                        reorderTarget = ytOwn
+                                        reorderEntries = UiState.Loading
+                                        reorderSaving = false
+                                        viewModel.loadPlaylistEntries(ytOwn) { result ->
+                                            if (reorderTarget != ytOwn) return@loadPlaylistEntries
+                                            reorderEntries = result.fold(
+                                                onSuccess = { UiState.Success(it) },
+                                                onFailure = { UiState.Error(context.getString(R.string.failed)) },
+                                            )
+                                        }
+                                    })
+                                    offlineOwn != null -> ({
+                                        val fakeUserPlaylist = com.sudhanshu.musicpaglu.data.model.UserPlaylist(
+                                            playlistId = offlineOwn.browseId,
+                                            title = offlineOwn.title,
+                                            subtitle = "",
+                                            thumbnailUrl = null,
+                                        )
+                                        reorderTarget = fakeUserPlaylist
+                                        reorderEntries = UiState.Success(offlineOwn.songs)
+                                        reorderSaving = false
+                                    })
+                                    else -> null
+                                }
+                            },
+                            onAddSelectedToPlaylist = { chosen ->
+                                if (chosen.isNotEmpty()) {
+                                    if (signedIn) {
+                                        playlistTarget = chosen
+                                        viewModel.loadPlaylists()
+                                    } else {
+                                        offlinePlaylistTarget = chosen
+                                    }
+                                }
+                            },
+                            onRemoveSelectedFromPlaylist = if (com.sudhanshu.musicpaglu.data.OfflinePlaylists.isOfflinePlaylist(page.browseId)) {
+                                { chosen ->
+                                    chosen.forEach { song ->
+                                        com.sudhanshu.musicpaglu.data.OfflinePlaylists.remove(page.browseId, song)
+                                    }
+                                    val updated = com.sudhanshu.musicpaglu.data.OfflinePlaylists.get(page.browseId)?.songs.orEmpty()
+                                    viewModel.refreshOfflineDetail(page.browseId, updated)
+                                }
+                            } else {
+                                null
+                            },
                             onMore = { songs ->
                                 browseMenuOrigin = null
                                 MenuNav.browseMenuAnchor = MenuAnchor.consume()
@@ -6089,8 +6255,12 @@ private fun BitChordApp(
                                     artworkUrl = song.thumbnailUrl,
                                     entityType = EntityType.TRACK,
                                 ))
-                                viewModel.loadPlaylists()
-                                playlistTarget = listOf(song)
+                                if (!signedIn || song.localUri != null) {
+                                    offlinePlaylistTarget = listOf(song)
+                                } else {
+                                    viewModel.loadPlaylists()
+                                    playlistTarget = listOf(song)
+                                }
                             },
                             onBrowseClick = { item ->
                                 viewModel.recordEntity(SearchHistoryEntity(
@@ -6193,7 +6363,7 @@ private fun BitChordApp(
                             // As the song menu's "add to playlist" does: a file on
                             // the device goes to the app's own playlists.
                             onSourceTopPlaylist = { song ->
-                                if (song.localUri != null) {
+                                if (!signedIn || song.localUri != null) {
                                     offlinePlaylistTarget = listOf(song)
                                 } else {
                                     viewModel.loadPlaylists()
@@ -6292,27 +6462,52 @@ private fun BitChordApp(
                                         columns = columns,
                                         onItemClick = onLibraryItemClick,
                                         onItemLongPress = onBrowseLongPress,
-                                        // A new playlist is made on YouTube Music.
-                                        onNewPlaylist = if (signedIn && !local) {
-                                            { creatingPlaylist = true }
-                                        } else {
-                                            null
-                                        },
+                                        // Allow creating online (when signed in) or offline playlists on device.
+                                        onNewPlaylist = { if (signedIn) creatingPlaylist = true else creatingOfflinePlaylist = true },
                                         contentPadding = listPadding,
                                     )
-                                } else {
+                                } else if (signedIn && libraryState is UiState.Loading) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        if (libraryState is UiState.Loading) {
-                                            CircularProgressIndicator()
-                                        } else {
-                                            TextButton(
-                                                onClick = if (signedIn) {
-                                                    viewModel::loadLibrary
+                                        CircularProgressIndicator()
+                                    }
+                                } else {
+                                    Box(
+                                        Modifier.fillMaxSize().padding(listPadding).padding(horizontal = 24.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = "No playlists yet",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                            )
+                                            Spacer(Modifier.height(6.dp))
+                                            Text(
+                                                text = if (signedIn) {
+                                                    "Create a playlist or retry syncing your library."
                                                 } else {
-                                                    { webSession = WebSessionMode.SIGN_IN }
+                                                    "Create an offline playlist or sign in to sync your playlists."
                                                 },
-                                            ) {
-                                                Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            )
+                                            Spacer(Modifier.height(14.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                androidx.compose.material3.FilledTonalButton(
+                                                    onClick = { if (signedIn) creatingPlaylist = true else creatingOfflinePlaylist = true },
+                                                ) {
+                                                    Text("New playlist")
+                                                }
+                                                TextButton(
+                                                    onClick = if (signedIn) {
+                                                        viewModel::loadLibrary
+                                                    } else {
+                                                        { webSession = WebSessionMode.SIGN_IN }
+                                                    },
+                                                ) {
+                                                    Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                                }
                                             }
                                         }
                                     }
@@ -7477,6 +7672,19 @@ private fun BitChordApp(
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                 ) {
                     // Above the bars, floating: it takes no room from them (see [floatAboveBars]).
+                    val lastSeenTgVer by AppSettings.lastSeenTelegramBannerVersion.collectAsStateWithLifecycle()
+                    var tgBannerDismissedHere by remember { mutableStateOf(false) }
+                    val showTgBanner = !tgBannerDismissedHere && lastSeenTgVer < BuildConfig.VERSION_CODE
+                    com.sudhanshu.musicpaglu.ui.components.TelegramUpdateBanner(
+                        visible = showTgBanner,
+                        versionName = BuildConfig.VERSION_NAME,
+                        onDismiss = {
+                            tgBannerDismissedHere = true
+                            AppSettings.markTelegramBannerSeen(BuildConfig.VERSION_CODE)
+                        },
+                        modifier = with(com.sudhanshu.musicpaglu.ui.components.DialToastPlacement) { Modifier.floatAboveBars() }
+                            .padding(bottom = 12.dp),
+                    )
                     com.sudhanshu.musicpaglu.ui.components.DialToastHost(
                         modifier = with(com.sudhanshu.musicpaglu.ui.components.DialToastPlacement) { Modifier.floatAboveBars() }
                             .padding(bottom = if (com.sudhanshu.musicpaglu.ui.components.googleTheme()) 12.dp else 16.dp),
@@ -7506,6 +7714,10 @@ private fun BitChordApp(
                         },
                         onNext = { controller?.seekToNextMediaItem() },
                         onPrevious = { controller?.seekToPrevious() },
+                        onDismiss = {
+                            controller?.stop()
+                            controller?.clearMediaItems()
+                        },
                         onExpand = if (reducePlayerMotion) {
                             { showNowPlaying = true }
                         } else {
@@ -7545,8 +7757,25 @@ private fun BitChordApp(
                     )
                     // No mini player docked: the player is open beside the pages.
                     // With nothing loaded, the onboarding tour's demo song (shown only, never played).
-                    (player.song ?: com.sudhanshu.musicpaglu.ui.screens.OnboardingCue.demoSongOrNull())
-                        ?.takeUnless { pagesSplit.docked }?.let { song ->
+                    val miniSong = (player.song ?: com.sudhanshu.musicpaglu.ui.screens.OnboardingCue.demoSongOrNull())
+                        ?.takeUnless { pagesSplit.docked }
+                    var lastMiniSong by remember { mutableStateOf(miniSong) }
+                    if (miniSong != null) lastMiniSong = miniSong
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = miniSong != null,
+                        enter = androidx.compose.animation.expandVertically(
+                            animationSpec = androidx.compose.animation.core.tween(220),
+                        ) + androidx.compose.animation.fadeIn(
+                            animationSpec = androidx.compose.animation.core.tween(180),
+                        ),
+                        exit = androidx.compose.animation.shrinkVertically(
+                            animationSpec = androidx.compose.animation.core.tween(220),
+                        ) + androidx.compose.animation.fadeOut(
+                            animationSpec = androidx.compose.animation.core.tween(160),
+                        ),
+                    ) {
+                        lastMiniSong?.let { song ->
+                        Column {
                         MiniPlayer(
                             // A music video's song version when it is known — see [shownTrack].
                             song = shownTrack?.song ?: song,
@@ -7559,6 +7788,10 @@ private fun BitChordApp(
                             },
                             onNext = { controller?.seekToNextMediaItem() },
                             onPrevious = { controller?.seekToPrevious() },
+                            onDismiss = {
+                                controller?.stop()
+                                controller?.clearMediaItems()
+                            },
                             onExpand = if (reducePlayerMotion) {
                                 { showNowPlaying = true }
                             } else {
@@ -7580,6 +7813,8 @@ private fun BitChordApp(
                                 },
                         )
                         Spacer(Modifier.height(8.dp))
+                        }
+                        }
                     }
                     FloatingBottomBar(
                         tabs = tabs,
@@ -7622,7 +7857,7 @@ private fun BitChordApp(
                         com.sudhanshu.musicpaglu.ui.components.runNavShortcut(
                             spec = spec,
                             onSpotify = { showSpotify = true },
-                            onNewPlaylist = { creatingPlaylist = true },
+                            onNewPlaylist = { if (signedIn) creatingPlaylist = true else creatingOfflinePlaylist = true },
                             onLibraryTab = { index ->
                                 val id = librarySource.browseId
                                 folderTabs[id] = index
@@ -8115,7 +8350,7 @@ private fun BitChordApp(
                 onAddToPlaylist = {
                     songActions = null
                     // A download is its YouTube song still: its playlists are the account's.
-                    if (known.localUri != null && !known.hasYouTubeId()) {
+                    if (!signedIn || (known.localUri != null && !known.hasYouTubeId())) {
                         offlinePlaylistTarget = listOf(song)
                     } else {
                         viewModel.loadPlaylists()
@@ -8461,6 +8696,7 @@ private fun BitChordApp(
                                 hazeState = playerSleeveTone.haze ?: hazeState,
                             )
                         }
+                        com.sudhanshu.musicpaglu.ui.components.MochyLikeHeartOverlay()
                     }
                 }
             }
@@ -8972,13 +9208,15 @@ private fun BitChordApp(
                         dismiss()
                     },
                     onCreate = { title, _ ->
-                        OfflinePlaylists.create(title, target.orEmpty())
-                        if (!target.isNullOrEmpty()) {
-                            com.sudhanshu.musicpaglu.ui.components.DialToasts.show(
-                                context.getString(R.string.song_added_to_playlist),
-                                glyph = ToastGlyph.DONE,
-                            )
-                        }
+                        val created = OfflinePlaylists.create(title, target.orEmpty())
+                        com.sudhanshu.musicpaglu.ui.components.DialToasts.show(
+                            if (!target.isNullOrEmpty()) {
+                                context.getString(R.string.song_added_to_playlist)
+                            } else {
+                                "Created \"${created.title}\""
+                            },
+                            glyph = ToastGlyph.DONE,
+                        )
                         dismiss()
                     },
                 )
@@ -9026,7 +9264,7 @@ private fun BitChordApp(
             // Files on this device go to the device's own playlists, as a
             // single file's menu sends them; anything else to the account's.
             onAddToPlaylist = { songs ->
-                if (songs.all { it.localUri != null }) {
+                if (!signedIn || songs.all { it.localUri != null }) {
                     offlinePlaylistTarget = songs
                 } else {
                     viewModel.loadPlaylists()
@@ -9315,6 +9553,18 @@ private fun BitChordApp(
                             )
                         }
                     }
+                } ?: offlineEditable?.let { p ->
+                    {
+                        browseActions = null
+                        reorderTarget = com.sudhanshu.musicpaglu.data.model.UserPlaylist(
+                            playlistId = p.browseId,
+                            title = p.title,
+                            subtitle = "",
+                            thumbnailUrl = null,
+                        )
+                        reorderEntries = UiState.Success(p.songs)
+                        reorderSaving = false
+                    }
                 },
                 // Local to this device: YouTube Music's own cover upload isn't
                 // something the app's API can do, so any playlist can take one.
@@ -9562,15 +9812,22 @@ private fun BitChordApp(
                     saving = reorderSaving,
                     onClose = close,
                     onSave = { reordered ->
-                        val original = (reorderEntries as? UiState.Success)?.data.orEmpty()
-                        reorderSaving = true
-                        viewModel.reorderPlaylist(target, original, reordered) { saved ->
-                            reorderSaving = false
-                            showQueueNotice(
-                                if (saved) ToastGlyph.DONE else ToastGlyph.ERROR,
-                                context.getString(if (saved) R.string.playlist_reordered else R.string.reorder_failed),
-                            )
-                            if (saved && reorderTarget == target) reorderTarget = null
+                        if (com.sudhanshu.musicpaglu.data.OfflinePlaylists.isOfflinePlaylist(target.playlistId)) {
+                            com.sudhanshu.musicpaglu.data.OfflinePlaylists.reorder(target.playlistId, reordered)
+                            viewModel.refreshOfflineDetail(target.playlistId, reordered)
+                            showQueueNotice(ToastGlyph.DONE, context.getString(R.string.playlist_reordered))
+                            if (reorderTarget == target) reorderTarget = null
+                        } else {
+                            val original = (reorderEntries as? UiState.Success)?.data.orEmpty()
+                            reorderSaving = true
+                            viewModel.reorderPlaylist(target, original, reordered) { saved ->
+                                reorderSaving = false
+                                showQueueNotice(
+                                    if (saved) ToastGlyph.DONE else ToastGlyph.ERROR,
+                                    context.getString(if (saved) R.string.playlist_reordered else R.string.reorder_failed),
+                                )
+                                if (saved && reorderTarget == target) reorderTarget = null
+                            }
                         }
                     },
                 )

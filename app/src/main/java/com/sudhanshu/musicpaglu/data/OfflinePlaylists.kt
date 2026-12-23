@@ -121,8 +121,11 @@ object OfflinePlaylists {
     fun create(title: String, songs: List<Song> = emptyList()): OfflinePlaylist {
         val playlist = OfflinePlaylist(
             id = "p" + System.currentTimeMillis().toString(36),
-            title = title.trim(),
-            songs = songs.filter { it.localUri != null }.distinctBy { it.localUri }.map { it.stored() },
+            title = title.trim().ifBlank { "New Playlist" },
+            songs = songs
+                .filter { it.localUri != null || it.videoId.isNotBlank() }
+                .distinctBy { it.likeKey() }
+                .map { it.stored() },
         )
         mutate { it + playlist }
         return playlist
@@ -135,14 +138,16 @@ object OfflinePlaylists {
      * [AddResult.added] counts the playlists that took at least one of them.
      */
     fun add(ids: Collection<String>, songs: List<Song>): AddResult {
-        val incoming = songs.filter { it.localUri != null }.distinctBy { it.localUri }
+        val incoming = songs
+            .filter { it.localUri != null || it.videoId.isNotBlank() }
+            .distinctBy { it.likeKey() }
         var added = 0
         var alreadyThere = 0
         mutate { list ->
             list.map { playlist ->
                 if (playlist.id !in ids) return@map playlist
-                val known = playlist.songs.mapTo(HashSet()) { it.localUri }
-                val fresh = incoming.filter { known.add(it.localUri) }.map { it.stored() }
+                val known = playlist.songs.mapTo(HashSet()) { it.likeKey() }
+                val fresh = incoming.filter { known.add(it.likeKey()) }.map { it.stored() }
                 if (fresh.isEmpty()) {
                     alreadyThere++
                     return@map playlist
@@ -153,6 +158,17 @@ object OfflinePlaylists {
             }
         }
         return AddResult(added, alreadyThere)
+    }
+
+    /** Persists a new drag-reordered song order for an offline playlist. */
+    fun reorder(browseId: String, reordered: List<Song>) {
+        val id = browseId.removePrefix(PREFIX)
+        mutate { list ->
+            list.map { playlist ->
+                if (playlist.id != id) return@map playlist
+                playlist.copy(songs = reordered.map { it.stored() })
+            }
+        }
     }
 
     fun remove(browseId: String, song: Song) {

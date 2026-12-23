@@ -5,21 +5,43 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Deep obsidian glass base -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="22"
-                android:startY="0"
-                android:endX="86"
-                android:endY="108"
+                android:startX="14"
+                android:startY="6"
+                android:endX="94"
+                android:endY="102"
                 android:type="linear">
-                <item android:color="#FF161A22" android:offset="0.0" />
-                <item android:color="#FF05070B" android:offset="1.0" />
+                <item android:color="#FF1E2636" android:offset="0.0" />
+                <item android:color="#FF0E131D" android:offset="0.52" />
+                <item android:color="#FF070A10" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
+    <!-- Soft inner liquid refraction glow -->
+    <path android:pathData="M18,18 L90,18 L90,90 L18,90 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="36"
+                android:centerY="28"
+                android:gradientRadius="68"
+                android:type="radial">
+                <item android:color="#4093C5FD" android:offset="0.0" />
+                <item android:color="#1638BDF8" android:offset="0.55" />
+                <item android:color="#00000000" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Top glossy curved Apple Liquid Glass reflection -->
     <path
-        android:fillColor="#FF93C5FD"
-        android:fillAlpha="0.14"
-        android:pathData="M0,0 L108,0 L108,42 Q54,62 0,34 Z" />
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.22"
+        android:pathData="M0,0 L108,0 L108,38 Q54,60 0,34 Z" />
+    <!-- Specular liquid rim highlight -->
+    <path
+        android:pathData="M20,20 L88,20 A16,16 0 0 1 88,88 L20,88 A16,16 0 0 1 20,20 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#66FFFFFF" />
 </vector>

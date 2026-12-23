@@ -1,4 +1,6 @@
 package com.sudhanshu.musicpaglu.ui.components
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 
 import com.sudhanshu.musicpaglu.ui.screens.ARTIST_DIAL_PAGE_KEY
 import com.sudhanshu.musicpaglu.ui.screens.SPEED_DIAL_PAGE_KEYS
@@ -366,6 +368,18 @@ internal fun homeMarkScrolled(listState: LazyListState, travelPx: Float, restPx:
     }
 }
 
+/**
+ * Shared window-coordinate anchor for [HomeStickyLogo] so the app's launch
+ * splash icon can morph directly into the top-left Home logo slot and hand off
+ * seamlessly without double-logo ghosting.
+ */
+object HomeLogoAnchor {
+    @Volatile
+    var windowRect: androidx.compose.ui.geometry.Rect? = null
+
+    var revealAlpha by androidx.compose.runtime.mutableFloatStateOf(1f)
+}
+
 @Composable
 fun HomeStickyLogo(
     listState: LazyListState,
@@ -414,6 +428,20 @@ fun HomeStickyLogo(
                 isPlaying = isPlaying,
                 modifier = Modifier
                     .fillMaxHeight()
+                    .onGloballyPositioned { coords ->
+                        val pos = coords.positionInWindow()
+                        val w = coords.size.width.toFloat()
+                        val h = coords.size.height.toFloat()
+                        if (w > 1f && h > 1f) {
+                            HomeLogoAnchor.windowRect = androidx.compose.ui.geometry.Rect(
+                                left = pos.x,
+                                top = pos.y,
+                                right = pos.x + w,
+                                bottom = pos.y + h,
+                            )
+                        }
+                    }
+                    .graphicsLayer { alpha = HomeLogoAnchor.revealAlpha }
                     .then(
                         if (onLogoClick != null) {
                             Modifier.clickable(

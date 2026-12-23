@@ -117,6 +117,7 @@ internal fun CloudSyncEntryRow(title: String, selected: Boolean, onOpen: () -> U
         SettingsRow(
             icon = if (status is SyncStatus.Failed) Icons.Rounded.SyncProblem else Icons.Rounded.Cloud,
             title = title,
+            iconAccent = if (status is SyncStatus.Failed) Color(0xFFFF5A5F) else Color(0xFF22B8CF),
             onClick = onOpen,
         )
     }

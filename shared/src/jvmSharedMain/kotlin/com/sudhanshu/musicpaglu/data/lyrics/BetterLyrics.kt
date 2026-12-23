@@ -54,6 +54,35 @@ object BetterLyrics {
             .build()
 
         val body = lyricsGet(url.toString()) ?: return@withContext null
+        if (!matchesReturnedMetadata(body, title, artist, durationMs)) return@withContext null
         ProviderLyrics.parse(body)
+    }
+
+    private fun matchesReturnedMetadata(
+        raw: String,
+        wantedTitle: String,
+        wantedArtist: String,
+        wantedDurationMs: Long,
+    ): Boolean {
+        val obj = runCatching { lyricsJson.parseToJsonElement(raw) }.getOrNull()
+            as? kotlinx.serialization.json.JsonObject ?: return true
+        val meta = (obj["metadata"] as? kotlinx.serialization.json.JsonObject) ?: obj
+        fun str(vararg keys: String): String? = keys.firstNotNullOfOrNull { k ->
+            (meta[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+        }
+        val returnedTitle = str("title", "trackName", "track_name", "song", "name") ?: return true
+        val returnedArtist = str("artist", "artistName", "artist_name")
+        val returnedDurSec = listOf("duration", "durationSec", "duration_sec").firstNotNullOfOrNull { k ->
+            (meta[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()
+        }
+        val returnedDurMs = returnedDurSec?.let { d -> if (d > 10_000.0) d.toLong() else (d * 1000.0).toLong() }
+        return SongMatch.matches(
+            wantedTitle = wantedTitle,
+            wantedArtist = wantedArtist,
+            wantedDurationMs = wantedDurationMs,
+            title = returnedTitle,
+            artist = returnedArtist,
+            durationMs = returnedDurMs,
+        )
     }
 }

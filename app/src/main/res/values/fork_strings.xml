@@ -18,6 +18,10 @@
     <string name="app_icon_color_purple">Purple</string>
     <string name="app_icon_color_red">Red</string>
     <string name="app_icon_color_yellow">Yellow</string>
+    <string name="app_icon_color_cyan">Cyan</string>
+    <string name="app_icon_color_indigo">Indigo</string>
+    <string name="app_icon_color_charcoal">Charcoal</string>
+    <string name="app_icon_color_cream">Cream</string>
     <string name="automix_same_album">Mix Within the Same Album</string>
     <string name="automix_same_album_subtitle"></string>
     <string name="default_library">Default library</string>

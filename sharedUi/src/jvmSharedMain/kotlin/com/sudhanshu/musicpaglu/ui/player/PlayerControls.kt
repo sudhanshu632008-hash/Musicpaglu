@@ -111,6 +111,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -870,11 +871,15 @@ internal fun LikeCircleGlyph(
     onToggleLike: () -> Unit,
 ) {
     val animation = rememberLikeAnimation()
+    var heartCenter by remember { mutableStateOf(Offset.Unspecified) }
     CircleGlyph(
         icon = if (liked) BitChordIcons.HeartFilled else BitChordIcons.Heart,
         contentDescription = contentDescription,
         onClick = {
             animation.onToggle(wasLiked = liked)
+            if (!liked) {
+                com.sudhanshu.musicpaglu.ui.components.MochyLikeBurst.trigger(heartCenter)
+            }
             onToggleLike()
         },
         active = liked,
@@ -887,6 +892,10 @@ internal fun LikeCircleGlyph(
                 tint = if (nbP != null) (if (liked) nbP.onAccentCoral else nbP.ink) else PlayerInk,
                 size = 19.dp,
                 contentDescription = contentDescription,
+                modifier = Modifier.onGloballyPositioned { coords ->
+                    val p = coords.positionInRoot()
+                    heartCenter = Offset(p.x + coords.size.width / 2f, p.y + coords.size.height / 2f)
+                },
             )
         },
     )

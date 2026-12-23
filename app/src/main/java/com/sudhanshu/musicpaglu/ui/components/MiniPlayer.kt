@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
@@ -222,6 +223,8 @@ internal fun Modifier.miniPlayerGestures(
     onBlocked: () -> Unit = {},
     /** The content's slide under a sideways swipe; null cuts straight to the next song as before. */
     swipe: MiniPlayerSwipe? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissOffset: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>? = null,
 ): Modifier {
     // Playback state updates can recompose the bar while a finger is down.
     // Keep the gesture coroutine alive through those updates while still
@@ -233,6 +236,9 @@ internal fun Modifier.miniPlayerGestures(
     val currentOnBlocked by rememberUpdatedState(onBlocked)
     val swipeToSkipEnabled by CustomizationSettings.swipeToSkip.collectAsStateWithLifecycle()
     val currentSwipeToSkip by rememberUpdatedState(swipeToSkipEnabled)
+    val swipeDownEnabled by com.sudhanshu.musicpaglu.data.settings.AppSettings.swipeDownToDismissMiniPlayer.collectAsStateWithLifecycle()
+    val currentSwipeDown by rememberUpdatedState(swipeDownEnabled)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     val scope = rememberCoroutineScope()
     // Read at draw only, in the layer below: a pull moves the bar without
     // recomposing it.
@@ -256,7 +262,48 @@ internal fun Modifier.miniPlayerGestures(
                 val moved = change.position - down.position
                 if (moved.getDistance() < viewConfiguration.touchSlop) continue
                 vertical = moved.y < 0f && abs(moved.x) < -moved.y * PULL_BIAS
-                // Downwards has nothing to do on the bar, and nor has a pull
+                val downward = moved.y > 0f && abs(moved.x) < moved.y * PULL_BIAS
+                if (downward && currentSwipeDown && currentOnDismiss != null && dismissOffset != null) {
+                    change.consume()
+                    val tracker = VelocityTracker()
+                    tracker.addPointerInputChange(down)
+                    tracker.addPointerInputChange(change)
+                    var dy = moved.y.coerceAtLeast(0f)
+                    scope.launch { dismissOffset.snapTo(dy) }
+                    val dismissThreshold = 52.dp.toPx()
+                    val exitTarget = 128.dp.toPx()
+                    val finished = drag(pointer) { ch ->
+                        tracker.addPointerInputChange(ch)
+                        dy = (dy + ch.positionChange().y).coerceAtLeast(0f)
+                        ch.consume()
+                        scope.launch { dismissOffset.snapTo(dy) }
+                    }
+                    val velocityY = tracker.calculateVelocity().y
+                    if (finished && (dy >= dismissThreshold || (dy >= 24.dp.toPx() && velocityY >= 600f))) {
+                        scope.launch {
+                            dismissOffset.animateTo(
+                                targetValue = exitTarget,
+                                animationSpec = tween(
+                                    durationMillis = 210,
+                                    easing = androidx.compose.animation.core.FastOutSlowInEasing,
+                                ),
+                            )
+                            currentOnDismiss?.invoke()
+                        }
+                    } else {
+                        scope.launch {
+                            dismissOffset.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = 0.78f,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )
+                        }
+                    }
+                    return@awaitEachGesture
+                }
+                // Downwards has nothing to do on the bar unless enabled, and nor has a pull
                 // with no player to pull: left as they always were, a drag that
                 // ends inside the bar still counts as its tap.
                 if (!vertical && abs(moved.x) < abs(moved.y)) return@awaitEachGesture
@@ -485,6 +532,7 @@ fun MiniPlayer(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onExpand: () -> Unit,
+    onDismiss: (() -> Unit)? = null,
     /** @see com.sudhanshu.musicpaglu.data.listentogether.ListenTogether.State.controlsLocked */
     controlsLocked: Boolean = false,
     onBlockedControl: () -> Unit = {},
@@ -507,6 +555,10 @@ fun MiniPlayer(
     val showNext by CustomizationSettings.miniPlayerNextButton.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
     val swipe = rememberMiniPlayerSwipe()
+    val dismissAnimatable = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(song.videoId) {
+        if (dismissAnimatable.value != 0f) dismissAnimatable.snapTo(0f)
+    }
     val artUrl = rememberRemoteArtworkUrl(song)
     // The app's accent, so the playhead matches the icons and nav pill around it.
     // The Google theme: the song's first colour, as the player shows it.
@@ -554,6 +606,24 @@ fun MiniPlayer(
                 locked = controlsLocked,
                 onBlocked = onBlockedControl,
                 swipe = swipe,
+                onDismiss = onDismiss,
+                dismissOffset = dismissAnimatable,
+            )
+            .then(
+                if (dismissAnimatable.value > 0f) {
+                    Modifier.graphicsLayer {
+                        val dy = dismissAnimatable.value
+                        translationY = dy
+                        val maxDist = 118.dp.toPx().coerceAtLeast(1f)
+                        val progress = (dy / maxDist).coerceIn(0f, 1f)
+                        alpha = (1f - progress * 1.05f).coerceIn(0f, 1f)
+                        val sc = 1f - 0.06f * progress
+                        scaleX = sc
+                        scaleY = sc
+                    }
+                } else {
+                    Modifier
+                },
             )
             .then(
                 if (nbPalette != null) {

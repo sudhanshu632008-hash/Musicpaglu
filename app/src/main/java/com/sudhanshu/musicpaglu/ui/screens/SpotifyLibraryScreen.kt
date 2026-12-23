@@ -197,15 +197,48 @@ fun SpotifyPlaylistsGrid(
     if (items.isEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
             val error = read.error
-            if (read.loading || error == null) {
-                CircularProgressIndicator()
-            } else {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                ) {
-                    Text(text = error, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { SpotifyPlaylistsStore.refresh() }) { Text(stringResource(R.string.retry)) }
+            when {
+                cookie.isNullOrBlank() -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    ) {
+                        Text(
+                            text = "Spotify not connected",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 6.dp))
+                        Text(
+                            text = "Connect Spotify in Settings to see your playlists here.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
+                }
+                read.loading -> CircularProgressIndicator()
+                error != null -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    ) {
+                        Text(text = error, color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = { SpotifyPlaylistsStore.refresh() }) { Text(stringResource(R.string.retry)) }
+                    }
+                }
+                else -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    ) {
+                        Text(
+                            text = "No Spotify playlists yet",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        TextButton(onClick = { SpotifyPlaylistsStore.refresh() }) { Text(stringResource(R.string.retry)) }
+                    }
                 }
             }
         }

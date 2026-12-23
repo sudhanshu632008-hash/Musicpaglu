@@ -302,7 +302,8 @@ fun UpdateAvailableDialog(
                     }
                     is AppUpdateChecker.DownloadState.Ready -> {
                         UpdateButton(stringResource(R.string.install_now), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onInstall)
-                        UpdateButton(later, UpdateButtonKind.TONAL, accent, onAccent, contentColor) { close(onDismiss) }
+                        UpdateButton("Open in Browser", UpdateButtonKind.TONAL, accent, onAccent, contentColor, onOpenReleasePage)
+                        UpdateButton(later, UpdateButtonKind.TEXT, accent, onAccent, contentColor) { close(onDismiss) }
                     }
                     is AppUpdateChecker.DownloadState.Failed -> {
                         UpdateButton(stringResource(R.string.try_again), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onDownload)
@@ -310,7 +311,8 @@ fun UpdateAvailableDialog(
                     }
                     else -> {
                         UpdateButton(stringResource(R.string.download_now), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onDownload)
-                        UpdateButton(later, UpdateButtonKind.TONAL, accent, onAccent, contentColor) { close(onDismiss) }
+                        UpdateButton("Open in Browser", UpdateButtonKind.TONAL, accent, onAccent, contentColor, onOpenReleasePage)
+                        UpdateButton(later, UpdateButtonKind.TEXT, accent, onAccent, contentColor) { close(onDismiss) }
                         if (onSkip != null) {
                             UpdateButton(stringResource(R.string.skip_this_update), UpdateButtonKind.TEXT, accent, onAccent, contentColor) {
                                 close(onSkip)

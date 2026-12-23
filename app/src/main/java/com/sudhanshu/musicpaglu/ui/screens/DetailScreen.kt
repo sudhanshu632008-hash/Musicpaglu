@@ -3,6 +3,10 @@ package com.sudhanshu.musicpaglu.ui.screens
 import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
 import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistSurface
 
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Check
 import com.sudhanshu.musicpaglu.data.playlistsync.linkTouching
@@ -560,6 +564,9 @@ fun DetailScreen(
      * Null on the pages with no list to act on.
      */
     onMore: ((List<Song>) -> Unit)? = null,
+    onReorderPlaylist: (() -> Unit)? = null,
+    onAddSelectedToPlaylist: ((List<Song>) -> Unit)? = null,
+    onRemoveSelectedFromPlaylist: ((List<Song>) -> Unit)? = null,
     /**
      * Saves this release to the account's library, or takes it out —
      * [DetailPage.library] says which way round. Null hides the control
@@ -910,6 +917,20 @@ fun DetailScreen(
             .distinctBy { it.videoId }
             .map { it.copy(thumbnailUrl = it.thumbnailUrl ?: page.thumbnailUrl) }
     }
+    val selectionExtras = remember(onRemoveSelectedFromPlaylist) {
+        if (onRemoveSelectedFromPlaylist != null) {
+            listOf(
+                com.sudhanshu.musicpaglu.ui.components.SelectionAction(
+                    icon = Icons.Rounded.DeleteOutline,
+                    label = "Remove from playlist",
+                    destructive = true,
+                    run = onRemoveSelectedFromPlaylist,
+                ),
+            )
+        } else {
+            emptyList()
+        }
+    }
     PublishListSelection(
         selected = selectedSongs,
         onClear = {
@@ -917,6 +938,7 @@ fun DetailScreen(
             selectMode = false
         },
         onSelectAll = { selectedIds = selectedIds + queue.map { it.videoId } },
+        extras = selectionExtras,
     )
     val headerMore: ((List<Song>) -> Unit)? = onMore?.let { more ->
         { list: List<Song> -> if (selecting) ListSelection.openMenu() else more(list) }
@@ -1674,6 +1696,115 @@ fun DetailScreen(
                             )
                         }
                     }
+                    if (queue.isNotEmpty()) {
+                        item(key = "playlist-quick-actions-bar") {
+                            val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+                            val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+                            val allSelected = selectedIds.size >= queue.size && queue.isNotEmpty()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (!selecting) {
+                                    androidx.compose.material3.AssistChip(
+                                        onClick = { selectMode = true },
+                                        label = { Text("Select") },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.DoneAll,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        },
+                                    )
+                                    if (onReorderPlaylist != null) {
+                                        androidx.compose.material3.AssistChip(
+                                            onClick = onReorderPlaylist,
+                                            label = { Text(stringResource(R.string.reorder_songs)) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Rounded.SwapVert,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            },
+                                        )
+                                    }
+                                } else {
+                                    androidx.compose.material3.AssistChip(
+                                        onClick = {
+                                            selectedIds = if (allSelected) emptySet() else queue.mapTo(HashSet()) { it.videoId }
+                                        },
+                                        label = {
+                                            Text(
+                                                if (allSelected) "Deselect all (${selectedSongs.size})"
+                                                else "Select all (${queue.size})",
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.DoneAll,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        },
+                                    )
+                                    if (onAddSelectedToPlaylist != null) {
+                                        androidx.compose.material3.FilledTonalButton(
+                                            onClick = {
+                                                val chosen = selectedSongs
+                                                if (chosen.isNotEmpty()) {
+                                                    onAddSelectedToPlaylist(chosen)
+                                                    selectedIds = emptySet()
+                                                    selectMode = false
+                                                }
+                                            },
+                                            enabled = selectedSongs.isNotEmpty(),
+                                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Rounded.PlaylistAdd,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Add (${selectedSongs.size})")
+                                        }
+                                    }
+                                    Spacer(Modifier.weight(1f))
+                                    IconButton(
+                                        onClick = { if (selectedSongs.isNotEmpty()) ListSelection.openMenu() },
+                                        enabled = selectedSongs.isNotEmpty(),
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.MoreVert,
+                                            contentDescription = "More actions",
+                                            tint = nbP?.ink ?: MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            selectedIds = emptySet()
+                                            selectMode = false
+                                        },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Close,
+                                            contentDescription = stringResource(R.string.close),
+                                            tint = nbP?.ink ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                     itemsIndexed(
                         items = matches,
                         key = { _, entry -> rowKeys[entry.index] },
@@ -1723,7 +1854,10 @@ fun DetailScreen(
                                 onLongPress = {
                                     if (selecting) {
                                         selectionHaptics.play(Haptic.Select)
-                                        toggleSelected(song)
+                                        if (song.videoId !in selectedIds) {
+                                            selectedIds = selectedIds + song.videoId
+                                        }
+                                        ListSelection.openMenu()
                                     } else {
                                         onSongLongPress(song)
                                     }
@@ -1765,7 +1899,10 @@ fun DetailScreen(
                             onLongPress = {
                                 if (selecting) {
                                     selectionHaptics.play(Haptic.Select)
-                                    toggleSelected(song)
+                                    if (song.videoId !in selectedIds) {
+                                        selectedIds = selectedIds + song.videoId
+                                    }
+                                    ListSelection.openMenu()
                                 } else {
                                     onSongLongPress(song)
                                 }

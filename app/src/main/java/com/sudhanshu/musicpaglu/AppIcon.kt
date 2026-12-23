@@ -3,6 +3,7 @@ package com.sudhanshu.musicpaglu
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Color
 
 /** The colours the home-screen icon comes in. */
 enum class AppIconColor(val labelRes: Int) {
@@ -14,6 +15,10 @@ enum class AppIconColor(val labelRes: Int) {
     Orange(R.string.app_icon_color_orange),
     Purple(R.string.app_icon_color_purple),
     Yellow(R.string.app_icon_color_yellow),
+    Cyan(R.string.app_icon_color_cyan),
+    Indigo(R.string.app_icon_color_indigo),
+    Charcoal(R.string.app_icon_color_charcoal),
+    Cream(R.string.app_icon_color_cream),
     Mono(R.string.app_icon_color_mono),
     Glass(R.string.app_icon_color_glass),
 
@@ -26,31 +31,54 @@ enum class AppIconColor(val labelRes: Int) {
  * carrying the launcher intent filter; exactly one is enabled at a time.
  * Every [color] comes as a pair, a dark icon and a bright one.
  */
-enum class AppIcon(val alias: String, val iconRes: Int, val color: AppIconColor, val dark: Boolean) {
-    // Dark is the one that ships enabled. Bright keeps the old Default alias
-    // name, so an install that had picked it explicitly keeps it.
-    TealDark("LauncherTealDark", R.mipmap.ic_launcher_teal_dark, AppIconColor.Teal, true),
-    Teal("LauncherTeal", R.mipmap.ic_launcher_teal, AppIconColor.Teal, false),
-    Dark("LauncherDark", R.mipmap.ic_launcher_dark, AppIconColor.Red, true),
-    Bright("LauncherDefault", R.mipmap.ic_launcher, AppIconColor.Red, false),
-    BlueDark("LauncherBlueDark", R.mipmap.ic_launcher_blue_dark, AppIconColor.Blue, true),
-    Blue("LauncherBlue", R.mipmap.ic_launcher_blue, AppIconColor.Blue, false),
-    GreenDark("LauncherGreenDark", R.mipmap.ic_launcher_green_dark, AppIconColor.Green, true),
-    Green("LauncherGreen", R.mipmap.ic_launcher_green, AppIconColor.Green, false),
-    PinkDark("LauncherPinkDark", R.mipmap.ic_launcher_pink_dark, AppIconColor.Pink, true),
-    Pink("LauncherPink", R.mipmap.ic_launcher_pink, AppIconColor.Pink, false),
-    OrangeDark("LauncherOrangeDark", R.mipmap.ic_launcher_orange_dark, AppIconColor.Orange, true),
-    Orange("LauncherOrange", R.mipmap.ic_launcher_orange, AppIconColor.Orange, false),
-    PurpleDark("LauncherPurpleDark", R.mipmap.ic_launcher_purple_dark, AppIconColor.Purple, true),
-    Purple("LauncherPurple", R.mipmap.ic_launcher_purple, AppIconColor.Purple, false),
-    YellowDark("LauncherYellowDark", R.mipmap.ic_launcher_yellow_dark, AppIconColor.Yellow, true),
-    Yellow("LauncherYellow", R.mipmap.ic_launcher_yellow, AppIconColor.Yellow, false),
-    MonoDark("LauncherMonoDark", R.mipmap.ic_launcher_mono_dark, AppIconColor.Mono, true),
-    Mono("LauncherMono", R.mipmap.ic_launcher_mono, AppIconColor.Mono, false),
-    GlassDark("LauncherGlassIconDark", R.mipmap.ic_launcher_glass_dark, AppIconColor.Glass, true),
-    Glass("LauncherGlassIcon", R.mipmap.ic_launcher_glass, AppIconColor.Glass, false),
-    AdaptiveDark("LauncherAdaptiveDark", R.mipmap.ic_launcher_adaptive_dark, AppIconColor.Adaptive, true),
-    Adaptive("LauncherAdaptive", R.mipmap.ic_launcher_adaptive, AppIconColor.Adaptive, false);
+enum class AppIcon(
+    val alias: String,
+    val iconRes: Int,
+    val color: AppIconColor,
+    val dark: Boolean,
+    val splashBgHex: Int,
+) {
+    TealDark("LauncherTealDark", R.mipmap.ic_launcher_teal_dark, AppIconColor.Teal, true, 0xFF0A1416.toInt()),
+    Teal("LauncherTeal", R.mipmap.ic_launcher_teal, AppIconColor.Teal, false, 0xFF0A2428.toInt()),
+    Dark("LauncherDark", R.mipmap.ic_launcher_dark, AppIconColor.Red, true, 0xFF1A0B0E.toInt()),
+    Bright("LauncherDefault", R.mipmap.ic_launcher_red, AppIconColor.Red, false, 0xFF2B0E14.toInt()),
+    BlueDark("LauncherBlueDark", R.mipmap.ic_launcher_blue_dark, AppIconColor.Blue, true, 0xFF0A1224.toInt()),
+    Blue("LauncherBlue", R.mipmap.ic_launcher_blue, AppIconColor.Blue, false, 0xFF102044.toInt()),
+    GreenDark("LauncherGreenDark", R.mipmap.ic_launcher_green_dark, AppIconColor.Green, true, 0xFF0A1A11.toInt()),
+    Green("LauncherGreen", R.mipmap.ic_launcher_green, AppIconColor.Green, false, 0xFF0F2D1B.toInt()),
+    PinkDark("LauncherPinkDark", R.mipmap.ic_launcher_pink_dark, AppIconColor.Pink, true, 0xFF1F0B17.toInt()),
+    Pink("LauncherPink", R.mipmap.ic_launcher_pink, AppIconColor.Pink, false, 0xFF331026.toInt()),
+    OrangeDark("LauncherOrangeDark", R.mipmap.ic_launcher_orange_dark, AppIconColor.Orange, true, 0xFF1F1108.toInt()),
+    Orange("LauncherOrange", R.mipmap.ic_launcher_orange, AppIconColor.Orange, false, 0xFF331B0B.toInt()),
+    PurpleDark("LauncherPurpleDark", R.mipmap.ic_launcher_purple_dark, AppIconColor.Purple, true, 0xFF160B24.toInt()),
+    Purple("LauncherPurple", R.mipmap.ic_launcher_purple, AppIconColor.Purple, false, 0xFF26123E.toInt()),
+    YellowDark("LauncherYellowDark", R.mipmap.ic_launcher_yellow_dark, AppIconColor.Yellow, true, 0xFF1E1907.toInt()),
+    Yellow("LauncherYellow", R.mipmap.ic_launcher_yellow, AppIconColor.Yellow, false, 0xFF2E260B.toInt()),
+    CyanDark("LauncherCyanDark", R.mipmap.ic_launcher_cyan_dark, AppIconColor.Cyan, true, 0xFF071A21.toInt()),
+    Cyan("LauncherCyan", R.mipmap.ic_launcher_cyan, AppIconColor.Cyan, false, 0xFF0B2C38.toInt()),
+    IndigoDark("LauncherIndigoDark", R.mipmap.ic_launcher_indigo_dark, AppIconColor.Indigo, true, 0xFF0E122B.toInt()),
+    Indigo("LauncherIndigo", R.mipmap.ic_launcher_indigo, AppIconColor.Indigo, false, 0xFF181F4A.toInt()),
+    CharcoalDark("LauncherCharcoalDark", R.mipmap.ic_launcher_charcoal_dark, AppIconColor.Charcoal, true, 0xFF111317.toInt()),
+    Charcoal("LauncherCharcoal", R.mipmap.ic_launcher_charcoal, AppIconColor.Charcoal, false, 0xFF1C2026.toInt()),
+    CreamDark("LauncherCreamDark", R.mipmap.ic_launcher_cream_dark, AppIconColor.Cream, true, 0xFF1C1915.toInt()),
+    Cream("LauncherCream", R.mipmap.ic_launcher_cream, AppIconColor.Cream, false, 0xFFF5ECE0.toInt()),
+    MonoDark("LauncherMonoDark", R.mipmap.ic_launcher_mono_dark, AppIconColor.Mono, true, 0xFF0A0A0C.toInt()),
+    Mono("LauncherMono", R.mipmap.ic_launcher_mono, AppIconColor.Mono, false, 0xFFF4F4F6.toInt()),
+    GlassDark("LauncherGlassIconDark", R.mipmap.ic_launcher_glass_dark, AppIconColor.Glass, true, 0xFF0D1117.toInt()),
+    Glass("LauncherGlassIcon", R.mipmap.ic_launcher_glass, AppIconColor.Glass, false, 0xFFEBF0F7.toInt()),
+    AdaptiveDark("LauncherAdaptiveDark", R.mipmap.ic_launcher_adaptive_dark, AppIconColor.Adaptive, true, 0xFF121318.toInt()),
+    Adaptive("LauncherAdaptive", R.mipmap.ic_launcher_adaptive, AppIconColor.Adaptive, false, 0xFFE8EEFA.toInt());
+
+    /**
+     * Background colour for the opening splash animation, harmonized with this
+     * chosen icon so the launch screen always matches the user's icon style.
+     */
+    fun splashBackgroundColor(darkTheme: Boolean): Int {
+        if (color == AppIconColor.Adaptive) {
+            return if (darkTheme) Color.BLACK else Color.WHITE
+        }
+        return splashBgHex
+    }
 
     // The aliases are declared against the namespace, not the flavour's
     // applicationId, so the class name is fixed while the package is not.
@@ -80,17 +108,11 @@ enum class AppIcon(val alias: String, val iconRes: Int, val color: AppIconColor,
         }
 
         /**
-         * An earlier pair of Glass icons, and later all of BitChord's own icons,
-         * were removed; their aliases stay in the manifest (drawn with the Dark
-         * icon) only so an install that had picked one is never left without a
-         * home-screen entry. Moves such an install onto Dark and switches the
-         * retired alias off.
+         * Retired aliases stay in the manifest only so an install that had picked
+         * one is never left without a home-screen entry. Moves such an install
+         * onto Teal and switches the retired alias off.
          */
         fun migrateRetired(context: Context) {
-            // Once per list of retired aliases, not at every launch: the check
-            // is one call into the package manager for each of them, on the
-            // main thread, and nothing in the app can switch a retired alias
-            // back on.
             val prefs = context.getSharedPreferences("bitchord_settings", Context.MODE_PRIVATE)
             val done = RETIRED_ALIASES.hashCode()
             if (prefs.getInt(KEY_RETIRED_MIGRATED, 0) == done) return
@@ -118,6 +140,8 @@ enum class AppIcon(val alias: String, val iconRes: Int, val color: AppIconColor,
         private const val KEY_RETIRED_MIGRATED = "app_icon_retired_migrated"
 
         private val RETIRED_ALIASES = listOf(
+            "LauncherNeoDark",
+            "LauncherNeoLight",
             "LauncherGlassLight",
             "LauncherGlassDark",
             "LauncherBitChord",
@@ -147,8 +171,6 @@ enum class AppIcon(val alias: String, val iconRes: Int, val color: AppIconColor,
 
         /** Enables [icon] before disabling the rest so there is never a moment with no launcher entry. */
         fun apply(context: Context, icon: AppIcon) {
-            // Unknown until every alias is set: a failure half way leaves the
-            // package manager as the only one that knows.
             known = null
             val pm = context.packageManager
             pm.setComponentEnabledSetting(

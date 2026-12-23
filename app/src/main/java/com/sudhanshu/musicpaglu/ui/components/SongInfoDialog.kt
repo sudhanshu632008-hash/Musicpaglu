@@ -1,5 +1,7 @@
 package com.sudhanshu.musicpaglu.ui.components
 
+import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
+
 import com.sudhanshu.musicpaglu.ui.icons.BitChordIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -56,12 +58,29 @@ internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
     val spotifyPlays = spotifyPlays(song)
     val onSurface = MaterialTheme.colorScheme.onSurface
 
+    val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val cardShape = RoundedCornerShape(ALERT_CORNER)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier
                 .width(ALERT_WIDTH)
-                .clip(RoundedCornerShape(ALERT_CORNER))
-                .background(MaterialTheme.colorScheme.surface),
+                .then(
+                    if (nbP != null) {
+                        Modifier.neoBrutalist3DInteractive(
+                            fill = nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = cardShape,
+                            borderWidth = 2.5.dp,
+                            shadowOffset = 5.dp,
+                        )
+                    } else {
+                        Modifier
+                            .clip(cardShape)
+                            .background(MaterialTheme.colorScheme.surface)
+                    }
+                ),
         ) {
             Column(
                 Modifier

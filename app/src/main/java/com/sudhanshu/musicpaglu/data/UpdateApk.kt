@@ -7,16 +7,26 @@ private fun String.isFor(abi: String): Boolean =
         // "x86" is also the start of "x86_64".
         (abi != "x86" || !contains("x86_64", ignoreCase = true))
 
+private fun String.isVivoOriginApk(): Boolean {
+    val lower = lowercase()
+    return lower.contains("vivo-origin") ||
+        lower.contains("vivo_origin") ||
+        lower.contains("vivoorigin") ||
+        lower.contains("originos") ||
+        Regex("(^|[-_. ])vivo($|[-_. ])").containsMatchIn(lower)
+}
+
+private fun String.isLiteApk(): Boolean {
+    val lower = lowercase()
+    return Regex("(^|[-_. ])lite($|[-_. ])").containsMatchIn(lower)
+}
+
 /**
- * Which of a release's files this phone can install. A release carries one
- * APK for each ABI, named after it (`Dial-v1.8.0-arm64-v8a.apk`); older ones
- * carry a single `Dial-v1.7.1.apk`.
- *
- * [supportedAbis] is the phone's own list, best first (`Build.SUPPORTED_ABIS`):
- * a 64-bit phone gets the arm64 APK, a phone with a 32-bit system the
- * armeabi-v7a one. With no APK of its own ABIs, a universal APK or one with no
- * ABI in its name will do. An APK for another ABI never does, as it would
- * download and then fail to install: the answer is null.
+ * Picks the exact APK asset for this phone's installed edition AND CPU ABI:
+ * - Vivo Origin builds ONLY match Vivo Origin APKs.
+ * - Lite builds ONLY match Lite APKs.
+ * - Standard / Universal builds ONLY match Standard / Universal APKs (never Vivo or Lite).
+ * Returns null if the release has no APK for this exact installed edition or ABI.
  */
 fun pickUpdateApk(
     assetNames: List<String>,
@@ -24,12 +34,18 @@ fun pickUpdateApk(
     isVivoOrigin: Boolean = false,
     isLite: Boolean = false,
 ): String? {
-    val isOriginAsset: (String) -> Boolean = { it.contains("vivo-origin", ignoreCase = true) }
-    val isLiteAsset: (String) -> Boolean = { it.contains("-lite", ignoreCase = true) }
-    // Keep updates strictly within the installed edition so updating never installs a second app.
     val apks = assetNames
         .filter { it.endsWith(".apk", ignoreCase = true) }
-        .filter { isOriginAsset(it) == isVivoOrigin && isLiteAsset(it) == isLite }
+        .filter { name ->
+            val origin = name.isVivoOriginApk()
+            val lite = name.isLiteApk()
+            when {
+                isVivoOrigin -> origin && !lite
+                isLite -> lite && !origin
+                else -> !origin && !lite
+            }
+        }
+    if (apks.isEmpty()) return null
     for (abi in supportedAbis) {
         apks.firstOrNull { it.isFor(abi) }?.let { return it }
     }

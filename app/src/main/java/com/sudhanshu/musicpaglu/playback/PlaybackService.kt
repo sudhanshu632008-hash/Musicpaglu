@@ -951,6 +951,14 @@ class PlaybackService : MediaLibraryService() {
             // the legs that were measured were the ones running in the
             // background for tracks nobody was waiting on.
             if (isPlaying) {
+                val session = mediaSession?.player as? SessionPlayer
+                if (session?.isFadeInProgress() != true &&
+                    crossfade?.isTransitioning() != true &&
+                    swappingMediaId == null &&
+                    exoPlayer.volume < 0.99f
+                ) {
+                    runCatching { exoPlayer.volume = 1f }
+                }
                 trackSelectedAt?.let {
                     TrackLog.d(
                         "BitChord",
@@ -3055,6 +3063,10 @@ class PlaybackService : MediaLibraryService() {
 
         val items = boundedMediaItems(plan, window)
         val start = plan.history.size
+        (mediaSession?.player as? SessionPlayer)?.resetFadeAndRestoreVolume()
+        if (crossfade?.isTransitioning() != true) {
+            runCatching { exoPlayer.volume = 1f }
+        }
         exoPlayer.setMediaItems(items, start.coerceIn(items.indices), 0L)
         saveBoundedContextSnapshot(exoPlayer)
         exoPlayer.prepare()
@@ -7267,6 +7279,7 @@ class PlaybackService : MediaLibraryService() {
         val context = boundedContextRegistry.snapshot() ?: return
         val source = boundedContextSource ?: return
         if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return
+        if (player.mediaItemCount <= 0) return
         val currentIndex = player.currentMediaItemIndex.coerceIn(0, player.mediaItemCount - 1)
         val range = LastPlayed.window(player.mediaItemCount, currentIndex)
         if (range.isEmpty()) return
@@ -8170,6 +8183,7 @@ class PlaybackService : MediaLibraryService() {
         newCrossfade.start()
         mediaSession?.player = newSessionPlayer(newActive, newCrossfade)
         applyOutputRoute()
+        newActive.volume = 1f
         if (items.isNotEmpty()) newActive.prepare()
         newActive.playWhenReady = playWhenReady
 
@@ -8866,6 +8880,7 @@ class PlaybackService : MediaLibraryService() {
             // Both, or a swipe-away mid-crossfade leaves the outgoing track
             // playing on its own out of a service that is on its way out.
             eachPlayer { it.stop() }
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
     }
@@ -9285,20 +9300,35 @@ class PlaybackService : MediaLibraryService() {
         // clock is stale, so everything that describes playback is the
         // receiver's. The queue, the metadata and the commands stay the
         // phone's.
-        override fun getPlayWhenReady() = if (cast.active) cast.playWhenReady else super.getPlayWhenReady()
+        override fun getPlayWhenReady() = when {
+            cast.active -> cast.playWhenReady
+            fadingToPause -> false
+            else -> super.getPlayWhenReady()
+        }
 
-        override fun isPlaying() = if (cast.active) cast.isPlaying else super.isPlaying()
+        override fun isPlaying() = when {
+            cast.active -> cast.isPlaying
+            fadingToPause -> false
+            else -> super.isPlaying()
+        }
 
         override fun getPlaybackState() = if (cast.active) cast.playbackState else super.getPlaybackState()
 
         // During a loop mix the song loops and follows the tempo ramp, so its
         // playhead is the mix's own, not the player's: the seek bar, the
-        // lyrics and every controller read it here.
-        override fun getCurrentPosition() =
-            if (cast.active) cast.positionMs else crossfade.loopPositionMs() ?: super.getCurrentPosition()
+        // lyrics and every controller read it here. During a transport pause fade,
+        // hold the seek bar & lyrics at the exact pause point (Mochy-style).
+        override fun getCurrentPosition() = when {
+            cast.active -> cast.positionMs
+            fadingToPause && pauseHoldPositionMs != C.TIME_UNSET -> pauseHoldPositionMs
+            else -> crossfade.loopPositionMs() ?: super.getCurrentPosition()
+        }
 
-        override fun getContentPosition() =
-            if (cast.active) cast.positionMs else crossfade.loopPositionMs() ?: super.getContentPosition()
+        override fun getContentPosition() = when {
+            cast.active -> cast.positionMs
+            fadingToPause && pauseHoldPositionMs != C.TIME_UNSET -> pauseHoldPositionMs
+            else -> crossfade.loopPositionMs() ?: super.getContentPosition()
+        }
 
         private var lastMixPositionMs = C.TIME_UNSET
 
@@ -9519,7 +9549,173 @@ class PlaybackService : MediaLibraryService() {
                 cast.play()
                 return
             }
-            super.play()
+            smoothPlay { super.play() }
+        }
+
+        private val fadeHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        private var fadeRunnable: Runnable? = null
+        private var fadingToPause = false
+        private var pausedAtZeroVolume = false
+        private var pauseHoldPositionMs = C.TIME_UNSET
+        private var pauseHoldMediaIndex = C.INDEX_UNSET
+
+        private fun dispatchFadeTransportState(playing: Boolean) {
+            val flags = FlagSet.Builder()
+                .add(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+                .add(Player.EVENT_IS_PLAYING_CHANGED)
+            listeners.forEach {
+                it.onPlayWhenReadyChanged(playing, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                it.onIsPlayingChanged(playing)
+            }
+            val events = Player.Events(flags.build())
+            listeners.forEach { it.onEvents(this, events) }
+        }
+
+        fun isFadeInProgress(): Boolean = fadingToPause || fadeRunnable != null
+
+        fun resetFadeAndRestoreVolume() {
+            cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
+        }
+
+        private fun cancelPauseFade(restoreVolume: Boolean = true) {
+            fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+            fadeRunnable = null
+            fadingToPause = false
+            pauseHoldPositionMs = C.TIME_UNSET
+            pauseHoldMediaIndex = C.INDEX_UNSET
+            if (restoreVolume && !crossfade.isTransitioning()) {
+                pausedAtZeroVolume = false
+                runCatching { wrappedPlayer.volume = 1f }
+            }
+        }
+
+        // Exact Mochy TransportTransitions.kt constants & smoothstep(x) curve
+        private val mochyFadeLengthMs = 2_000L
+        private val mochyTailSettleMs = 80L
+        private val mochyFrameMs = 16L
+
+        private fun mochySmoothstep(x: Float): Float = x * x * (3f - 2f * x)
+
+        private fun startVolumeRamp(
+            from: Float,
+            to: Float,
+            durationMs: Long,
+            onDone: (() -> Unit)? = null,
+        ) {
+            fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+            val startAt = android.os.SystemClock.elapsedRealtime()
+            val dur = durationMs.coerceAtLeast(1L).toFloat()
+            val runnable = object : Runnable {
+                override fun run() {
+                    if (crossfade.isTransitioning()) {
+                        fadeRunnable = null
+                        onDone?.invoke()
+                        return
+                    }
+                    val elapsed = (android.os.SystemClock.elapsedRealtime() - startAt).coerceAtLeast(0L)
+                    val p = (elapsed.toFloat() / dur).coerceIn(0f, 1f)
+                    val vol = if (to <= from) {
+                        // Mochy TransportTransitions.kt: heard = from * (1f - smoothstep(p))
+                        (from * (1f - mochySmoothstep(p))).coerceIn(0f, 1f)
+                    } else {
+                        // Mochy TransportTransitions.kt: level = from + (1f - from) * smoothstep(p)
+                        (from + (to - from) * mochySmoothstep(p)).coerceIn(0f, 1f)
+                    }
+                    runCatching { wrappedPlayer.volume = vol }
+                    if (p >= 1f) {
+                        fadeRunnable = null
+                        onDone?.invoke()
+                    } else {
+                        fadeHandler.postDelayed(this, mochyFrameMs)
+                    }
+                }
+            }
+            fadeRunnable = runnable
+            fadeHandler.post(runnable)
+        }
+
+        private fun smoothPause(actualPause: () -> Unit) {
+            if (crossfade.isTransitioning() || !wrappedPlayer.isPlaying || wrappedPlayer.volume <= 0.02f) {
+                cancelPauseFade(restoreVolume = false)
+                actualPause()
+                return
+            }
+            // Mochy TransportTransitions.kt: pressing pause a 2nd time during a fade stops immediately.
+            if (fadingToPause) {
+                cancelPauseFade(restoreVolume = false)
+                pausedAtZeroVolume = true
+                runCatching { wrappedPlayer.volume = 0f }
+                actualPause()
+                return
+            }
+            fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+            fadeRunnable = null
+            fadingToPause = true
+            pausedAtZeroVolume = false
+            val holdPos = super.getCurrentPosition()
+            val holdIdx = currentMediaItemIndex
+            pauseHoldPositionMs = holdPos
+            pauseHoldMediaIndex = holdIdx
+            // Mochy PR #580: flip UI immediately & hold seek bar / lyrics at pauseAnchorMs.
+            dispatchFadeTransportState(false)
+            val startVol = wrappedPlayer.volume.coerceIn(0f, 1f)
+            startVolumeRamp(
+                from = startVol,
+                to = 0f,
+                durationMs = mochyFadeLengthMs,
+            ) {
+                if (!fadingToPause) return@startVolumeRamp
+                // Wait TailSettleMs (80ms) at volume 0f before pausing so AudioTrack drains silently.
+                val settle = Runnable {
+                    if (!fadingToPause) return@Runnable
+                    fadingToPause = false
+                    pauseHoldPositionMs = C.TIME_UNSET
+                    pauseHoldMediaIndex = C.INDEX_UNSET
+                    pausedAtZeroVolume = true
+                    fadeRunnable = null
+                    runCatching { wrappedPlayer.volume = 0f }
+                    actualPause()
+                    if (holdPos != C.TIME_UNSET && currentMediaItemIndex == holdIdx) {
+                        runCatching { super.seekTo(holdPos) }
+                    }
+                }
+                fadeRunnable = settle
+                fadeHandler.postDelayed(settle, mochyTailSettleMs)
+            }
+        }
+
+        private fun smoothPlay(actualPlay: () -> Unit) {
+            if (fadingToPause) {
+                fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+                fadeRunnable = null
+                fadingToPause = false
+                pauseHoldPositionMs = C.TIME_UNSET
+                pauseHoldMediaIndex = C.INDEX_UNSET
+                pausedAtZeroVolume = false
+                val curVol = wrappedPlayer.volume.coerceIn(0f, 1f)
+                actualPlay()
+                dispatchFadeTransportState(true)
+                if (!crossfade.isTransitioning() && curVol < 0.98f) {
+                    // Mochy TransportTransitions.kt: max(lengthMs * (1f - resumingFrom), 200f)
+                    val resumeLen = (mochyFadeLengthMs * (1f - curVol)).toLong().coerceAtLeast(200L)
+                    startVolumeRamp(from = curVol, to = 1f, durationMs = resumeLen)
+                }
+                return
+            }
+            if (pausedAtZeroVolume && !crossfade.isTransitioning()) {
+                fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+                fadeRunnable = null
+                pausedAtZeroVolume = false
+                runCatching { wrappedPlayer.volume = 0f }
+                actualPlay()
+                startVolumeRamp(from = 0f, to = 1f, durationMs = 900L)
+            } else {
+                cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
+                if (!crossfade.isTransitioning() && wrappedPlayer.volume < 0.99f) {
+                    runCatching { wrappedPlayer.volume = 1f }
+                }
+                actualPlay()
+            }
         }
 
         override fun pause() {
@@ -9529,13 +9725,14 @@ class PlaybackService : MediaLibraryService() {
                 cast.pause()
                 return
             }
-            super.pause()
+            smoothPause { super.pause() }
         }
 
         // Not blocked when locked: stopping is this device going quiet, which
         // is the listener's own business, and the lifecycle paths that call it
         // are not asking to move the party.
         override fun stop() {
+            cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
             if (locked()) { super.stop(); return }
             onUserIntent()
             super.stop()
@@ -9549,7 +9746,11 @@ class PlaybackService : MediaLibraryService() {
                 if (playWhenReady) cast.play() else cast.pause()
                 return
             }
-            super.setPlayWhenReady(playWhenReady)
+            if (playWhenReady) {
+                smoothPlay { super.setPlayWhenReady(true) }
+            } else {
+                smoothPause { super.setPlayWhenReady(false) }
+            }
         }
 
         // The playhead belongs to the party while locked: it goes where the
@@ -9561,6 +9762,11 @@ class PlaybackService : MediaLibraryService() {
             if (cast.active) {
                 cast.seekTo(positionMs)
                 return
+            }
+            if (fadingToPause) {
+                cancelPauseFade(restoreVolume = false)
+                pausedAtZeroVolume = true
+                super.pause()
             }
             super.seekTo(positionMs)
         }
@@ -9587,6 +9793,7 @@ class PlaybackService : MediaLibraryService() {
 
         override fun seekToPrevious() {
             if (locked()) return
+            if (fadingToPause || pausedAtZeroVolume) cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
             onUserIntent()
             if (cast.active) {
                 castPrevious()
@@ -9621,6 +9828,7 @@ class PlaybackService : MediaLibraryService() {
 
         override fun setMediaItems(mediaItems: List<MediaItem>, resetPosition: Boolean) {
             if (locked()) return
+            cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
             onUserIntent()
             super.setMediaItems(mediaItems, resetPosition)
         }
@@ -9631,6 +9839,7 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long,
         ) {
             if (locked()) return
+            cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
             onUserIntent()
             super.setMediaItems(mediaItems, startIndex, startPositionMs)
         }
@@ -9689,6 +9898,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun clearMediaItems() {
+            cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
             if (locked()) return
             onUserIntent()
             super.clearMediaItems()
@@ -9732,6 +9942,9 @@ class PlaybackService : MediaLibraryService() {
 
         override fun seekToPreviousMediaItem() {
             if (locked()) return
+            if (fadingToPause || pausedAtZeroVolume || wrappedPlayer.volume < 0.99f) {
+                cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
+            }
             onUserIntent()
             crossfade.onSkipRequested()
             if (cast.active) {
@@ -9743,6 +9956,9 @@ class PlaybackService : MediaLibraryService() {
 
         override fun seekToNextMediaItem() {
             if (locked()) return
+            if (fadingToPause || pausedAtZeroVolume || wrappedPlayer.volume < 0.99f) {
+                cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
+            }
             onUserIntent()
             crossfade.onSkipRequested()
             wrappedPlayer.seekToNextMediaItem()
@@ -9750,6 +9966,9 @@ class PlaybackService : MediaLibraryService() {
 
         override fun seekToNext() {
             if (locked()) return
+            if (fadingToPause || pausedAtZeroVolume || wrappedPlayer.volume < 0.99f) {
+                cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
+            }
             onUserIntent()
             crossfade.onSkipRequested()
             wrappedPlayer.seekToNext()
@@ -10236,7 +10455,7 @@ class PlaybackService : MediaLibraryService() {
             val activePlayer = player
             if (activePlayer != null && activePlayer.mediaItemCount > 0) {
                 val currentItems = (0 until activePlayer.mediaItemCount).map { activePlayer.getMediaItemAt(it) }
-                val startIndex = activePlayer.currentMediaItemIndex.coerceIn(0, currentItems.size - 1)
+                val startIndex = if (currentItems.isEmpty()) 0 else activePlayer.currentMediaItemIndex.coerceIn(0, currentItems.size - 1)
                 val startPositionMs = activePlayer.currentPosition.coerceAtLeast(0L)
                 return@future MediaSession.MediaItemsWithStartPosition(
                     ImmutableList.copyOf(currentItems),

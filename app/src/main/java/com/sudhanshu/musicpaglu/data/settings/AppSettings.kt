@@ -732,6 +732,14 @@ object AppSettings {
 
     /** Stop playback when the app is swiped away from the recent apps screen. */
     val stopOnTaskRemoved = MutableStateFlow(false)
+    /** Tapping a preview track on any Home screen playlist card plays it immediately. */
+    val tapToPlayHomeCards = MutableStateFlow(true)
+    /** Swiping down on the mini-player stops playback and dismisses it smoothly. */
+    val swipeDownToDismissMiniPlayer = MutableStateFlow(false)
+    /** Last versionCode for which the one-time Telegram community banner was dismissed. */
+    val lastSeenTelegramBannerVersion = MutableStateFlow(0)
+    val appIconStyleKey = MutableStateFlow("classic:teal")
+    val appIconCustomSwatch = MutableStateFlow("red")
 
     /** Hides the volume slider on the main player, leaving the rest of the layout to reflow. */
     val hideVolumeBar = MutableStateFlow(true)
@@ -1432,6 +1440,11 @@ object AppSettings {
             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
         )
         stopOnTaskRemoved.value = prefs.getBoolean(KEY_STOP_ON_TASK_REMOVED, false)
+        tapToPlayHomeCards.value = prefs.getBoolean(KEY_TAP_TO_PLAY_HOME_CARDS, true)
+        swipeDownToDismissMiniPlayer.value = prefs.getBoolean(KEY_SWIPE_DOWN_DISMISS_MINI, false)
+        lastSeenTelegramBannerVersion.value = prefs.getInt(KEY_LAST_SEEN_TELEGRAM_BANNER_VER, 0)
+        appIconStyleKey.value = prefs.getString("app_icon_style_key", "classic:teal") ?: "classic:teal"
+        appIconCustomSwatch.value = prefs.getString("app_icon_custom_swatch", "red") ?: "red"
         hideVolumeBar.value = prefs.getBoolean(KEY_HIDE_VOLUME_BAR, true)
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, true)
         hidePlayerStatusBar.value = prefs.getBoolean(KEY_HIDE_PLAYER_STATUS_BAR, false)
@@ -2051,6 +2064,31 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_STOP_ON_TASK_REMOVED, value).apply()
     }
 
+    fun setTapToPlayHomeCards(value: Boolean) {
+        tapToPlayHomeCards.value = value
+        prefs.edit().putBoolean(KEY_TAP_TO_PLAY_HOME_CARDS, value).apply()
+    }
+
+    fun setSwipeDownToDismissMiniPlayer(value: Boolean) {
+        swipeDownToDismissMiniPlayer.value = value
+        prefs.edit().putBoolean(KEY_SWIPE_DOWN_DISMISS_MINI, value).apply()
+    }
+
+    fun markTelegramBannerSeen(versionCode: Int) {
+        lastSeenTelegramBannerVersion.value = versionCode
+        prefs.edit().putInt(KEY_LAST_SEEN_TELEGRAM_BANNER_VER, versionCode).apply()
+    }
+
+    fun setAppIconStyleKey(key: String) {
+        appIconStyleKey.value = key
+        prefs.edit().putString("app_icon_style_key", key).apply()
+    }
+
+    fun setAppIconCustomSwatch(swatchId: String) {
+        appIconCustomSwatch.value = swatchId
+        prefs.edit().putString("app_icon_custom_swatch", swatchId).apply()
+    }
+
     fun setHideVolumeBar(value: Boolean) {
         hideVolumeBar.value = value
         prefs.edit().putBoolean(KEY_HIDE_VOLUME_BAR, value).apply()
@@ -2541,7 +2579,7 @@ object AppSettings {
 
     private fun clampCacheLimit(value: Long): Long =
         if (value > MAX_CACHE_LIMIT_BYTES) UNLIMITED_CACHE_LIMIT_BYTES
-        else value.coerceAtLeast(DEFAULT_CACHE_LIMIT_BYTES)
+        else value.coerceAtLeast(MIN_CACHE_LIMIT_BYTES)
 
     fun setShowCacheFolder(value: Boolean) {
         showCacheFolder.value = value
@@ -3093,6 +3131,7 @@ object AppSettings {
         KEY_DUPLICATES_FILE_DETAILS,
     )
 
+    const val MIN_CACHE_LIMIT_BYTES = 100L * 1024 * 1024
     const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
     const val MAX_CACHE_LIMIT_BYTES = 50L * 1024 * 1024 * 1024
 
@@ -3166,6 +3205,9 @@ object AppSettings {
     private const val KEY_HIDE_USER_INFO = "hide_user_info"
     private const val KEY_LISTEN_TOGETHER_BUTTON = "show_listen_together_button"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
+    private const val KEY_TAP_TO_PLAY_HOME_CARDS = "tap_to_play_home_cards"
+    private const val KEY_SWIPE_DOWN_DISMISS_MINI = "swipe_down_dismiss_mini_player"
+    private const val KEY_LAST_SEEN_TELEGRAM_BANNER_VER = "last_seen_telegram_banner_version"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_DISABLE_HAPTICS = "disable_haptics"

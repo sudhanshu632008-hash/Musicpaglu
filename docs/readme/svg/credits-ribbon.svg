@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 94" width="900" height="94" role="img" aria-label="Acknowledgements: Melo, LastWave, Dial by Sheetube, Unison">
+  <defs>
+    <pattern id="crDots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.85" fill="#2A2A30" />
+    </pattern>
+    <style>
+      .chdr { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #E8B931; letter-spacing: 1px; }
+      .ct { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 900; fill: #161618; }
+      .cs { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.2px; font-weight: 600; fill: #5E5A53; }
+      .p1 { animation: lift 6.4s ease-in-out 0.0s infinite; }
+      .p2 { animation: lift 6.4s ease-in-out 1.6s infinite; }
+      .p3 { animation: lift 6.4s ease-in-out 3.2s infinite; }
+      .p4 { animation: lift 6.4s ease-in-out 4.8s infinite; }
+      @keyframes lift {
+        0%, 14%, 100% { transform: translateY(0px); }
+        6%, 9% { transform: translateY(-4px); }
+      }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="886" height="80" rx="14" fill="#E8B931" />
+  <rect x="4" y="4" width="886" height="80" rx="14" fill="#161618" />
+  <rect x="4" y="4" width="886" height="80" rx="14" fill="url(#crDots)" />
+  <text x="22" y="23" class="chdr">DESIGN &amp; ECOSYSTEM INSPIRATIONS</text>
+
+  <!-- Chip 1: Melo -->
+  <g class="p1">
+    <rect x="20" y="32" width="204" height="40" rx="9" fill="#FAF7F2" />
+    <circle cx="35" cy="52" r="5" fill="#E8B931" stroke="#161618" stroke-width="1.4" />
+    <text x="48" y="49" class="ct">Melo</text>
+    <text x="48" y="63" class="cs">3D Press Physics</text>
+  </g>
+
+  <!-- Chip 2: LastWave -->
+  <g class="p2">
+    <rect x="238" y="32" width="204" height="40" rx="9" fill="#FAF7F2" />
+    <circle cx="253" cy="52" r="5" fill="#E06D53" stroke="#161618" stroke-width="1.4" />
+    <text x="266" y="49" class="ct">LastWave</text>
+    <text x="266" y="63" class="cs">Lyrics Modes &amp; Flow</text>
+  </g>
+
+  <!-- Chip 3: Dial by Sheetube -->
+  <g class="p3">
+    <rect x="456" y="32" width="204" height="40" rx="9" fill="#FAF7F2" />
+    <circle cx="471" cy="52" r="5" fill="#3B5BDB" stroke="#161618" stroke-width="1.4" />
+    <text x="484" y="49" class="ct">Dial by Sheetube</text>
+    <text x="484" y="63" class="cs">UI Elements &amp; Craft</text>
+  </g>
+
+  <!-- Chip 4: Unison -->
+  <g class="p4">
+    <rect x="674" y="32" width="200" height="40" rx="9" fill="#FAF7F2" />
+    <circle cx="689" cy="52" r="5" fill="#2E9E6B" stroke="#161618" stroke-width="1.4" />
+    <text x="702" y="49" class="ct">Unison</text>
+    <text x="702" y="63" class="cs">Lyrics Provider</text>
+  </g>
+</svg>

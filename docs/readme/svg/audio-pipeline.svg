@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 124" width="900" height="124" role="img" aria-label="Audiophile Signal Path from Hi-Res FLAC to USB DAC">
+  <defs>
+    <pattern id="rackDots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#2A2A30" />
+    </pattern>
+    <style>
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #E8B931; letter-spacing: 1.1px; }
+      .k { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9px; font-weight: 700; fill: #6E6A63; letter-spacing: 0.6px; }
+      .v { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 900; fill: #161618; }
+      .s { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 600; fill: #5E5A53; }
+      .wire { stroke: #E8B931; stroke-width: 2.2; stroke-dasharray: 5 5; fill: none; animation: flow 1.1s linear infinite; }
+      .pkt1 { animation: hop1 1.4s linear infinite; }
+      .pkt2 { animation: hop2 1.4s linear 0.35s infinite; }
+      .pkt3 { animation: hop3 1.4s linear 0.7s infinite; }
+      @keyframes flow {
+        from { stroke-dashoffset: 20; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes hop1 {
+        0% { transform: translateX(0px); opacity: 0; }
+        20%, 80% { opacity: 1; }
+        100% { transform: translateX(32px); opacity: 0; }
+      }
+      @keyframes hop2 {
+        0% { transform: translateX(0px); opacity: 0; }
+        20%, 80% { opacity: 1; }
+        100% { transform: translateX(32px); opacity: 0; }
+      }
+      @keyframes hop3 {
+        0% { transform: translateX(0px); opacity: 0; }
+        20%, 80% { opacity: 1; }
+        100% { transform: translateX(32px); opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Hard Gold Offset Shadow -->
+  <rect x="8" y="8" width="888" height="112" rx="15" fill="#E8B931" />
+  <!-- Studio Rack Obsidian Container -->
+  <rect x="4" y="4" width="888" height="112" rx="15" fill="#161618" stroke="#161618" stroke-width="2" />
+  <rect x="4" y="4" width="888" height="112" rx="15" fill="url(#rackDots)" />
+  <text x="22" y="25" class="hdr">LIVE SIGNAL PATH // BIT-PERFECT HI-RES AUDIO ENGINE</text>
+
+  <!-- Flowing Signal Wires + Animated Packets -->
+  <line x1="208" y1="71" x2="242" y2="71" class="wire" />
+  <circle class="pkt1" cx="209" cy="71" r="3.2" fill="#FAF7F2" />
+
+  <line x1="432" y1="71" x2="466" y2="71" class="wire" />
+  <circle class="pkt2" cx="433" cy="71" r="3.2" fill="#FAF7F2" />
+
+  <line x1="656" y1="71" x2="690" y2="71" class="wire" />
+  <circle class="pkt3" cx="657" cy="71" r="3.2" fill="#FAF7F2" />
+
+  <!-- Stage 1 -->
+  <rect x="20" y="38" width="188" height="66" rx="11" fill="#FAF7F2" />
+  <rect x="20" y="38" width="188" height="7" rx="3.5" fill="#E8B931" />
+  <text x="32" y="59" class="k">01 // SOURCE</text>
+  <text x="32" y="77" class="v">HI-RES FLAC</text>
+  <text x="32" y="93" class="s">24-bit · 192 kHz</text>
+
+  <!-- Stage 2 -->
+  <rect x="244" y="38" width="188" height="66" rx="11" fill="#FAF7F2" />
+  <rect x="244" y="38" width="188" height="7" rx="3.5" fill="#E06D53" />
+  <text x="256" y="59" class="k">02 // DECODER</text>
+  <text x="256" y="77" class="v">NATIVE C++ DSP</text>
+  <text x="256" y="93" class="s">FFmpeg · DSD · EQ</text>
+
+  <!-- Stage 3 -->
+  <rect x="468" y="38" width="188" height="66" rx="11" fill="#FAF7F2" />
+  <rect x="468" y="38" width="188" height="7" rx="3.5" fill="#2E9E6B" />
+  <text x="480" y="59" class="k">03 // ENGINE</text>
+  <text x="480" y="77" class="v">AUTOMIX + GAIN</text>
+  <text x="480" y="93" class="s">Beat-Sync · 0 Loss</text>
+
+  <!-- Stage 4 -->
+  <rect x="692" y="38" width="188" height="66" rx="11" fill="#FAF7F2" />
+  <rect x="692" y="38" width="188" height="7" rx="3.5" fill="#3B5BDB" />
+  <text x="704" y="59" class="k">04 // OUTPUT</text>
+  <text x="704" y="77" class="v">USB DAC / HI-RES</text>
+  <text x="704" y="93" class="s">Direct Exclusive</text>
+</svg>

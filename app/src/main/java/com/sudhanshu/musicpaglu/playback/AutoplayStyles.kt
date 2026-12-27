@@ -95,14 +95,23 @@ fun chosenIdFor(id: String?, styles: List<RadioStyle>): String? =
 
 /**
  * The style to load AutoPlay's songs in, from the [styles] a seed offers:
- * the selected one if the seed offers it. Null is the default radio.
+ * the selected one if the seed offers it. Null is the default radio or the
+ * local "Favorite Artists" mode (handled directly in [loadAutoplayTracks]).
  */
 fun styleToLoad(chosenId: String?, styles: List<RadioStyle>): RadioStyle? =
-    chosenId?.let { id -> styles.firstOrNull { it.id == id && !it.isDefault } }
+    if (chosenId == com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID) {
+        null
+    } else {
+        chosenId?.let { id -> styles.firstOrNull { it.id == id && !it.isDefault } }
+    }
 
 /**
  * The id of the chip to show as selected among [styles]: the selected
- * style if this song offers it, else the default one.
+ * style if this song offers it (or Favorite Artists when active), else the default one.
  */
 fun shownStyleId(chosenId: String?, styles: List<RadioStyle>): String? =
-    styleToLoad(chosenId, styles)?.id ?: styles.firstOrNull { it.isDefault }?.id
+    if (chosenId == com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID) {
+        com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID
+    } else {
+        styleToLoad(chosenId, styles)?.id ?: styles.firstOrNull { it.isDefault }?.id
+    }

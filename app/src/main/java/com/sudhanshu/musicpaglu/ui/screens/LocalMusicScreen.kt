@@ -2002,6 +2002,14 @@ private fun List<Song>.sortedForLibrary(order: LocalMusicSort): List<Song> = whe
             com.sudhanshu.musicpaglu.data.settings.LastPlayed.at(it.videoId).takeIf { at -> at > 0L } ?: Long.MAX_VALUE
         }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
     )
+    LocalMusicSort.SIZE_DESC -> sortedWith(
+        compareByDescending<Song> { it.localFileSizeBytes ?: Long.MIN_VALUE }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+    )
+    LocalMusicSort.SIZE_ASC -> sortedWith(
+        compareBy<Song> { it.localFileSizeBytes?.takeIf { s -> s > 0L } ?: Long.MAX_VALUE }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+    )
 }
 
 /**
@@ -2255,20 +2263,24 @@ fun LibraryFolderSortMenu(
             )
         }
         MenuHeading(stringResource(R.string.sort_music))
-        // One row for each thing to sort by. The picked row shows its
-        // direction, and a second tap on it turns the direction around.
-        LocalMusicSortField.entries.forEach { field ->
-            val picked = sortOrder.field == field
+        val explicitOptions = listOf(
+            LocalMusicSort.TITLE_ASC to "Alphabetical (A to Z)",
+            LocalMusicSort.TITLE_DESC to "Alphabetical (Z to A)",
+            LocalMusicSort.DATE_ADDED to "Date added (newest first)",
+            LocalMusicSort.DATE_MODIFIED to "Date modified (newest first)",
+            LocalMusicSort.SIZE_DESC to "File size (largest first)",
+            LocalMusicSort.SIZE_ASC to "File size (smallest first)",
+            LocalMusicSort.LAST_PLAYED to stringResource(R.string.sort_last_played),
+        )
+        explicitOptions.forEach { (option, label) ->
+            val picked = sortOrder == option
             FolderMenuRow(
-                label = field.localizedLabel(),
+                label = label,
                 icon = null,
                 picked = picked,
                 accent = accent,
-                direction = if (picked) sortOrder.directionLabel() else null,
-                directionFlipped = sortOrder.isFlipped,
                 onClick = {
-                    val next = sortOrder.afterTapOn(field)
-                    if (isDownloads) AppSettings.setDownloadedMusicSort(next) else AppSettings.setLocalMusicSort(next)
+                    if (isDownloads) AppSettings.setDownloadedMusicSort(option) else AppSettings.setLocalMusicSort(option)
                     onDismiss()
                 },
             )
@@ -2363,17 +2375,17 @@ private fun LocalMusicSortField.localizedLabel(): String = when (this) {
     LocalMusicSortField.TITLE -> stringResource(R.string.sort_alphabetical)
     LocalMusicSortField.DATE_ADDED -> stringResource(R.string.sort_date_added_toggle)
     LocalMusicSortField.DATE_MODIFIED -> stringResource(R.string.sort_date_modified_toggle)
+    LocalMusicSortField.SIZE -> "File size"
     LocalMusicSortField.LAST_PLAYED -> stringResource(R.string.sort_last_played)
 }
 
 @Composable
-private fun LocalMusicSort.directionLabel(): String = stringResource(
-    when {
-        field == LocalMusicSortField.TITLE -> if (isFlipped) R.string.sort_z_to_a else R.string.sort_a_to_z
-        isFlipped -> R.string.sort_oldest_first
-        else -> R.string.sort_newest_first
-    },
-)
+private fun LocalMusicSort.directionLabel(): String = when {
+    field == LocalMusicSortField.TITLE -> stringResource(if (isFlipped) R.string.sort_z_to_a else R.string.sort_a_to_z)
+    field == LocalMusicSortField.SIZE -> if (isFlipped) "Smallest first" else "Largest first"
+    isFlipped -> stringResource(R.string.sort_oldest_first)
+    else -> stringResource(R.string.sort_newest_first)
+}
 
 /** The Downloads-only replacement for the usual search and sort controls. */
 @Composable

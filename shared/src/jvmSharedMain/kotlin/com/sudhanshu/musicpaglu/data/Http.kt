@@ -2,6 +2,7 @@ package com.sudhanshu.musicpaglu.data
 
 import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
+import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
 import okio.Buffer
@@ -9,8 +10,11 @@ import okio.BufferedSource
 import okio.ForwardingSource
 import okio.Source
 import okio.buffer
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -130,7 +134,32 @@ object Http {
         chain.proceed(request)
     }
 
+    private val preferIpv4 = AtomicBoolean(false)
+
+    private val ipv4FallbackDns = object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            val all = Dns.SYSTEM.lookup(hostname)
+            if (!preferIpv4.get()) return all
+            val v4 = all.filterIsInstance<Inet4Address>()
+            return v4.ifEmpty { all }
+        }
+    }
+
+    fun isIpv4FallbackEnabled(): Boolean = preferIpv4.get()
+
+    /**
+     * Switches DNS preference to IPv4-first and drops idle IPv6 connections
+     * when a stream/API fetch hits a network error on dual-stack networks.
+     */
+    fun enableIpv4Fallback() {
+        if (preferIpv4.compareAndSet(false, true)) {
+            runCatching { client.connectionPool.evictAll() }
+            DebugLog.d("Http", "Enabled IPv4-first DNS fallback")
+        }
+    }
+
     val client: OkHttpClient = OkHttpClient.Builder()
+        .dns(ipv4FallbackDns)
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)

@@ -519,6 +519,14 @@ object StreamResolver {
                 TrackLog.w(TAG, "$videoId is not playable: $reason; not asking again for 10 minutes")
                 throw PermanentlyUnplayableException(reason)
             }
+            if (e is IOException && !com.sudhanshu.musicpaglu.data.Http.isIpv4FallbackEnabled()) {
+                TrackLog.w(TAG, "Stream resolve hit network error for $videoId; retrying over IPv4")
+                com.sudhanshu.musicpaglu.data.Http.enableIpv4Fallback()
+                val retryStream = timed("$videoId InnerTubeX (IPv4)") { innerTubeXStreamAllowingUploads(videoId) }
+                    ?: timed("$videoId newPipeStream (IPv4)") { newPipeStream(videoId, ::pickForQuality) }
+                TrackLog.d(TAG, "TIMING $videoId IPv4 retry resolve: ${MonotonicClock.nowMs() - resolveStart}ms")
+                return retryStream
+            }
             throw e
         }
         TrackLog.d(TAG, "TIMING $videoId total resolve: ${MonotonicClock.nowMs() - resolveStart}ms")

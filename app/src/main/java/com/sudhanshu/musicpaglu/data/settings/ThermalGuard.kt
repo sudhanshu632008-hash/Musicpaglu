@@ -64,6 +64,9 @@ object ThermalGuard {
         update(status, powerSave)
     }
 
+    val isWarmOrHot: Boolean
+        get() = _level.value != Level.NORMAL
+
     private fun update(thermalStatus: Int, powerSave: Boolean) {
         val next = when {
             BuildConfig.LITE_MODE -> Level.HOT
@@ -78,16 +81,17 @@ object ThermalGuard {
         _pauseDecorative.value = next == Level.HOT
     }
 
-    fun ambientStepMs(baseMs: Long = 360L): Long = when (_level.value) {
-        Level.NORMAL -> baseMs
-        Level.WARM -> maxOf(baseMs * 2L, 720L)
-        Level.HOT -> maxOf(baseMs * 5L, 2_000L)
+    fun ambientStepMs(baseMs: Long = 420L): Long = when (_level.value) {
+        Level.NORMAL -> maxOf(baseMs, 420L)
+        Level.WARM -> maxOf(baseMs * 3L, 1_100L)
+        Level.HOT -> maxOf(baseMs * 6L, 2_500L)
     }
 
-    fun glassScale(baseScale: Float): Float = when (_level.value) {
-        Level.NORMAL -> baseScale
-        Level.WARM -> (baseScale * 0.65f).coerceAtLeast(0.25f)
-        Level.HOT -> 0.25f
+    fun glassScale(baseScale: Float): Float = when {
+        BuildConfig.LITE_MODE -> 0.20f
+        _level.value == Level.NORMAL -> baseScale
+        _level.value == Level.WARM -> (baseScale * 0.65f).coerceAtLeast(0.25f)
+        else -> 0.25f
     }
 
     fun allowExtraGlassLayers(userEnabled: Boolean): Boolean =

@@ -487,7 +487,7 @@ class GlassPressState internal constructor(
 fun rememberGlassPressState(): GlassPressState {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
-    val disableElastic = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+    val disableElastic = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme() || com.sudhanshu.musicpaglu.BuildConfig.LITE_MODE
     return remember(scope, density) { GlassPressState(scope, density) }.also {
         it.enabled = !disableElastic
     }

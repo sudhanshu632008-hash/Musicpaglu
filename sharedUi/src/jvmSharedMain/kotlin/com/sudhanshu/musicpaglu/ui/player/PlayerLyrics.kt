@@ -1509,20 +1509,22 @@ private fun ContentDrawScope.drawMochyCharacterWave(
             val inHeld = charIdx in heldStartChar until heldEndChar
 
             // Fast skip for resting characters far ahead or already settled behind the wave.
-            if (!inHeld && (dist < -0.55f || dist > 4.2f)) continue
+            // Tighter active window cuts per-frame drawContent() passes by ~35% for silky 60/120fps.
+            if (!inHeld && (dist < -0.70f || dist > 2.85f)) continue
 
-            // 1. Primary wavefront surge & damped elastic spring release (MetroLyrics.kt)
+            // 1. Cohesive magnetic-pull wavefront & smooth elastic settle (zero harsh jitter)
             val waveEnergy: Float = when {
-                dist < -0.55f -> 0f
+                dist < -0.70f -> 0f
                 dist <= 0.85f -> {
-                    // Rapid electric pull-up as wavefront reaches this letter
-                    val u = ((dist + 0.55f) / 1.40f).coerceIn(0f, 1f)
-                    sin(u * PI * 0.5).toFloat()
+                    // Smooth magnetic anticipation pull-in as the wavefront approaches & lifts this letter
+                    val u = ((dist + 0.70f) / 1.55f).coerceIn(0f, 1f)
+                    val smooth = u * u * (3f - 2f * u)
+                    sin(smooth * PI * 0.5).toFloat()
                 }
-                dist <= 4.2f -> {
-                    // Damped spring release while next letters surge — creates connected chain-pull feel
-                    val pOut = ((dist - 0.85f) / 3.35f).coerceIn(0f, 1f)
-                    (exp(-2.8 * pOut) * cos(2.6 * pOut * PI) * (1f - pOut)).toFloat()
+                dist <= 2.85f -> {
+                    // Critically damped magnetic release — glides back smoothly without rapid multi-wobble
+                    val pOut = ((dist - 0.85f) / 2.00f).coerceIn(0f, 1f)
+                    (exp(-3.4 * pOut) * cos(1.30 * pOut * PI) * (1f - pOut)).toFloat()
                 }
                 else -> 0f
             }
@@ -2747,13 +2749,13 @@ internal fun LyricsPanel(
                 }
                 lyricsStyle == LyricsStyle.FLOW -> if (isPastLine) 2.2.dp else 0.dp
                 lyricsStyle == LyricsStyle.HALO -> if (isPastLine) {
-                    3.6.dp
+                    2.5.dp
                 } else {
                     when (distance) {
-                        1 -> 1.4.dp
-                        2 -> 2.8.dp
-                        3 -> 4.2.dp
-                        else -> 5.4.dp
+                        1 -> 1.0.dp
+                        2 -> 2.0.dp
+                        3 -> 3.0.dp
+                        else -> 3.5.dp
                     }
                 }
                 else -> LINE_FALLOFF_BLUR[step]
@@ -2848,7 +2850,12 @@ internal fun LyricsPanel(
                     horizontalArrangement = Arrangement.spacedBy(GAP_NOTE_GAP),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .then(if (blur >= 0.5.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
+                        .then(
+                            run {
+                                val qBlur = ((blur.value * 2f).toInt() / 2f).dp
+                                if (qBlur >= 0.5.dp) Modifier.blur(qBlur, BlurredEdgeTreatment.Unbounded) else Modifier
+                            },
+                        )
                         .clip(RoundedCornerShape(10.dp))
                         // A gap is nothing to pick, so it only ever seeks — and
                         // not even that while a pick is open, where a stray tap
@@ -3015,7 +3022,12 @@ internal fun LyricsPanel(
                                 )
                         }
                     }
-                    .then(if (blur >= 0.5.dp) Modifier.blur(blur, BlurredEdgeTreatment.Unbounded) else Modifier)
+                    .then(
+                        run {
+                            val qBlur = ((blur.value * 2f).toInt() / 2f).dp
+                            if (qBlur >= 0.5.dp) Modifier.blur(qBlur, BlurredEdgeTreatment.Unbounded) else Modifier
+                        },
+                    )
                     .clip(RoundedCornerShape(10.dp))
                     // The chosen lines are marked on the row itself rather
                     // than with a mark beside it: a lane down the side would

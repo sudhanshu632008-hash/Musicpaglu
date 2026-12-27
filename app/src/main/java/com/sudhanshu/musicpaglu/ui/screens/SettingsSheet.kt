@@ -1,5 +1,6 @@
 package com.sudhanshu.musicpaglu.ui.screens
 
+import com.sudhanshu.musicpaglu.BuildConfig
 import com.sudhanshu.musicpaglu.ui.theme.neoBrutalistShadow
 
 import com.sudhanshu.musicpaglu.ui.theme.neoBrutalist3DInteractive
@@ -1040,6 +1041,21 @@ fun SettingsScreen(
                     )
                 }
             }
+            val smartBuffering by AppSettings.smartTrackBuffering.collectAsStateWithLifecycle()
+            row("Smart Track Buffering", "buffer", "prefetch", "cache", "playback", "gapless") {
+                SettingsRow(
+                    icon = Icons.Rounded.Download,
+                    title = "Smart Track Buffering",
+                    subtitle = "Buffer full upcoming tracks in the background for instant seeking and gapless playback",
+                    trailing = {
+                        IosSwitch(
+                            checked = smartBuffering,
+                            onCheckedChange = AppSettings::setSmartTrackBuffering,
+                        )
+                    },
+                    onClick = { AppSettings.setSmartTrackBuffering(!smartBuffering) },
+                )
+            }
             val skipSilenceTitle = stringResource(R.string.skip_silence)
             row(skipSilenceTitle, "silence") {
                 BypassedByBitPerfect(bitPerfectReady) {
@@ -1661,16 +1677,44 @@ fun SettingsScreen(
                     onSelect = { CustomizationSettings.setAppFont(AppFont.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = appFont == AppFont.ALLO,
-                    enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-                    exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
-                ) {
+                val pixelatedFontForCustomize by AppSettings.pixelatedFontEnabled.collectAsStateWithLifecycle()
+                SettingsSlide(visible = appFont == AppFont.ALLO || pixelatedFontForCustomize) {
                     SettingsRow(
                         icon = Icons.Rounded.Tune,
                         title = stringResource(R.string.customize_font),
                         trailing = { Chevron() },
                         onClick = onCustomizeFont,
+                    )
+                }
+            }
+            val pixelatedFont by AppSettings.pixelatedFontEnabled.collectAsStateWithLifecycle()
+            val pixelatedScale by AppSettings.pixelatedFontScale.collectAsStateWithLifecycle()
+            row("Pixelated Font", "pixel", "dial", "tiny5", "lcd", "font", "retro", "experimental", "size") {
+                SettingsRow(
+                    icon = Icons.Rounded.TextFields,
+                    title = "Pixelated Font (Experimental)",
+                    subtitle = "Use retro Tiny5 LCD pixel typography across the app",
+                    trailing = {
+                        IosSwitch(
+                            checked = pixelatedFont,
+                            onCheckedChange = AppSettings::setPixelatedFontEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setPixelatedFontEnabled(!pixelatedFont) },
+                )
+                SettingsSlide(visible = pixelatedFont) {
+                    val pct = (pixelatedScale * 100f).roundToInt()
+                    SliderRow(
+                        icon = Icons.Rounded.TextFields,
+                        title = "Pixelated Font Size",
+                        value = "${pct}%",
+                        sliderValue = pct.toFloat(),
+                        onSliderValue = { v ->
+                            val snapped = ((v / 5f).roundToInt() * 5).coerceIn(75, 135)
+                            AppSettings.setPixelatedFontScale(snapped / 100f)
+                        },
+                        valueRange = 75f..135f,
+                        steps = 11,
                     )
                 }
             }
@@ -2402,9 +2446,9 @@ fun SettingsScreen(
                         AppSettings.setAudioCacheLimitBytes(
                             when {
                                 stop >= CACHE_STOP_UNLIMITED -> AppSettings.UNLIMITED_CACHE_LIMIT_BYTES
-                                stop <= 0 -> 100L * 1024 * 1024
-                                stop == 1 -> 200L * 1024 * 1024
-                                stop == 2 -> AppSettings.DEFAULT_CACHE_LIMIT_BYTES
+                                stop <= 0 -> if (BuildConfig.LITE_MODE) 64L * 1024 * 1024 else 100L * 1024 * 1024
+                                stop == 1 -> if (BuildConfig.LITE_MODE) 128L * 1024 * 1024 else 200L * 1024 * 1024
+                                stop == 2 -> if (BuildConfig.LITE_MODE) 256L * 1024 * 1024 else AppSettings.DEFAULT_CACHE_LIMIT_BYTES
                                 else -> (stop - 2) * CACHE_STEP_GB * 1024L * 1024 * 1024
                             },
                         )
@@ -3456,11 +3500,20 @@ private const val CACHE_STOP_UNLIMITED = 13
 
 /** Slider stops: 0 = 100 MB, 1 = 200 MB, 2 = 512 MB (default), 3..12 = 5 GB..50 GB, 13 = Unlimited. */
 private fun cacheStopOf(mb: Int): Int =
-    when {
-        mb <= 150 -> 0
-        mb <= 350 -> 1
-        mb <= AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024) -> 2
-        else -> (mb / (CACHE_STEP_GB * 1024f)).roundToInt().coerceIn(1, 10) + 2
+    if (BuildConfig.LITE_MODE) {
+        when {
+            mb <= 96 -> 0
+            mb <= 192 -> 1
+            mb <= 384 -> 2
+            else -> (mb / (CACHE_STEP_GB * 1024f)).roundToInt().coerceIn(1, 10) + 2
+        }
+    } else {
+        when {
+            mb <= 150 -> 0
+            mb <= 350 -> 1
+            mb <= AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024) -> 2
+            else -> (mb / (CACHE_STEP_GB * 1024f)).roundToInt().coerceIn(1, 10) + 2
+        }
     }
 
 /** "512 MB", "2 GB", "2.5 GB" — whichever reads more naturally at that size. */

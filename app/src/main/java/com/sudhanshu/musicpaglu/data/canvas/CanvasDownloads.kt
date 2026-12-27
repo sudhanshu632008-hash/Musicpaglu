@@ -1,6 +1,7 @@
 package com.sudhanshu.musicpaglu.data.canvas
 
 import android.content.Context
+import com.sudhanshu.musicpaglu.BuildConfig
 import android.content.SharedPreferences
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -10,6 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -127,7 +129,12 @@ object CanvasDownloads {
             json.decodeFromString(indexSerializer, store.getString(KEY_INDEX, null) ?: "{}")
         }.getOrDefault(emptyMap())
         cache = runCatching {
-            SimpleCache(File(app.noBackupFilesDir, DIR), NoOpCacheEvictor(), StandaloneDatabaseProvider(app))
+            val evictor = if (BuildConfig.LITE_MODE) {
+                LeastRecentlyUsedCacheEvictor(32L * 1024 * 1024)
+            } else {
+                NoOpCacheEvictor()
+            }
+            SimpleCache(File(app.noBackupFilesDir, DIR), evictor, StandaloneDatabaseProvider(app))
         }.onFailure { TrackLog.w(TAG, "couldn't open the saved canvases: ${it.message}") }.getOrNull()
         // A saved music video can't be looked up offline, which is the only
         // time it is needed: tell the player about it now.

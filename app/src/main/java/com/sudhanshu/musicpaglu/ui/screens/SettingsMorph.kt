@@ -90,11 +90,11 @@ object SettingsMorph {
         originColor = Color.Unspecified
     }
 
-    // Smooth, unhurried Mochy-like continuous open & fold-back timings.
-    const val OPEN_MS = 680
-    const val CLOSE_MS = 580
+    // v4.1.2-style unhurried, fluid Mochy open & fold-back timings (slow & silky, zero GPU jitter).
+    const val OPEN_MS = 640
+    const val CLOSE_MS = 540
 
-    // Continuous smooth ease-out curve (no abrupt first-80ms snap).
+    // Continuous smooth ease-out curve matching v4.1.2's graceful glide.
     val OpenEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1.0f)
     val CloseEasing = CubicBezierEasing(0.25f, 0.65f, 0.35f, 1.0f)
 }
@@ -134,32 +134,31 @@ fun SettingsMorphPage(
 
     val ambientOn by CustomizationSettings.ambientBackground.collectAsStateWithLifecycle()
     val pagePos = remember { mutableStateOf(Offset.Zero) }
-    val pageSize = remember { mutableStateOf(IntSize.Zero) }
-    val density = LocalDensity.current
+    val placed = remember { mutableStateOf(false) }
     val bgColor = MaterialTheme.colorScheme.background
     val cardColor = SettingsMorph.originColor.takeIf { it != Color.Unspecified }
         ?: MaterialTheme.colorScheme.surfaceVariant
-    val maxCornerDp = maxOf(SettingsMorph.originCornerDp, 28f)
-    val maxElevationPx = with(density) { 22.dp.toPx() }
+    // Single remembered shape avoids allocating a new RoundedCornerShape on every frame.
+    val morphShape = remember { RoundedCornerShape(24.dp) }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .onPlaced { coords ->
                 pagePos.value = coords.positionInRoot()
-                pageSize.value = coords.size
+                placed.value = true
             }
             .graphicsLayer {
                 val p = progress.coerceIn(0f, 1f)
                 val origin = SettingsMorph.originBounds
-                if (origin != null && p < 0.996f && size.width > 1f && size.height > 1f) {
+                if (origin != null && placed.value && p < 0.985f && size.width > 1f && size.height > 1f) {
                     val localOrigin = origin.translate(-pagePos.value)
                     val pageCenterX = size.width * 0.5f
                     val pageCenterY = size.height * 0.5f
-                    val startScale = (localOrigin.width / size.width).coerceIn(0.38f, 0.74f)
+                    val startScale = (localOrigin.width / size.width).coerceIn(0.42f, 0.74f)
                     val scale = lerp(startScale, 1f, p)
-                    val dx = (localOrigin.center.x - pageCenterX) * 0.88f
-                    val dy = (localOrigin.center.y - pageCenterY) * 0.88f
+                    val dx = (localOrigin.center.x - pageCenterX) * 0.84f
+                    val dy = (localOrigin.center.y - pageCenterY) * 0.84f
 
                     transformOrigin = TransformOrigin.Center
                     scaleX = scale
@@ -167,15 +166,15 @@ fun SettingsMorphPage(
                     translationX = lerp(dx, 0f, p)
                     translationY = lerp(dy, 0f, p)
 
-                    val cornerDp = lerp(maxCornerDp, 0f, p).coerceAtLeast(0f)
-                    clip = cornerDp > 0.5f
-                    shape = RoundedCornerShape(cornerDp.dp)
-                    shadowElevation = lerp(maxElevationPx, 0f, p)
+                    // Zero per-frame shadowElevation rasterization to prevent GPU jitter.
+                    shadowElevation = 0f
+                    clip = p < 0.92f
+                    if (clip) shape = morphShape
 
                     alpha = if (closing) {
-                        (p / 0.28f).coerceIn(0f, 1f)
+                        (p / 0.35f).coerceIn(0f, 1f)
                     } else {
-                        (p / 0.18f).coerceIn(0f, 1f)
+                        (p / 0.25f).coerceIn(0f, 1f)
                     }
                 } else {
                     clip = false
@@ -190,17 +189,15 @@ fun SettingsMorphPage(
             }
             .drawBehind {
                 val p = progress.coerceIn(0f, 1f)
-                if (p < 0.996f) {
+                if (p < 0.85f) {
+                    val fadeOut = ((0.85f - p) / 0.85f).coerceIn(0f, 1f)
                     if (ambientOn) {
-                        // Never paint an opaque bgColor rectangle over live Vibrant / Winter /
-                        // Liquid Glass backgrounds: dissolve only a soft translucent card sheen.
-                        val sheenAlpha = (1f - p).coerceIn(0f, 1f) * 0.52f
+                        val sheenAlpha = fadeOut * 0.36f
                         if (sheenAlpha > 0.005f) {
-                            drawRect(cardColor.copy(alpha = (cardColor.alpha * sheenAlpha).coerceIn(0f, 0.52f)))
+                            drawRect(cardColor.copy(alpha = (cardColor.alpha * sheenAlpha).coerceIn(0f, 0.36f)))
                         }
                     } else {
-                        val blend = (p / 0.48f).coerceIn(0f, 1f)
-                        val fill = androidx.compose.ui.graphics.lerp(cardColor, bgColor, blend)
+                        val fill = androidx.compose.ui.graphics.lerp(bgColor, cardColor, fadeOut * 0.55f)
                         drawRect(fill)
                     }
                 }

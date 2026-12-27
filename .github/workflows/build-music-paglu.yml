@@ -1,4 +1,4 @@
-name: Build & Release Music Paglu v4.1.2
+name: Build & Release Music Paglu v4.1.3
 
 on:
   push:
@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Version label (e.g. v4.1.2)
+        description: Version label (e.g. v4.1.3)
         required: false
-        default: v4.1.2
+        default: v4.1.3
       build_variant:
         description: Which APK variant(s) to build
         required: false
@@ -147,7 +147,7 @@ jobs:
           elif [ "$REF_TYPE" = "tag" ]; then
             TAG="$REF_NAME"
           else
-            TAG="v4.1.2"
+            TAG="v4.1.3"
           fi
           mkdir -p build/release-assets
 

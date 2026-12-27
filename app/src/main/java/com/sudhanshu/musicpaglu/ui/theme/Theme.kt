@@ -214,14 +214,49 @@ fun alloFamily(settings: AlloFontSettings): FontFamily = FontFamily(
 fun titleFontFamily(): FontFamily {
     val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
     val allo by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
-    return androidx.compose.runtime.remember(font, allo) {
-        if (font == AppFont.ALLO) alloFamily(allo) else Metropolis
+    val pixelated by com.sudhanshu.musicpaglu.data.settings.AppSettings.pixelatedFontEnabled.collectAsStateWithLifecycle()
+    return androidx.compose.runtime.remember(font, allo, pixelated) {
+        when {
+            pixelated -> Tiny5Lcd
+            font == AppFont.ALLO -> alloFamily(allo)
+            else -> Metropolis
+        }
     }
 }
 
 /** The app's type scale in [font]; [allo] says how Allo is drawn, where it is the one. */
 fun appTypography(font: AppFont, allo: AlloFontSettings): Typography =
     if (font == AppFont.ALLO) BitChordTypography.withFamily(alloFamily(allo)) else BitChordTypography
+
+/** The app's type scale in Tiny5 LCD pixelated font, scaled by [scale] (0.75f..1.35f). */
+fun pixelatedTypography(scale: Float = 1.0f): Typography =
+    BitChordTypography.withFamily(Tiny5Lcd).scaled(scale.coerceIn(0.75f, 1.35f))
+
+private fun TextStyle.scaledBy(scale: Float): TextStyle = copy(
+    fontSize = if (fontSize.isSp) fontSize * scale else fontSize,
+    lineHeight = if (lineHeight.isSp) lineHeight * scale else lineHeight,
+)
+
+private fun Typography.scaled(scale: Float): Typography {
+    if (kotlin.math.abs(scale - 1.0f) < 0.005f) return this
+    return Typography(
+        displayLarge = displayLarge.scaledBy(scale),
+        displayMedium = displayMedium.scaledBy(scale),
+        displaySmall = displaySmall.scaledBy(scale),
+        headlineLarge = headlineLarge.scaledBy(scale),
+        headlineMedium = headlineMedium.scaledBy(scale),
+        headlineSmall = headlineSmall.scaledBy(scale),
+        titleLarge = titleLarge.scaledBy(scale),
+        titleMedium = titleMedium.scaledBy(scale),
+        titleSmall = titleSmall.scaledBy(scale),
+        bodyLarge = bodyLarge.scaledBy(scale),
+        bodyMedium = bodyMedium.scaledBy(scale),
+        bodySmall = bodySmall.scaledBy(scale),
+        labelLarge = labelLarge.scaledBy(scale),
+        labelMedium = labelMedium.scaledBy(scale),
+        labelSmall = labelSmall.scaledBy(scale),
+    )
+}
 
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(
@@ -261,8 +296,10 @@ fun BitChordTheme(
         typography = run {
             val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
             val allo by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
-            androidx.compose.runtime.remember(font, allo, neoBrutalist) {
-                val base = appTypography(font, allo)
+            val pixelated by com.sudhanshu.musicpaglu.data.settings.AppSettings.pixelatedFontEnabled.collectAsStateWithLifecycle()
+            val pixelScale by com.sudhanshu.musicpaglu.data.settings.AppSettings.pixelatedFontScale.collectAsStateWithLifecycle()
+            androidx.compose.runtime.remember(font, allo, neoBrutalist, pixelated, pixelScale) {
+                val base = if (pixelated) pixelatedTypography(pixelScale) else appTypography(font, allo)
                 if (neoBrutalist) neoBrutalistTypography(base) else base
             }
         },

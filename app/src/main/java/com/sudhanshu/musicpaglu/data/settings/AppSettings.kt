@@ -182,6 +182,10 @@ enum class LocalMusicSort {
     DATE_MODIFIED_OLDEST,
     /** Longest since played first; never played last. */
     LAST_PLAYED_OLDEST,
+    /** Largest file first. */
+    SIZE_DESC,
+    /** Smallest file first. */
+    SIZE_ASC,
 }
 
 /** What a [LocalMusicSort] orders by: one row of the sort menu. */
@@ -189,6 +193,7 @@ enum class LocalMusicSortField {
     TITLE,
     DATE_ADDED,
     DATE_MODIFIED,
+    SIZE,
     LAST_PLAYED,
 }
 
@@ -197,25 +202,28 @@ val LocalMusicSort.field: LocalMusicSortField
         LocalMusicSort.TITLE_ASC, LocalMusicSort.TITLE_DESC -> LocalMusicSortField.TITLE
         LocalMusicSort.DATE_ADDED, LocalMusicSort.DATE_ADDED_OLDEST -> LocalMusicSortField.DATE_ADDED
         LocalMusicSort.DATE_MODIFIED, LocalMusicSort.DATE_MODIFIED_OLDEST -> LocalMusicSortField.DATE_MODIFIED
+        LocalMusicSort.SIZE_DESC, LocalMusicSort.SIZE_ASC -> LocalMusicSortField.SIZE
         LocalMusicSort.LAST_PLAYED, LocalMusicSort.LAST_PLAYED_OLDEST -> LocalMusicSortField.LAST_PLAYED
     }
 
-/** True for the second direction of a field: Z to A, or oldest first. */
+/** True for the second direction of a field: Z to A, oldest first, or smallest first. */
 val LocalMusicSort.isFlipped: Boolean
     get() = when (this) {
         LocalMusicSort.TITLE_DESC,
         LocalMusicSort.DATE_ADDED_OLDEST,
         LocalMusicSort.DATE_MODIFIED_OLDEST,
+        LocalMusicSort.SIZE_ASC,
         LocalMusicSort.LAST_PLAYED_OLDEST -> true
         else -> false
     }
 
-/** The direction a field starts in: A to Z, or newest first. */
+/** The direction a field starts in: A to Z, newest first, or largest first. */
 val LocalMusicSortField.defaultSort: LocalMusicSort
     get() = when (this) {
         LocalMusicSortField.TITLE -> LocalMusicSort.TITLE_ASC
         LocalMusicSortField.DATE_ADDED -> LocalMusicSort.DATE_ADDED
         LocalMusicSortField.DATE_MODIFIED -> LocalMusicSort.DATE_MODIFIED
+        LocalMusicSortField.SIZE -> LocalMusicSort.SIZE_DESC
         LocalMusicSortField.LAST_PLAYED -> LocalMusicSort.LAST_PLAYED
     }
 
@@ -226,6 +234,8 @@ fun LocalMusicSort.flipped(): LocalMusicSort = when (this) {
     LocalMusicSort.DATE_ADDED_OLDEST -> LocalMusicSort.DATE_ADDED
     LocalMusicSort.DATE_MODIFIED -> LocalMusicSort.DATE_MODIFIED_OLDEST
     LocalMusicSort.DATE_MODIFIED_OLDEST -> LocalMusicSort.DATE_MODIFIED
+    LocalMusicSort.SIZE_DESC -> LocalMusicSort.SIZE_ASC
+    LocalMusicSort.SIZE_ASC -> LocalMusicSort.SIZE_DESC
     LocalMusicSort.LAST_PLAYED -> LocalMusicSort.LAST_PLAYED_OLDEST
     LocalMusicSort.LAST_PLAYED_OLDEST -> LocalMusicSort.LAST_PLAYED
 }
@@ -252,6 +262,10 @@ enum class SongSort {
     TITLE_DESC,
     DATE_ADDED_ASC,
     DATE_ADDED_DESC,
+    DATE_MODIFIED_ASC,
+    DATE_MODIFIED_DESC,
+    SIZE_DESC,
+    SIZE_ASC,
 }
 
 /**
@@ -396,6 +410,15 @@ object AppSettings {
     /** The CPU budget used by Beat This! and vocal analysis for Automix. */
     val automixPerformanceMode = MutableStateFlow(AutomixPerformanceMode.BALANCED)
     val skipSilence = MutableStateFlow(false)
+
+    /** Buffer full upcoming tracks in the background for instant seeking and gapless transitions. */
+    val smartTrackBuffering = MutableStateFlow(false)
+
+    /** Experimental Dial-style pixelated font (Tiny5 LCD) across the app without modifying CustomizationSettings. */
+    val pixelatedFontEnabled = MutableStateFlow(false)
+
+    /** Font size multiplier for the Pixelated Font (0.75f to 1.35f, default 1.0f). */
+    val pixelatedFontScale = MutableStateFlow(1.0f)
 
     /** Pause when the media volume reaches zero, and resume when it comes back up. */
     val pauseAtZeroVolume = MutableStateFlow(true)
@@ -650,7 +673,7 @@ object AppSettings {
     val showListenTogetherButton = MutableStateFlow(true)
 
     /** Freezes the main player's mesh gradient instead of letting it drift/crossfade. */
-    val reduceAnimation = MutableStateFlow(false)
+    val reduceAnimation = MutableStateFlow(BuildConfig.LITE_MODE)
 
     /**
      * Requests a sustained high-refresh UI. Off keeps Android's automatic
@@ -681,7 +704,7 @@ object AppSettings {
      * and more toward the top. Off in Settings › Performance: the blur is
      * drawn again on every frame of a scroll.
      */
-    val topBarBlur = MutableStateFlow(true)
+    val topBarBlur = MutableStateFlow(!BuildConfig.LITE_MODE)
 
     /** How sharp the picture behind the glass is drawn: see [GlassQuality]. This device's alone. */
     val glassQuality = MutableStateFlow(GlassQuality.DEFAULT)
@@ -691,7 +714,7 @@ object AppSettings {
      * itself. Off in Settings, Performance, they are plain fills, and only the
      * bars, the menus and the player's panel are glass. This device's alone.
      */
-    val glassExtraLayers = MutableStateFlow(true)
+    val glassExtraLayers = MutableStateFlow(!BuildConfig.LITE_MODE)
     private var lowRamDevice = false
 
     /**
@@ -771,7 +794,7 @@ object AppSettings {
     val liquidGlass = MutableStateFlow(true)
 
     /** Blurs unfocused lyric lines, keeping the active line sharp. */
-    val lyricsBlur = MutableStateFlow(true)
+    val lyricsBlur = MutableStateFlow(!BuildConfig.LITE_MODE)
 
     /**
      * "Lyrics Style" for word-synced lyrics. True is Word Pop, the default: the
@@ -783,7 +806,7 @@ object AppSettings {
     val lyricsStyle = MutableStateFlow(LyricsStyle.WAVE)
 
     /** The cover, small, beside the song's name while a Canvas has the player's screen. */
-    val canvasCoverThumbnail = MutableStateFlow(true)
+    val canvasCoverThumbnail = MutableStateFlow(!BuildConfig.LITE_MODE)
 
     /**
      * The Apple Music layout's text and buttons turn dark over a bright cover
@@ -1028,7 +1051,7 @@ object AppSettings {
      * Disk budget for cached audio. [AudioCache][com.sudhanshu.musicpaglu.playback.AudioCache] evicts past it.
      * [UNLIMITED_CACHE_LIMIT_BYTES] means no ceiling of the app's own.
      */
-    val audioCacheLimitBytes = MutableStateFlow(DEFAULT_CACHE_LIMIT_BYTES)
+    val audioCacheLimitBytes = MutableStateFlow(EFFECTIVE_DEFAULT_CACHE_LIMIT_BYTES)
 
     /**
      * Whether Library's "On device" shelf carries the Cached songs folder —
@@ -1362,6 +1385,9 @@ object AppSettings {
             )
         }.getOrDefault(AutomixPerformanceMode.BALANCED)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
+        smartTrackBuffering.value = prefs.getBoolean(KEY_SMART_TRACK_BUFFERING, false)
+        pixelatedFontEnabled.value = prefs.getBoolean(KEY_PIXELATED_FONT_ENABLED, false)
+        pixelatedFontScale.value = prefs.getFloat(KEY_PIXELATED_FONT_SCALE, 1.0f).coerceIn(0.75f, 1.35f)
         pauseAtZeroVolume.value = prefs.getBoolean(KEY_PAUSE_AT_ZERO_VOLUME, true)
         sponsorBlockEnabled.value = prefs.getBoolean(KEY_SPONSORBLOCK_ENABLED, false)
         sponsorBlockCategories.value = prefs.getString(KEY_SPONSORBLOCK_CATEGORIES, null)
@@ -1420,7 +1446,7 @@ object AppSettings {
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
         hideUserInfo.value = prefs.getBoolean(KEY_HIDE_USER_INFO, false)
         showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, true)
-        reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
+        reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, BuildConfig.LITE_MODE)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         disableHaptics.value = prefs.getBoolean(KEY_DISABLE_HAPTICS, false)
         blockedArtists.value = prefs.getString(KEY_BLOCKED_ARTISTS, null)?.let { stored ->
@@ -1460,7 +1486,7 @@ object AppSettings {
         }
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
-        lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
+        lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, !BuildConfig.LITE_MODE)
         // A choice made with the old "Pop Active Word" switch is kept.
         val savedStyle = prefs.getString(KEY_LYRICS_STYLE, null)
         val resolvedStyle = if (savedStyle != null) {
@@ -1470,7 +1496,7 @@ object AppSettings {
         }
         lyricsStyle.value = resolvedStyle
         lyricWordPop.value = resolvedStyle == LyricsStyle.POP
-        canvasCoverThumbnail.value = prefs.getBoolean(KEY_CANVAS_COVER_THUMBNAIL, true)
+        canvasCoverThumbnail.value = prefs.getBoolean(KEY_CANVAS_COVER_THUMBNAIL, !BuildConfig.LITE_MODE)
         uiFlip.value = prefs.getBoolean(KEY_UI_FLIP, false)
         lyricsLine.value = prefs.getBoolean(KEY_LYRICS_LINE, true)
         bluetoothDelayMs.value = prefs.getInt(KEY_BLUETOOTH_DELAY, 0)
@@ -1510,10 +1536,10 @@ object AppSettings {
         animatedCanvas.value = !performanceMode.value || prefs.getBoolean(KEY_ANIMATED_CANVAS, true)
         com.sudhanshu.musicpaglu.data.sync.SyncPolicy.heldKeys =
             if (performanceMode.value) com.sudhanshu.musicpaglu.data.sync.SyncPolicy.PERFORMANCE_MODE_KEYS else emptySet()
-        keepHome.value = prefs.getBoolean(KEY_KEEP_HOME, !lowRamDevice)
-        topBarBlur.value = prefs.getBoolean(KEY_TOP_BAR_BLUR, true)
+        keepHome.value = prefs.getBoolean(KEY_KEEP_HOME, !lowRamDevice && !BuildConfig.LITE_MODE)
+        topBarBlur.value = prefs.getBoolean(KEY_TOP_BAR_BLUR, !BuildConfig.LITE_MODE)
         glassQuality.value = GlassQuality.fromSaved(prefs.getString(KEY_GLASS_QUALITY, null))
-        glassExtraLayers.value = prefs.getBoolean(KEY_GLASS_EXTRA_LAYERS, true)
+        glassExtraLayers.value = prefs.getBoolean(KEY_GLASS_EXTRA_LAYERS, !BuildConfig.LITE_MODE)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
         videoQualityWifi.value =
             VideoQuality.decode(
@@ -1593,7 +1619,7 @@ object AppSettings {
         // A key for a lyrics source this build no longer has: delete it, so
         // the old credential does not stay on the device.
         if (prefs.contains(KEY_REMOVED_LYRICS_API_KEY)) prefs.edit().remove(KEY_REMOVED_LYRICS_API_KEY).apply()
-        audioCacheLimitBytes.value = clampCacheLimit(prefs.getLong(KEY_CACHE_LIMIT, DEFAULT_CACHE_LIMIT_BYTES))
+        audioCacheLimitBytes.value = clampCacheLimit(prefs.getLong(KEY_CACHE_LIMIT, EFFECTIVE_DEFAULT_CACHE_LIMIT_BYTES))
         showCacheFolder.value = prefs.getBoolean(KEY_SHOW_CACHE_FOLDER, false)
         lastfmEnabled.value = prefs.getBoolean(KEY_LASTFM_ENABLED, false)
         lastfmUsername.value = prefs.getString(KEY_LASTFM_USERNAME, "").orEmpty()
@@ -1833,6 +1859,22 @@ object AppSettings {
     fun setSkipSilence(value: Boolean) {
         skipSilence.value = value
         prefs.edit().putBoolean(KEY_SKIP_SILENCE, value).apply()
+    }
+
+    fun setSmartTrackBuffering(value: Boolean) {
+        smartTrackBuffering.value = value
+        prefs.edit().putBoolean(KEY_SMART_TRACK_BUFFERING, value).apply()
+    }
+
+    fun setPixelatedFontEnabled(value: Boolean) {
+        pixelatedFontEnabled.value = value
+        prefs.edit().putBoolean(KEY_PIXELATED_FONT_ENABLED, value).apply()
+    }
+
+    fun setPixelatedFontScale(value: Float) {
+        val clamped = value.coerceIn(0.75f, 1.35f)
+        pixelatedFontScale.value = clamped
+        prefs.edit().putFloat(KEY_PIXELATED_FONT_SCALE, clamped).apply()
     }
 
     fun setPauseAtZeroVolume(value: Boolean) {
@@ -2588,7 +2630,7 @@ object AppSettings {
 
     private fun clampCacheLimit(value: Long): Long =
         if (value > MAX_CACHE_LIMIT_BYTES) UNLIMITED_CACHE_LIMIT_BYTES
-        else value.coerceAtLeast(MIN_CACHE_LIMIT_BYTES)
+        else value.coerceAtLeast(EFFECTIVE_MIN_CACHE_LIMIT_BYTES)
 
     fun setShowCacheFolder(value: Boolean) {
         showCacheFolder.value = value
@@ -3142,6 +3184,12 @@ object AppSettings {
 
     const val MIN_CACHE_LIMIT_BYTES = 100L * 1024 * 1024
     const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
+    const val LITE_MIN_CACHE_LIMIT_BYTES = 64L * 1024 * 1024
+    const val LITE_DEFAULT_CACHE_LIMIT_BYTES = 128L * 1024 * 1024
+    val EFFECTIVE_MIN_CACHE_LIMIT_BYTES: Long
+        get() = if (BuildConfig.LITE_MODE) LITE_MIN_CACHE_LIMIT_BYTES else MIN_CACHE_LIMIT_BYTES
+    val EFFECTIVE_DEFAULT_CACHE_LIMIT_BYTES: Long
+        get() = if (BuildConfig.LITE_MODE) LITE_DEFAULT_CACHE_LIMIT_BYTES else DEFAULT_CACHE_LIMIT_BYTES
     const val MAX_CACHE_LIMIT_BYTES = 50L * 1024 * 1024 * 1024
 
     /** The cache limit with no ceiling: only free storage bounds it. */
@@ -3176,6 +3224,9 @@ object AppSettings {
     private const val KEY_AUTOMIX_SAME_ALBUM = "automix_same_album"
     private const val KEY_AUTOMIX_PERFORMANCE_MODE = "automix_performance_mode"
     private const val KEY_SKIP_SILENCE = "skip_silence"
+    private const val KEY_SMART_TRACK_BUFFERING = "smart_track_buffering"
+    private const val KEY_PIXELATED_FONT_ENABLED = "pixelated_font_enabled"
+    private const val KEY_PIXELATED_FONT_SCALE = "pixelated_font_scale"
     private const val KEY_PAUSE_AT_ZERO_VOLUME = "pause_at_zero_volume"
     private const val KEY_SPONSORBLOCK_ENABLED = "sponsorblock_enabled"
     private const val KEY_SPONSORBLOCK_CATEGORIES = "sponsorblock_categories"

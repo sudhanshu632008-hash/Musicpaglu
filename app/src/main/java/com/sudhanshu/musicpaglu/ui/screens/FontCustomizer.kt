@@ -63,8 +63,10 @@ import androidx.compose.ui.unit.dp
 import com.sudhanshu.musicpaglu.R
 import com.sudhanshu.musicpaglu.data.settings.AlloFontSettings
 import com.sudhanshu.musicpaglu.data.settings.AppFont
+import com.sudhanshu.musicpaglu.data.settings.AppSettings
 import com.sudhanshu.musicpaglu.data.settings.CustomizationSettings
 import com.sudhanshu.musicpaglu.ui.theme.appTypography
+import com.sudhanshu.musicpaglu.ui.theme.pixelatedTypography
 import kotlin.math.roundToInt
 
 /**
@@ -77,14 +79,20 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun FontCustomizerScreen(onClose: () -> Unit) {
+    val pixelated by AppSettings.pixelatedFontEnabled.collectAsState()
+    val savedPixelScale by AppSettings.pixelatedFontScale.collectAsState()
+    var pixelScalePct by rememberSaveable { mutableIntStateOf((savedPixelScale * 100f).roundToInt()) }
     val saved by CustomizationSettings.alloFont.collectAsState()
     var weight by rememberSaveable { mutableIntStateOf(saved.weight) }
     var roundness by rememberSaveable { mutableIntStateOf(saved.roundness) }
     var opticalSize by rememberSaveable { mutableIntStateOf(saved.opticalSize) }
     var slidersShown by rememberSaveable { mutableStateOf(true) }
     val draft = AlloFontSettings(weight, roundness, opticalSize)
+    val draftPixelScale = (pixelScalePct / 100f).coerceIn(0.75f, 1.35f)
     // The pages are set in the draft; the sliders and buttons stay in the app's own face.
-    val previewTypography = remember(draft) { appTypography(AppFont.ALLO, draft) }
+    val previewTypography = remember(pixelated, draftPixelScale, draft) {
+        if (pixelated) pixelatedTypography(draftPixelScale) else appTypography(AppFont.ALLO, draft)
+    }
     val pager = rememberPagerState { 3 }
     BackHandler(onBack = onClose)
 
@@ -160,33 +168,45 @@ fun FontCustomizerScreen(onClose: () -> Unit) {
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f))
                         .padding(bottom = 8.dp),
                 ) {
-                    SliderRow(
-                        icon = Icons.Rounded.FormatBold,
-                        title = stringResource(R.string.font_weight),
-                        value = if (weight > 0) "+$weight" else "$weight",
-                        sliderValue = weight.toFloat(),
-                        onSliderValue = { weight = ((it / 50f).roundToInt() * 50) },
-                        valueRange = AlloFontSettings.MIN_WEIGHT.toFloat()..AlloFontSettings.MAX_WEIGHT.toFloat(),
-                        steps = 11,
-                    )
-                    SliderRow(
-                        icon = Icons.Rounded.RoundedCorner,
-                        title = stringResource(R.string.font_roundness),
-                        value = "$roundness",
-                        sliderValue = roundness.toFloat(),
-                        onSliderValue = { roundness = it.roundToInt() },
-                        valueRange = 0f..100f,
-                        steps = 19,
-                    )
-                    SliderRow(
-                        icon = Icons.Rounded.FormatSize,
-                        title = stringResource(R.string.font_optical_size),
-                        value = "$opticalSize",
-                        sliderValue = opticalSize.toFloat(),
-                        onSliderValue = { opticalSize = it.roundToInt() },
-                        valueRange = 9f..32f,
-                        steps = 22,
-                    )
+                    if (pixelated) {
+                        SliderRow(
+                            icon = Icons.Rounded.FormatSize,
+                            title = "Font size",
+                            value = "${pixelScalePct}%",
+                            sliderValue = pixelScalePct.toFloat(),
+                            onSliderValue = { pixelScalePct = ((it / 5f).roundToInt() * 5).coerceIn(75, 135) },
+                            valueRange = 75f..135f,
+                            steps = 11,
+                        )
+                    } else {
+                        SliderRow(
+                            icon = Icons.Rounded.FormatBold,
+                            title = stringResource(R.string.font_weight),
+                            value = if (weight > 0) "+$weight" else "$weight",
+                            sliderValue = weight.toFloat(),
+                            onSliderValue = { weight = ((it / 50f).roundToInt() * 50) },
+                            valueRange = AlloFontSettings.MIN_WEIGHT.toFloat()..AlloFontSettings.MAX_WEIGHT.toFloat(),
+                            steps = 11,
+                        )
+                        SliderRow(
+                            icon = Icons.Rounded.RoundedCorner,
+                            title = stringResource(R.string.font_roundness),
+                            value = "$roundness",
+                            sliderValue = roundness.toFloat(),
+                            onSliderValue = { roundness = it.roundToInt() },
+                            valueRange = 0f..100f,
+                            steps = 19,
+                        )
+                        SliderRow(
+                            icon = Icons.Rounded.FormatSize,
+                            title = stringResource(R.string.font_optical_size),
+                            value = "$opticalSize",
+                            sliderValue = opticalSize.toFloat(),
+                            onSliderValue = { opticalSize = it.roundToInt() },
+                            valueRange = 9f..32f,
+                            steps = 22,
+                        )
+                    }
                 }
             }
             Row(
@@ -195,29 +215,41 @@ fun FontCustomizerScreen(onClose: () -> Unit) {
                     .padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                val atDefaults = draft == AlloFontSettings.DEFAULT
-                val unchanged = draft == saved
+                val atDefaults = if (pixelated) pixelScalePct == 100 else draft == AlloFontSettings.DEFAULT
+                val unchanged = if (pixelated) pixelScalePct == (savedPixelScale * 100f).roundToInt() else draft == saved
                 OutlinedButton(
                     onClick = {
-                        weight = AlloFontSettings.DEFAULT_WEIGHT
-                        roundness = AlloFontSettings.DEFAULT_ROUNDNESS
-                        opticalSize = AlloFontSettings.DEFAULT_OPTICAL_SIZE
+                        if (pixelated) {
+                            pixelScalePct = 100
+                        } else {
+                            weight = AlloFontSettings.DEFAULT_WEIGHT
+                            roundness = AlloFontSettings.DEFAULT_ROUNDNESS
+                            opticalSize = AlloFontSettings.DEFAULT_OPTICAL_SIZE
+                        }
                     },
                     enabled = !atDefaults,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.font_defaults), maxLines = 1) }
                 OutlinedButton(
                     onClick = {
-                        weight = saved.weight
-                        roundness = saved.roundness
-                        opticalSize = saved.opticalSize
+                        if (pixelated) {
+                            pixelScalePct = (savedPixelScale * 100f).roundToInt()
+                        } else {
+                            weight = saved.weight
+                            roundness = saved.roundness
+                            opticalSize = saved.opticalSize
+                        }
                     },
                     enabled = !unchanged,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.font_revert), maxLines = 1) }
                 Button(
                     onClick = {
-                        CustomizationSettings.setAlloFont(draft)
+                        if (pixelated) {
+                            AppSettings.setPixelatedFontScale(draftPixelScale)
+                        } else {
+                            CustomizationSettings.setAlloFont(draft)
+                        }
                         onClose()
                     },
                     enabled = !unchanged,

@@ -1148,6 +1148,15 @@ fun DetailScreen(
                 // is no channel to subscribe to, and its place stood as a
                 // skeleton that never filled.
                 starPageId = artistStarPageId(page.browseId),
+                favoriteArtist = if (page.title.isNotBlank()) {
+                    com.sudhanshu.musicpaglu.data.FavoriteArtist(
+                        browseId = page.browseId,
+                        name = page.title,
+                        thumbnailUrl = page.thumbnailUrl,
+                    )
+                } else {
+                    null
+                },
                 searching = searching,
                 playRowShown = !playRowFolded,
             )
@@ -2360,6 +2369,8 @@ private fun ReleaseActions(
     ownedByUser: Boolean = false,
     /** The artist page whose favourite star stands right of Play, where a release's save does. */
     starPageId: String? = null,
+    /** When non-null, renders the animated Artist Like (ArtistHeartIcon) button for Favorite Artists. */
+    favoriteArtist: com.sudhanshu.musicpaglu.data.FavoriteArtist? = null,
     /** Whether the page's tracks & library metadata are still loading. */
     loading: Boolean = false,
 ) {
@@ -2436,7 +2447,11 @@ private fun ReleaseActions(
                 )
                 return@Box
             }
-            val hasSave = saved != null || ownedByUser || starred != null || sync != null
+            val favArtists by com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.artists.collectAsStateWithLifecycle()
+    val artistLiked = favoriteArtist != null && favArtists.any {
+        it.browseId == favoriteArtist.browseId || it.name.equals(favoriteArtist.name, ignoreCase = true)
+    }
+    val hasSave = saved != null || ownedByUser || starred != null || sync != null || favoriteArtist != null
             val firstShape = if (split) {
                 com.sudhanshu.musicpaglu.ui.components.splitSegmentShape(first = true, last = false, inner = RELEASE_INNER_CORNER)
             } else {
@@ -2482,6 +2497,27 @@ private fun ReleaseActions(
                         greyed = true,
                         onToggle = {
                             com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(context, R.string.playlist_belongs_to_you, Toast.LENGTH_SHORT, com.sudhanshu.musicpaglu.ui.components.ToastGlyph.INFO).show()
+                        },
+                        enabled = !searching,
+                        shape = lastShape,
+                        modifier = it.then(folding),
+                    )
+                }
+            } else if (favoriteArtist != null) {
+                {
+                    ArtistLikeCircle(
+                        liked = artistLiked,
+                        onToggle = {
+                            com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.ensureLoaded(context)
+                            val nowLiked = !artistLiked
+                            com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.toggle(context, favoriteArtist)
+                            com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                                context,
+                                if (nowLiked) "Added ${favoriteArtist.name} to Favorite Artists"
+                                else "Removed ${favoriteArtist.name} from Favorite Artists",
+                                Toast.LENGTH_SHORT,
+                                com.sudhanshu.musicpaglu.ui.components.ToastGlyph.INFO,
+                            ).show()
                         },
                         enabled = !searching,
                         shape = lastShape,
@@ -2782,6 +2818,68 @@ private fun SyncCircle(
 
 /** The round favourite star right of an artist's Play: the star the top bar's pill had, with its burst. */
 @Composable
+private fun ArtistLikeCircle(
+    liked: Boolean,
+    onToggle: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.foundation.shape.CornerBasedShape = CircleShape,
+) {
+    val haptics = rememberHaptics()
+    val nbP = if (com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+    val dent = rememberPressDent()
+    val themeAccent = MaterialTheme.colorScheme.primary
+    val themeOnAccent = MaterialTheme.colorScheme.onPrimary
+    Box(
+        modifier = modifier
+            .then(
+                if (nbP != null) {
+                    Modifier
+                        .neoBrutalist3DInteractive(
+                            fill = if (liked) nbP.accentCoral else nbP.surface,
+                            borderColor = nbP.border,
+                            shadowColor = nbP.shadow,
+                            shape = shape,
+                            borderWidth = 2.dp,
+                            shadowOffset = 3.dp,
+                            enabled = enabled,
+                        )
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(if (liked) Haptic.ToggleOff else Haptic.ToggleOn)
+                            onToggle()
+                        }
+                } else {
+                    Modifier
+                        .pressSink(dent)
+                        .headerGlass(shape)
+                        .clip(shape)
+                        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                            haptics.play(if (liked) Haptic.ToggleOff else Haptic.ToggleOn)
+                            onToggle()
+                        }
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        com.sudhanshu.musicpaglu.ui.components.AnimatedArtistHeart(
+            liked = liked,
+            tint = when {
+                nbP != null -> nbP.ink
+                liked -> themeAccent
+                else -> Color.White
+            },
+            innerTint = when {
+                nbP != null -> if (liked) nbP.accentCoral else nbP.surface
+                liked -> themeOnAccent
+                else -> Color.Transparent
+            },
+            burstColor = nbP?.accentCoral ?: themeAccent,
+            size = 24.dp,
+        )
+    }
+}
+
+@Composable
 private fun StarCircle(
     starred: Boolean,
     onToggle: () -> Unit,
@@ -3072,6 +3170,36 @@ private fun List<Song>.sortedForDetail(sort: SongSort): List<Song> = when (sort)
             compareByDescending<IndexedValue<Song>> { (_, song) ->
                 song.localDateAddedSeconds ?: Long.MIN_VALUE
             }.thenByDescending { (position, _) -> position },
+        )
+        .map { it.value }
+    SongSort.DATE_MODIFIED_ASC -> withIndex()
+        .sortedWith(
+            compareBy<IndexedValue<Song>> { (_, song) ->
+                song.localDateModifiedSeconds ?: song.localDateAddedSeconds ?: Long.MAX_VALUE
+            }.thenBy { (position, _) -> position },
+        )
+        .map { it.value }
+    SongSort.DATE_MODIFIED_DESC -> withIndex()
+        .sortedWith(
+            compareByDescending<IndexedValue<Song>> { (_, song) ->
+                song.localDateModifiedSeconds ?: song.localDateAddedSeconds ?: Long.MIN_VALUE
+            }.thenByDescending { (position, _) -> position },
+        )
+        .map { it.value }
+    SongSort.SIZE_DESC -> withIndex()
+        .sortedWith(
+            compareByDescending<IndexedValue<Song>> { (_, song) ->
+                song.localFileSizeBytes ?: Long.MIN_VALUE
+            }.thenBy(String.CASE_INSENSITIVE_ORDER) { (_, song) -> song.title }
+                .thenBy { (position, _) -> position },
+        )
+        .map { it.value }
+    SongSort.SIZE_ASC -> withIndex()
+        .sortedWith(
+            compareBy<IndexedValue<Song>> { (_, song) ->
+                song.localFileSizeBytes?.takeIf { s -> s > 0L } ?: Long.MAX_VALUE
+            }.thenBy(String.CASE_INSENSITIVE_ORDER) { (_, song) -> song.title }
+                .thenBy { (position, _) -> position },
         )
         .map { it.value }
 }

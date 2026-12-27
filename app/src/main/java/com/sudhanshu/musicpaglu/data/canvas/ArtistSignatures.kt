@@ -40,7 +40,7 @@ data class ArtistSignature(
 object ArtistSignatureRepository {
 
     private const val TAG = "ArtistSignature"
-    private const val CACHE_SIZE = 64
+    private val CACHE_SIZE: Int = if (com.sudhanshu.musicpaglu.BuildConfig.LITE_MODE) 16 else 64
     const val MAX_BASE_URL_LENGTH = 500
 
     private class Entry(val signature: ArtistSignature?)

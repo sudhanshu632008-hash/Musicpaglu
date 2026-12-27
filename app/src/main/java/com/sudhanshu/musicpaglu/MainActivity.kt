@@ -606,6 +606,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.ensureLoaded(this)
         com.sudhanshu.musicpaglu.data.sources.LosslessRenewLink.consume(this, intent)
         enableEdgeToEdge()
         // For the widgets: the app has a window now.
@@ -823,7 +824,7 @@ class MainActivity : AppCompatActivity() {
                 CompositionLocalProvider(
                     com.sudhanshu.musicpaglu.ui.components.LocalFrostedSurface provides frosted,
                     com.sudhanshu.musicpaglu.ui.components.LocalFrostedFields provides frostedFields,
-                    LocalOverscrollFactory provides iosOverscrollFactory,
+                    LocalOverscrollFactory provides (if (BuildConfig.LITE_MODE) null else iosOverscrollFactory),
                     // Compose's own haptics (slider ticks, long presses) obey
                     // the "Disable haptics" switch, as Haptics.play does.
                     androidx.compose.ui.platform.LocalHapticFeedback provides
@@ -1018,6 +1019,7 @@ class MainActivity : AppCompatActivity() {
         MusicLink.consume(intent)
         com.sudhanshu.musicpaglu.data.LoggingNotification.consume(intent)
         com.sudhanshu.musicpaglu.data.sources.LosslessRenewLink.consume(this, intent)
+        com.sudhanshu.musicpaglu.data.AppUpdateChecker.handleInstallIntent(this, intent)
     }
 }
 
@@ -3841,20 +3843,61 @@ private fun BitChordApp(
         var heldStyles by remember { mutableStateOf(styleOffer?.styles.orEmpty()) }
         val ownStyles = styleOffer?.takeIf { it.songId == song.videoId }?.styles.orEmpty()
         androidx.compose.runtime.SideEffect { if (ownStyles.isNotEmpty()) heldStyles = ownStyles }
+        val favArtists by com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.artists.collectAsStateWithLifecycle()
+        var showQueueFavArtistsSheet by remember { mutableStateOf(false) }
+        if (showQueueFavArtistsSheet) {
+            com.sudhanshu.musicpaglu.ui.components.FavoriteArtistsSheet(
+                onDismiss = {
+                    showQueueFavArtistsSheet = false
+                    if (com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.artists.value.isNotEmpty()) {
+                        val favId = com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID
+                        controller?.setAutoplayStyle(favId)?.let { answer ->
+                            styleLoading = favId
+                            answer.addListener(
+                                { if (styleLoading == favId) styleLoading = null },
+                                ContextCompat.getMainExecutor(context),
+                            )
+                        }
+                    }
+                },
+            )
+        }
         val autoplayStyles = if (stylesWanted) {
             // Not for a podcast episode, whose AutoPlay has no styles.
             val styles = if (song.isEpisode) ownStyles else ownStyles.ifEmpty { heldStyles }
+            val baseChips = styles.map { AutoplayStyleChip(it.id, it.label) }
+            val chipsWithFavorites = if (!song.isEpisode) {
+                val favChip = AutoplayStyleChip(
+                    id = com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID,
+                    label = com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_LABEL,
+                )
+                if (baseChips.isEmpty()) {
+                    listOf(favChip)
+                } else {
+                    val popularIdx = baseChips.indexOfFirst { it.label.equals("Popular", ignoreCase = true) }
+                    val insertAt = if (popularIdx >= 0) popularIdx + 1 else 1.coerceAtMost(baseChips.size)
+                    baseChips.toMutableList().apply { add(insertAt, favChip) }
+                }
+            } else {
+                baseChips
+            }
             PlayerAutoplayStyles(
                 songId = song.videoId,
-                chips = styles.map { AutoplayStyleChip(it.id, it.label) },
+                chips = chipsWithFavorites,
                 selectedId = shownStyleId(chosenStyle, styles),
                 onSelect = { id ->
-                    controller?.setAutoplayStyle(id)?.let { answer ->
-                        styleLoading = id
-                        answer.addListener(
-                            { if (styleLoading == id) styleLoading = null },
-                            ContextCompat.getMainExecutor(context),
-                        )
+                    if (id == com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID &&
+                        favArtists.isEmpty()
+                    ) {
+                        showQueueFavArtistsSheet = true
+                    } else {
+                        controller?.setAutoplayStyle(id)?.let { answer ->
+                            styleLoading = id
+                            answer.addListener(
+                                { if (styleLoading == id) styleLoading = null },
+                                ContextCompat.getMainExecutor(context),
+                            )
+                        }
                     }
                 },
                 loadingId = styleLoading,
@@ -10850,67 +10893,42 @@ private fun FrostedSortMenu(
     ) {
         run {
             Column(Modifier.padding(vertical = 8.dp)) {
-                // Date added is one row, Spotify-style: the arrow on it shows
-                // the direction — up for newest first, down for oldest — and
-                // tapping flips it, the rotation animating the flip. Up is
-                // also where a fresh activation lands, newest first being the
-                // point of the feature.
-                val dateActive = selected == SongSort.DATE_ADDED_ASC ||
-                    selected == SongSort.DATE_ADDED_DESC
-                val arrowRotation by animateFloatAsState(
-                    targetValue = if (selected == SongSort.DATE_ADDED_ASC) 180f else 0f,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "dateAddedArrow",
+                val options = listOf(
+                    SongSort.DEFAULT to stringResource(R.string.sort_default),
+                    SongSort.TITLE_ASC to "Alphabetical (A to Z)",
+                    SongSort.TITLE_DESC to "Alphabetical (Z to A)",
+                    SongSort.DATE_ADDED_DESC to "Date added (newest first)",
+                    SongSort.DATE_MODIFIED_DESC to "Date modified (newest first)",
+                    SongSort.SIZE_DESC to "File size (largest first)",
+                    SongSort.SIZE_ASC to "File size (smallest first)",
                 )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .groupedRow()
-                        .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button) { onFlipDateDirection() }
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.sort_date_added_toggle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (dateActive) {
-                        Icon(
-                            Icons.Rounded.ArrowUpward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.rotate(arrowRotation),
+                options.forEach { (option, label) ->
+                    val isSelected = option == selected ||
+                        (option == SongSort.DATE_ADDED_DESC && selected == SongSort.DATE_ADDED_ASC) ||
+                        (option == SongSort.DATE_MODIFIED_DESC && selected == SongSort.DATE_MODIFIED_ASC)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .groupedRow()
+                            .heightIn(min = 44.dp)
+                            .clickable(role = Role.Button) { onSelect(option) }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
                         )
-                    }
-                }
-                SongSort.entries
-                    .filter { it != SongSort.DATE_ADDED_ASC && it != SongSort.DATE_ADDED_DESC }
-                    .forEach { option ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .groupedRow()
-                                .heightIn(min = 44.dp)
-                                .clickable(role = Role.Button) { onSelect(option) }
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                option.localizedLabel(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
+                        if (isSelected) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
-                            if (option == selected) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
                         }
                     }
+                }
             }
         }
     }
@@ -11015,6 +11033,10 @@ private fun SongSort.localizedLabel(): String = when (this) {
     SongSort.TITLE_DESC -> stringResource(R.string.sort_title_descending)
     SongSort.DATE_ADDED_ASC -> stringResource(R.string.sort_date_added_oldest)
     SongSort.DATE_ADDED_DESC -> stringResource(R.string.sort_date_added)
+    SongSort.DATE_MODIFIED_ASC -> "Date modified (oldest first)"
+    SongSort.DATE_MODIFIED_DESC -> stringResource(R.string.sort_date_modified_toggle)
+    SongSort.SIZE_DESC -> "File size (largest first)"
+    SongSort.SIZE_ASC -> "File size (smallest first)"
 }
 
 /**

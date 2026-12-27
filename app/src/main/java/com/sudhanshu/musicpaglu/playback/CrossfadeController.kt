@@ -1364,8 +1364,15 @@ class CrossfadeController(
             )
         }
 
+        // v4.1.3 Automix upgrade: mixes only start in the last quarter of a track (>= 75%).
+        val minQuarterStartSec = if (duration > 0L) (duration / 1000.0) * 0.75 else 0.0
+        val effectiveTransitionStart = if (duration > 0L && plan.transitionEnd > minQuarterStartSec + 1.0) {
+            maxOf(plan.transitionStart, minQuarterStartSec)
+        } else {
+            plan.transitionStart
+        }
         lastSmartPlan = plan
-        lastSmartPlanStartMs = (plan.transitionStart * 1000).roundToLong()
+        lastSmartPlanStartMs = (effectiveTransitionStart * 1000).roundToLong()
 
         // The loop mix first: a pair it can do never reaches the blend below.
         val loop = loopPlanFor(
@@ -1438,7 +1445,7 @@ class CrossfadeController(
         }
         AppSettings.smartTransitionWindow.value = if (markable) {
             TransitionWindow(
-                start = (plan.transitionStart * 1000.0 / duration).toFloat().coerceIn(0f, 1f),
+                start = (effectiveTransitionStart * 1000.0 / duration).toFloat().coerceIn(0f, 1f),
                 end = (plan.transitionEnd * 1000.0 / duration).toFloat().coerceIn(0f, 1f),
             )
         } else {
@@ -1447,16 +1454,22 @@ class CrossfadeController(
 
         if (plan.blocked || markerOnly) return
 
-        val fade = plan.fadeMs
+        val fade = if (duration > 0L && effectiveTransitionStart > plan.transitionStart) {
+            ((plan.transitionEnd - effectiveTransitionStart) * 1000.0)
+                .roundToLong()
+                .coerceIn(1_000L, plan.fadeMs.coerceAtLeast(1_000L))
+        } else {
+            plan.fadeMs
+        }
         if (fade <= 0L) return
 
-        val transitionStartMs = (plan.transitionStart * 1000).roundToLong()
+        val transitionStartMs = (effectiveTransitionStart * 1000).roundToLong()
         plannedTransition = currentItem.mediaId to transitionStartMs
         val remaining = transitionStartMs - player.currentPosition
         if (remaining <= MIX_PREFETCH_MS && currentAnalysis.isUsable && nextAnalysis.isUsable) {
             prefetchMixWaves(
                 currentItem, nextItem, duration, nextDuration,
-                plan.transitionStart, plan.transitionEnd, plan.incomingCueTime,
+                effectiveTransitionStart, plan.transitionEnd, plan.incomingCueTime,
                 plan.incomingPlaybackRate / plan.outgoingPlaybackRate.coerceAtLeast(0.01),
             )
         }
@@ -2535,7 +2548,10 @@ class CrossfadeController(
     }
 
     /** Why [current] -> [next] can't be a loop mix right now, or null when it can. */
-    private fun loopRefusalFor(player: ExoPlayer, current: MediaItem, next: MediaItem, state: SmartAnalysis): String? = when {
+    private fun loopRefusalFor(player: ExoPlayer, current: MediaItem, next: MediaItem, state: SmartAnalysis): String? = "loop mix disabled"
+
+    @Suppress("UNUSED")
+    private fun legacyLoopRefusalFor(player: ExoPlayer, current: MediaItem, next: MediaItem, state: SmartAnalysis): String? = when {
         !LoopMixRenderer.available -> "no renderer"
         AppSettings.playbackSpeed.value != 1f -> "playback speed is not 1x"
         player.skipSilenceEnabled -> "skip silence is on"

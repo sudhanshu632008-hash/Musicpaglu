@@ -630,6 +630,22 @@ fun SongActionsSheet(
                 )
             }
             GroupSeparator(palette)
+        } else {
+            ActionRow(
+                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                label = stringResource(R.string.add_to_playlist),
+                accent = palette.accent,
+                onClick = if (inPanel && playlistPage != null) ({ pickingPlaylist = true }) else onAddToPlaylist,
+            )
+            onRemoveFromPlaylist?.let {
+                ActionRow(
+                    icon = Icons.Rounded.PlaylistRemove,
+                    label = stringResource(R.string.remove_from_playlist),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            GroupSeparator(palette)
         }
 
         onRemoveFromHistory?.let {

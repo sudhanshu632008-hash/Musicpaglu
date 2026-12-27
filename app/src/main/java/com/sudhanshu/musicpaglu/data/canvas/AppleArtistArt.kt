@@ -56,7 +56,7 @@ fun AppleArtistArt.keyColors() = ArtworkKeyColors(Color(background), Color(accen
 object AppleArtistArtRepository {
 
     private const val TAG = "AppleArtistArt"
-    private const val CACHE_SIZE = 64
+    private val CACHE_SIZE: Int = if (com.sudhanshu.musicpaglu.BuildConfig.LITE_MODE) 16 else 64
     private const val HERO_WIDTH = 1200
     private const val LOGO_WIDTH = 1000
     private const val USER_AGENT =

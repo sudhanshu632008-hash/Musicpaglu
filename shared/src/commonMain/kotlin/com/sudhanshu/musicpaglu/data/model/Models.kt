@@ -117,9 +117,10 @@ data class Song(
      * that need it — see [com.sudhanshu.musicpaglu.playback.toMediaItem].
      */
     val localPath: String? = null,
-    /** MediaStore timestamps used only to sort device and downloaded libraries. */
+    /** MediaStore timestamps and file size used to sort device, downloaded, and liked libraries. */
     val localDateAddedSeconds: Long? = null,
     val localDateModifiedSeconds: Long? = null,
+    val localFileSizeBytes: Long? = null,
     /**
      * Track number within its album, from the file's own tags (`TRACK` in
      * MediaStore, `CD_TRACK_NUMBER` via retriever). Null when the tags don't

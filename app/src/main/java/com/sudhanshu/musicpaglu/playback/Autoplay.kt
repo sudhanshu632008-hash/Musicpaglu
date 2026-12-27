@@ -141,47 +141,78 @@ suspend fun loadAutoplayTracks(
             ).asQueueEntry(QueueTier.AUTOPLAY)
         })
     }
-    val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+    val isFavoriteArtistsStyle =
+        styleId == com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.AUTOPLAY_STYLE_ID
     // A music video plays on with music videos, as YouTube Music does.
-    val videos = seedSong.isVideo && seed == seedSong.videoId
+    val videos = seedSong.isVideo && !isFavoriteArtistsStyle
+    if (isFavoriteArtistsStyle) {
+        val favArtists = com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.artists.value
+        if (favArtists.isNotEmpty()) {
+            val favPool = mutableListOf<Song>()
+            for (artist in favArtists.shuffled().take(4)) {
+                val hits = YtMusicRepository.search("${artist.name} songs", SearchFilter.SONGS)
+                    .getOrNull()
+                    .orEmpty()
+                    .filterIsInstance<SearchResult.Track>()
+                    .map { it.song }
+                val strictlyMatched = hits.filter {
+                    com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.matchesSong(it)
+                }
+                favPool.addAll(strictlyMatched.ifEmpty { hits }.take(8))
+            }
+            val onlyFavorites = QueueBuilder.extend(existing, favPool.shuffled(), limit, preferVideos = false)
+            if (onlyFavorites.isNotEmpty()) {
+                return Result.success(onlyFavorites.map {
+                    it.copy(
+                        radioName = seedSong.radioName,
+                        playbackSource = seedSong.playbackSource,
+                        playbackSourceType = seedSong.playbackSourceType,
+                        playbackSourceId = seedSong.playbackSourceId,
+                    ).asQueueEntry(QueueTier.AUTOPLAY)
+                })
+            }
+        }
+    }
+    val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+    val resolvedVideos = seedSong.isVideo && seed == seedSong.videoId
     // A selected style is one of YouTube Music's own selections for the
     // seed. The seed's radio names the styles it offers, so it is read first.
-    val station = if (styleId != null) {
-        YtMusicRepository.radioStation(seed, preferVideo = videos).getOrElse { return Result.failure(it) }
+    val station = if (styleId != null && !isFavoriteArtistsStyle) {
+        YtMusicRepository.radioStation(seed, preferVideo = resolvedVideos).getOrElse { return Result.failure(it) }
             .also { AutoplayStyles.remember(seedSong.videoId, it.styles) }
     } else {
         null
     }
     val style = station?.let { styleToLoad(styleId, it.styles) }
     val inStyle = if (style != null) {
-        val related = YtMusicRepository.radioInStyle(seed, style, preferVideo = videos)
+        val related = YtMusicRepository.radioInStyle(seed, style, preferVideo = resolvedVideos)
             .getOrElse { return Result.failure(it) }
-        QueueBuilder.extend(existing, related, limit, preferVideos = videos)
+        QueueBuilder.extend(existing, related, limit, preferVideos = resolvedVideos)
     } else {
         emptyList()
     }
-    val extra = inStyle.ifEmpty {
+    val finalTracks = inStyle.ifEmpty {
         // Spotify's station for the song when the listener chose its algorithm,
         // and YouTube Music's radio whenever that has nothing new to add. A music
         // video stays with YouTube: Spotify has no videos to play on with. So
         // does a selected style: it is YouTube Music's.
-        val fromSpotify = if (style == null && !videos && SpotifyRecommendations.active()) {
+        val fromSpotify = if (style == null && !resolvedVideos && SpotifyRecommendations.active()) {
             QueueBuilder.extend(existing, SpotifyRecommendations.songsFor(seedSong.title, seedSong.artist), limit)
         } else {
             emptyList()
         }
         fromSpotify.ifEmpty {
             val related = station?.songs
-                ?: YtMusicRepository.radioStation(seed, preferVideo = videos)
+                ?: YtMusicRepository.radioStation(seed, preferVideo = resolvedVideos)
                     .getOrElse { return Result.failure(it) }
                     .also { AutoplayStyles.remember(seedSong.videoId, it.styles) }
                     .songs
-            QueueBuilder.extend(existing, related, limit, preferVideos = videos)
+            QueueBuilder.extend(existing, related, limit, preferVideos = resolvedVideos)
         }
     }
-    if (extra.isEmpty()) return Result.success(emptyList())
+    if (finalTracks.isEmpty()) return Result.success(emptyList())
 
-    return Result.success(extra.map {
+    return Result.success(finalTracks.map {
         it.copy(
             radioName = seedSong.radioName,
             playbackSource = seedSong.playbackSource,

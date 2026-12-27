@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.sudhanshu.musicpaglu.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
@@ -18,9 +19,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Call
 import okhttp3.Protocol
 import okhttp3.Request
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /**
  * BitChord ships as a sideloaded APK off GitHub Releases rather than through
@@ -86,6 +91,8 @@ object AppUpdateChecker {
     private val downloadClient by lazy {
         Http.client.newBuilder()
             .protocols(listOf(Protocol.HTTP_1_1))
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
     }
@@ -104,9 +111,12 @@ object AppUpdateChecker {
     private val _download = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val download = _download.asStateFlow()
 
-    /** Set from the UI thread when the user cancels; polled between network reads. */
+    /** Set from the UI thread when the user cancels; polled between network reads and aborts the active socket. */
     @Volatile
     private var downloadCancelled = false
+
+    @Volatile
+    private var activeCall: Call? = null
 
     /** What asking for the latest release came back with. */
     enum class CheckResult { UPDATE, UP_TO_DATE, NO_RELEASES, FAILED }
@@ -189,43 +199,86 @@ object AppUpdateChecker {
 
         runCatching {
             val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
-            // Drop anything left over from an earlier attempt.
+            val target = File(dir, "musicpaglu-${info.version}.apk")
+            // Reuse an already-downloaded, valid APK for this exact version immediately.
+            if (target.exists() && target.length() >= 1_000_000L && hasZipMagic(target) && isValidApk(context, target)) {
+                _download.value = DownloadState.Ready(target)
+                return@withContext
+            }
+            // Drop stale files from earlier versions or failed attempts.
             dir.listFiles()?.forEach { it.delete() }
             val temp = File(dir, "musicpaglu-${info.version}.apk.tmp")
-            val target = File(dir, "musicpaglu-${info.version}.apk")
 
-            val request = Request.Builder()
-                .url(url)
-                .header("Accept", "application/octet-stream")
-                .build()
-            var expectedLength: Long? = null
-            var downloadedBytes = 0L
-            downloadClient.newCall(request).execute().use { response ->
-                check(response.isSuccessful) { "Download failed: HTTP ${response.code}" }
-                val body = response.body ?: error("Empty download body")
-                expectedLength = body.contentLength().takeIf { it > 0 }
+            suspend fun streamOnce(): Pair<Long?, Long> {
+                val request = Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/octet-stream")
+                    .build()
+                var expectedLength: Long? = null
+                var downloadedBytes = 0L
+                val call = downloadClient.newCall(request)
+                activeCall = call
+                try {
+                    call.execute().use { response ->
+                        check(response.isSuccessful) { "Download failed: HTTP ${response.code}" }
+                        val body = response.body ?: error("Empty download body")
+                        expectedLength = body.contentLength().takeIf { it > 0 }
+                        var lastEmitMs = 0L
+                        var lastEmitPct = -1
 
-                body.byteStream().use { input ->
-                    temp.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            if (downloadCancelled) {
-                                temp.delete()
-                                _download.value = DownloadState.Idle
-                                return@withContext
-                            }
-                            val read = input.read(buffer)
-                            if (read == -1) break
-                            output.write(buffer, 0, read)
-                            downloadedBytes += read
-                            expectedLength?.let { total ->
-                                _download.value =
-                                    DownloadState.Downloading((downloadedBytes.toFloat() / total).coerceIn(0f, 1f))
+                        body.byteStream().use { input ->
+                            BufferedOutputStream(temp.outputStream(), 256 * 1024).use { output ->
+                                val buffer = ByteArray(256 * 1024)
+                                while (true) {
+                                    if (downloadCancelled) {
+                                        temp.delete()
+                                        _download.value = DownloadState.Idle
+                                        return expectedLength to -1L
+                                    }
+                                    val read = input.read(buffer)
+                                    if (read == -1) break
+                                    output.write(buffer, 0, read)
+                                    downloadedBytes += read
+                                    expectedLength?.let { total ->
+                                        val frac = (downloadedBytes.toFloat() / total).coerceIn(0f, 1f)
+                                        val pct = (frac * 100f).toInt()
+                                        val now = System.currentTimeMillis()
+                                        if (pct != lastEmitPct && (now - lastEmitMs >= 80L || pct >= 100)) {
+                                            lastEmitPct = pct
+                                            lastEmitMs = now
+                                            _download.value = DownloadState.Downloading(frac)
+                                        }
+                                    }
+                                }
+                                output.flush()
                             }
                         }
-                        output.flush()
                     }
+                } finally {
+                    if (activeCall === call) activeCall = null
                 }
+                return expectedLength to downloadedBytes
+            }
+
+            val (expectedLength, downloadedBytes) = try {
+                streamOnce()
+            } catch (io: IOException) {
+                if (downloadCancelled) {
+                    temp.delete()
+                    _download.value = DownloadState.Idle
+                    return@withContext
+                }
+                // Auto-retry once over IPv4-first DNS on dual-stack mobile network hiccups.
+                temp.delete()
+                Http.enableIpv4Fallback()
+                _download.value = DownloadState.Downloading(0f)
+                streamOnce()
+            }
+
+            if (downloadCancelled || downloadedBytes < 0L) {
+                temp.delete()
+                _download.value = DownloadState.Idle
+                return@withContext
             }
             if (expectedLength != null && downloadedBytes != expectedLength) {
                 temp.delete()
@@ -235,16 +288,7 @@ object AppUpdateChecker {
                 temp.delete()
                 error("Downloaded file is not a valid APK package")
             }
-            val archiveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.packageManager.getPackageArchiveInfo(
-                    temp.absolutePath,
-                    PackageManager.PackageInfoFlags.of(0L),
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                context.packageManager.getPackageArchiveInfo(temp.absolutePath, 0)
-            }
-            if (archiveInfo == null) {
+            if (!isValidApk(context, temp)) {
                 temp.delete()
                 error("Downloaded APK could not be parsed by Android")
             }
@@ -260,9 +304,23 @@ object AppUpdateChecker {
         }
     }
 
-    /** Stops an in-flight download; the next read loop sees this and bails. */
+    private fun isValidApk(context: Context, file: File): Boolean {
+        val archiveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageArchiveInfo(
+                file.absolutePath,
+                PackageManager.PackageInfoFlags.of(0L),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+        }
+        return archiveInfo != null
+    }
+
+    /** Stops an in-flight download immediately by cancelling the active socket. */
     fun cancelDownload() {
         downloadCancelled = true
+        runCatching { activeCall?.cancel() }
     }
 
     /** Back to square one after a failure, so the dialog offers Download again. */
@@ -277,68 +335,192 @@ object AppUpdateChecker {
      * without it the installer intent silently does nothing on most ROMs, so
      * the user is sent to that one switch first and taps Install again after.
      */
+    const val ACTION_UPDATE_INSTALL_STATUS = "com.sudhanshu.musicpaglu.UPDATE_INSTALL_STATUS"
+
+    /** Handles callbacks from PackageInstaller.Session so the system install dialog always appears. */
+    @Suppress("DEPRECATION")
+    fun handleInstallIntent(context: Context, intent: Intent?) {
+        if (intent?.action != ACTION_UPDATE_INSTALL_STATUS) return
+        val status = intent.getIntExtra(
+            android.content.pm.PackageInstaller.EXTRA_STATUS,
+            android.content.pm.PackageInstaller.STATUS_FAILURE,
+        )
+        when (status) {
+            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                } else {
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                }
+                if (confirm != null) {
+                    val activity = context.findActivity()
+                    val launchContext = activity ?: context
+                    val launchIntent = if (activity != null) confirm else confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching {
+                        launchContext.startActivity(launchIntent)
+                    }.onFailure {
+                        _download.value = DownloadState.Failed(
+                            "Could not open installer. Please install from browser.",
+                        )
+                    }
+                }
+            }
+            android.content.pm.PackageInstaller.STATUS_SUCCESS -> {
+                _download.value = DownloadState.Idle
+            }
+            android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                // User cancelled — keep Install Now ready without showing an error.
+            }
+            else -> {
+                val msg = intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE)
+                _download.value = DownloadState.Failed(
+                    msg?.takeIf { it.isNotBlank() } ?: "Install failed. Try opening in browser.",
+                )
+            }
+        }
+    }
+
+    private tailrec fun Context.findActivity(): android.app.Activity? = when (this) {
+        is android.app.Activity -> this
+        is android.content.ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
+
+    @Suppress("DEPRECATION")
     fun installApk(context: Context, file: File) {
+        val activity = context.findActivity()
+        val launchContext: Context = activity ?: context
+        val taskFlag = if (activity != null) 0 else Intent.FLAG_ACTIVITY_NEW_TASK
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
-            context.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                    .setData(Uri.parse("package:${context.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            val openedSettings = runCatching {
+                launchContext.startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        .setData(Uri.parse("package:${context.packageName}"))
+                        .addFlags(taskFlag),
+                )
+                true
+            }.getOrDefault(false)
+            if (!openedSettings) {
+                runCatching {
+                    launchContext.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(Uri.parse("package:${context.packageName}"))
+                            .addFlags(taskFlag),
+                    )
+                }
+            }
             return
         }
-        if (!file.exists() || file.length() < 1_000_000L) {
+        if (!file.exists() || file.length() < 1_000_000L || !hasZipMagic(file)) {
             _download.value = DownloadState.Failed("Update file missing or incomplete. Please download again.")
             return
         }
-        val apkUrl = _available.value?.apkUrl
-        val installedViaSession = runCatching {
-            val installer = context.packageManager.packageInstaller
-            val params = android.content.pm.PackageInstaller.SessionParams(
-                android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL,
-            ).apply {
-                setAppPackageName(context.packageName)
-                if (!apkUrl.isNullOrBlank()) {
-                    setOriginatingUri(Uri.parse(apkUrl))
-                }
-                setReferrerUri(Uri.parse("https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"))
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-                }
-            }
-            val sessionId = installer.createSession(params)
-            installer.openSession(sessionId).use { session ->
-                session.openWrite("musicpaglu_update.apk", 0, file.length()).use { out ->
-                    file.inputStream().use { ins -> ins.copyTo(out, bufferSize = 64 * 1024) }
-                    session.fsync(out)
-                }
-                val intent = Intent(context, Class.forName("com.sudhanshu.musicpaglu.MainActivity")).apply {
-                    action = "com.sudhanshu.musicpaglu.UPDATE_INSTALL_STATUS"
-                }
-                val pendingIntent = android.app.PendingIntent.getActivity(
-                    context,
-                    sessionId,
-                    intent,
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) android.app.PendingIntent.FLAG_MUTABLE else 0,
-                )
-                session.commit(pendingIntent.intentSender)
-            }
-            true
-        }.getOrDefault(false)
 
-        if (!installedViaSession) {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
+        val uri = runCatching {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }.getOrNull()
+
+        if (uri != null) {
+            val pm = context.packageManager
+
+            // 1. Primary path: ACTION_VIEW with explicit URI grants to every resolved installer
+            //    (handles Vivo OriginOS, MIUI/HyperOS, ColorOS, Samsung & Pixel proxy installers).
+            //    Never gated on queryIntentActivities being non-empty in case a ROM restricts queries.
+            val viewIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 clipData = ClipData.newRawUri("", uri)
-                addFlags(
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        Intent.FLAG_ACTIVITY_NEW_TASK,
-                )
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or taskFlag)
             }
-            context.startActivity(intent)
+            val viewHandlers = runCatching {
+                pm.queryIntentActivities(viewIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            }.getOrDefault(emptyList())
+            for (ri in viewHandlers) {
+                runCatching {
+                    context.grantUriPermission(
+                        ri.activityInfo.packageName,
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+            }
+            val launchedView = runCatching {
+                launchContext.startActivity(viewIntent)
+                true
+            }.getOrDefault(false)
+            if (launchedView) return
+
+            // 2. Secondary path: ACTION_INSTALL_PACKAGE for OEMs that don't bind ACTION_VIEW.
+            val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                data = uri
+                clipData = ClipData.newRawUri("", uri)
+                putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+                putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, context.packageName)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or taskFlag)
+            }
+            val installHandlers = runCatching {
+                pm.queryIntentActivities(installIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            }.getOrDefault(emptyList())
+            for (ri in installHandlers) {
+                runCatching {
+                    context.grantUriPermission(
+                        ri.activityInfo.packageName,
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+            }
+            val launchedInstall = runCatching {
+                launchContext.startActivity(installIntent)
+                true
+            }.getOrDefault(false)
+            if (launchedInstall) return
+        }
+
+        // 3. Tertiary fallback: PackageInstaller session streamed on IO dispatcher (never blocks UI).
+        val appContext = context.applicationContext
+        val apkUrl = _available.value?.apkUrl
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            val installedViaSession = runCatching {
+                val installer = appContext.packageManager.packageInstaller
+                val params = android.content.pm.PackageInstaller.SessionParams(
+                    android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+                ).apply {
+                    setAppPackageName(appContext.packageName)
+                    if (!apkUrl.isNullOrBlank()) {
+                        setOriginatingUri(Uri.parse(apkUrl))
+                    }
+                    setReferrerUri(Uri.parse("https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"))
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+                    }
+                }
+                val sessionId = installer.createSession(params)
+                installer.openSession(sessionId).use { session ->
+                    session.openWrite("musicpaglu_update.apk", 0, file.length()).use { out ->
+                        file.inputStream().use { ins -> ins.copyTo(out, bufferSize = 128 * 1024) }
+                        session.fsync(out)
+                    }
+                    val intent = Intent(appContext, Class.forName("com.sudhanshu.musicpaglu.MainActivity")).apply {
+                        action = ACTION_UPDATE_INSTALL_STATUS
+                    }
+                    val pendingIntent = android.app.PendingIntent.getActivity(
+                        appContext,
+                        sessionId,
+                        intent,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) android.app.PendingIntent.FLAG_MUTABLE else 0,
+                    )
+                    session.commit(pendingIntent.intentSender)
+                }
+                true
+            }.getOrDefault(false)
+
+            if (!installedViaSession) {
+                _download.value = DownloadState.Failed("Could not open installer. Please install from browser.")
+            }
         }
     }
 

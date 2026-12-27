@@ -254,12 +254,19 @@ fun LibraryHomeScreen(
                 }
             }
             item(key = "music_paglu_liked_card") {
+                val context = LocalContext.current
+                LaunchedEffect(Unit) { com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.ensureLoaded(context) }
                 val offlinePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
                 val likedCount = offlinePlaylists.firstOrNull { it.isLiked }?.songs?.size ?: 0
-                val press = rememberGlassPressState()
+                val favArtists by com.sudhanshu.musicpaglu.data.FavoriteArtistsStore.artists.collectAsStateWithLifecycle()
+                var showFavArtistsSheet by remember { mutableStateOf(false) }
+
+                val likedPress = rememberGlassPressState()
+                val favPress = rememberGlassPressState()
                 val isLight = MaterialTheme.colorScheme.surface.red * 0.299f + MaterialTheme.colorScheme.surface.green * 0.587f + MaterialTheme.colorScheme.surface.blue * 0.114f > 0.5f
                 val glow = glassGlowColor(lightPage = isLight)
-                val likedShape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                val cardShape = RoundedCornerShape(18.dp)
+                val iconShape = RoundedCornerShape(11.dp)
                 val likedBrowseItem = remember(likedCount) {
                     ShelfItem(
                         title = "Liked Songs",
@@ -271,106 +278,215 @@ fun LibraryHomeScreen(
                 }
                 val nb = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
                 val nbP = if (nb) com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette() else null
+
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-                        .then(
-                            if (nbP != null) {
-                                Modifier.neoBrutalist3DInteractive(
-                                    fill = nbP.accentCoral,
-                                    borderColor = nbP.border,
-                                    shadowColor = nbP.shadow,
-                                    shape = likedShape,
-                                    borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
-                                    shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
-                                )
-                            } else {
-                                Modifier
-                                    .then(press.gestureModifier)
-                                    .graphicsLayer { press.applyTo(this) }
-                                    .clip(likedShape)
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color(0xFFE91E63).copy(alpha = 0.24f),
-                                                Color(0xFF7C4DFF).copy(alpha = 0.20f),
-                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                            ),
-                                        ),
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color(0xFFFF6090).copy(alpha = 0.55f),
-                                                Color(0xFFB388FF).copy(alpha = 0.35f),
-                                            ),
-                                        ),
-                                        shape = likedShape,
-                                    )
-                                    .then(press.glowModifier(glow))
-                            },
-                        )
-                        .clickable { onLinkClick(likedBrowseItem) }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
                 ) {
-                    val heartShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    // Left: Compact Liked Songs card
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .size(46.dp)
-                            .clip(heartShape)
+                            .weight(1f)
+                            .fillMaxHeight()
                             .then(
                                 if (nbP != null) {
-                                    Modifier
-                                        .background(nbP.surface, heartShape)
-                                        .border(2.dp, nbP.border, heartShape)
-                                } else {
-                                    Modifier.background(
-                                        Brush.linearGradient(
-                                            colors = listOf(Color(0xFFFF2A7F), Color(0xFF7B2FF7)),
-                                        ),
+                                    Modifier.neoBrutalist3DInteractive(
+                                        fill = nbP.accentCoral,
+                                        borderColor = nbP.border,
+                                        shadowColor = nbP.shadow,
+                                        shape = cardShape,
+                                        borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                        shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
                                     )
+                                } else {
+                                    Modifier
+                                        .then(likedPress.gestureModifier)
+                                        .graphicsLayer { likedPress.applyTo(this) }
+                                        .clip(cardShape)
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    Color(0xFFE91E63).copy(alpha = 0.24f),
+                                                    Color(0xFF7C4DFF).copy(alpha = 0.18f),
+                                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                                                ),
+                                            ),
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            brush = Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    Color(0xFFFF6090).copy(alpha = 0.55f),
+                                                    Color(0xFFB388FF).copy(alpha = 0.35f),
+                                                ),
+                                            ),
+                                            shape = cardShape,
+                                        )
+                                        .then(likedPress.glowModifier(glow))
                                 },
-                            ),
+                            )
+                            .clickable { onLinkClick(likedBrowseItem) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Favorite,
-                            contentDescription = "Liked Songs",
-                            tint = if (nbP != null) nbP.accentCoral else Color.White,
-                            modifier = Modifier.size(25.dp),
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(iconShape)
+                                .then(
+                                    if (nbP != null) {
+                                        Modifier
+                                            .background(nbP.surface, iconShape)
+                                            .border(2.dp, nbP.border, iconShape)
+                                    } else {
+                                        Modifier.background(
+                                            Brush.linearGradient(
+                                                colors = listOf(Color(0xFFFF2A7F), Color(0xFF7B2FF7)),
+                                            ),
+                                        )
+                                    },
+                                ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = "Liked Songs",
+                                tint = if (nbP != null) nbP.accentCoral else Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Liked Songs",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontWeight = if (nbP != null) FontWeight.Black else FontWeight.SemiBold,
+                                ),
+                                color = nbP?.onAccentCoral ?: MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = if (likedCount == 0) "0 songs"
+                                    else if (likedCount == 1) "1 song"
+                                    else "$likedCount songs",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (nbP != null) FontWeight.SemiBold else FontWeight.Normal,
+                                ),
+                                color = nbP?.onAccentCoral?.copy(alpha = 0.82f) ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Liked Songs",
-                            style = if (nbP != null) {
-                                MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
-                            } else {
-                                MaterialTheme.typography.titleMedium
-                            },
-                            color = nbP?.onAccentCoral ?: MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                        )
-                        Text(
-                            text = if (likedCount == 0) "Tap ♥ on any song to save here"
-                                else if (likedCount == 1) "1 liked song"
-                                else "$likedCount liked songs",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontWeight = if (nbP != null) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
-                            ),
-                            color = nbP?.onAccentCoral?.copy(alpha = 0.82f) ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
+
+                    // Right: Favorite Artists card
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .then(
+                                if (nbP != null) {
+                                    Modifier.neoBrutalist3DInteractive(
+                                        fill = nbP.surface,
+                                        borderColor = nbP.border,
+                                        shadowColor = nbP.shadow,
+                                        shape = cardShape,
+                                        borderWidth = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.BorderStandard,
+                                        shadowOffset = com.sudhanshu.musicpaglu.ui.theme.NeoBrutalistTokens.ShadowStandard,
+                                    )
+                                } else {
+                                    Modifier
+                                        .then(favPress.gestureModifier)
+                                        .graphicsLayer { favPress.applyTo(this) }
+                                        .clip(cardShape)
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
+                                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                                                ),
+                                            ),
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            brush = Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.50f),
+                                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
+                                                ),
+                                            ),
+                                            shape = cardShape,
+                                        )
+                                        .then(favPress.glowModifier(glow))
+                                },
+                            )
+                            .clickable { showFavArtistsSheet = true }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(iconShape)
+                                .then(
+                                    if (nbP != null) {
+                                        Modifier
+                                            .background(nbP.accentCoral.copy(alpha = 0.18f), iconShape)
+                                            .border(2.dp, nbP.border, iconShape)
+                                    } else {
+                                        Modifier.background(
+                                            Brush.linearGradient(
+                                                colors = listOf(
+                                                    MaterialTheme.colorScheme.primary,
+                                                    MaterialTheme.colorScheme.tertiary,
+                                                ),
+                                            ),
+                                        )
+                                    },
+                                ),
+                        ) {
+                            com.sudhanshu.musicpaglu.ui.components.ArtistHeartIcon(
+                                filled = true,
+                                tint = if (nbP != null) nbP.ink else MaterialTheme.colorScheme.onPrimary,
+                                innerTint = if (nbP != null) nbP.accentCoral else MaterialTheme.colorScheme.primary,
+                                size = 21.dp,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Fav Artists",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontWeight = if (nbP != null) FontWeight.Black else FontWeight.SemiBold,
+                                ),
+                                color = nbP?.ink ?: MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = if (favArtists.isEmpty()) "Tap to select"
+                                    else if (favArtists.size == 1) "1 selected"
+                                    else "${favArtists.size} selected",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (nbP != null) FontWeight.SemiBold else FontWeight.Normal,
+                                ),
+                                color = nbP?.inkMuted ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = nbP?.onAccentCoral ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp),
+                }
+
+                if (showFavArtistsSheet) {
+                    com.sudhanshu.musicpaglu.ui.components.FavoriteArtistsSheet(
+                        onDismiss = { showFavArtistsSheet = false },
                     )
                 }
             }

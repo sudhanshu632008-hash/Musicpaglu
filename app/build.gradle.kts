@@ -79,8 +79,8 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = 412
-        versionName = "4.1.2"
+        versionCode = 413
+        versionName = "4.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -267,6 +267,25 @@ android {
             // so a test of that layer fails on the logging rather than on the
             // logic it was written to check.
             isReturnDefaultValues = true
+        }
+    }
+}
+
+// Lite-only storage & RAM footprint reduction: strip ONNX Runtime native lib,
+// ONNX model weights, and unused BouncyCastle Picnic tables exclusively from
+// prodLite variants. Universal (prod) and Vivo Origin remain untouched.
+androidComponents {
+    onVariants(selector().withFlavor("env" to "prodLite")) { variant ->
+        variant.packaging.jniLibs.excludes.add("**/libonnxruntime.so")
+        variant.packaging.resources.excludes.add("org/bouncycastle/pqc/legacy/picnic/**")
+    }
+}
+tasks.withType<com.android.build.gradle.tasks.MergeSourceSetFolders>().configureEach {
+    if (name.contains("ProdLite", ignoreCase = true) && name.endsWith("Assets")) {
+        doLast {
+            outputDir.get().asFile.walkTopDown()
+                .filter { it.isFile && it.extension.equals("onnx", ignoreCase = true) }
+                .forEach { it.delete() }
         }
     }
 }

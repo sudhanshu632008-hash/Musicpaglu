@@ -6979,7 +6979,7 @@ private const val EXPLORE_ART_PUBLISH_MS = 300L
 /** How long saved Explore pictures are kept without reading their pages again. */
 private const val EXPLORE_ART_FRESH_MS = 24 * 60 * 60_000L
 
-private const val DETAIL_CACHE_SIZE = 40
+private val DETAIL_CACHE_SIZE: Int = if (com.sudhanshu.musicpaglu.BuildConfig.LITE_MODE) 12 else 40
 
 /** How long a Library artist's page waits on the artist being found by name, as the listeners badge does. */
 private const val ARTIST_LOOKUP_TIMEOUT_MS = 10_000L

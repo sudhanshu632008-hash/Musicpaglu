@@ -1,6 +1,7 @@
 package com.sudhanshu.musicpaglu.playback
 
 import android.content.Context
+import com.sudhanshu.musicpaglu.BuildConfig
 import android.media.MediaDataSource
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -83,7 +84,7 @@ object AudioCache {
      * unlimited — from Settings. Least-recently-used entries are dropped past it, so it's a
      * ceiling rather than something the listener has to manage day to day.
      */
-    private val evictor = DynamicLruCacheEvictor(AppSettings.DEFAULT_CACHE_LIMIT_BYTES)
+    private val evictor = DynamicLruCacheEvictor(AppSettings.EFFECTIVE_DEFAULT_CACHE_LIMIT_BYTES)
 
     /**
      * How much of the next track to fetch. About 50 seconds at 160kbps — long
@@ -1381,9 +1382,15 @@ object AudioCache {
                 val cacheBytes = (!substitutable || warmed != null) && !pinnedToYouTube
                 if (cacheBytes) {
                     launch(TrackLog.about(next)) {
-                        delay(PREFETCH_DELAY_MS)
-                        fetch(next, 0, PRELOAD_BYTES)
-                        fetchWhole(next)
+                        val smartBuf = AppSettings.smartTrackBuffering.value &&
+                            !com.sudhanshu.musicpaglu.data.settings.ThermalGuard.isWarmOrHot
+                        delay(if (smartBuf) 2_000L else PREFETCH_DELAY_MS)
+                        if (BuildConfig.LITE_MODE) {
+                            fetch(next, 0, PRELOAD_BYTES / 2)
+                        } else {
+                            fetch(next, 0, if (smartBuf) PRELOAD_BYTES * 2 else PRELOAD_BYTES)
+                            fetchWhole(next)
+                        }
                     }
                 }
                 launch {
@@ -1448,7 +1455,16 @@ object AudioCache {
                     ?: return@launch
                 if (StreamChoice.of(id) == null) StreamChoice.remember(id, stream, substituted = addon != null)
             }
-            fetch(id, 0, PRELOAD_BYTES)
+            val smartBuf = AppSettings.smartTrackBuffering.value &&
+                !com.sudhanshu.musicpaglu.data.settings.ThermalGuard.isWarmOrHot
+            if (BuildConfig.LITE_MODE) {
+                fetch(id, 0, PRELOAD_BYTES / 2)
+            } else {
+                fetch(id, 0, if (smartBuf) PRELOAD_BYTES * 2 else PRELOAD_BYTES)
+                if (smartBuf) {
+                    cacheWholeOnce(id)
+                }
+            }
         }
     }
 

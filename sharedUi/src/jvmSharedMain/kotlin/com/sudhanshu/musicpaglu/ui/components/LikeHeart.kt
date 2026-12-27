@@ -250,7 +250,7 @@ fun MochyLikeHeartOverlay(modifier: Modifier = Modifier) {
 
     if (!active) return
 
-    val heartPainter = rememberVectorPainter(Icons.Rounded.Favorite)
+    val heartPath = remember { Path() }
     val sparkPath = remember { Path() }
 
     Canvas(
@@ -387,19 +387,15 @@ fun MochyLikeHeartOverlay(modifier: Modifier = Modifier) {
             if (alpha <= 0.01f) continue
 
             val sizePx = particle.sizeDp.dp.toPx() * (0.65f + 0.45f * fadeIn) * (1f - 0.18f * segment(lp, 0.7f, 1f))
-            val half = sizePx * 0.5f
+            buildCenteredHeartPath(sizePx, heartPath)
             withTransform({
                 translate(pos.x, pos.y)
                 rotate(particle.tiltDeg * eased, pivot = Offset.Zero)
-                translate(-half, -half)
             }) {
-                with(heartPainter) {
-                    draw(
-                        size = Size(sizePx, sizePx),
-                        alpha = alpha,
-                        colorFilter = ColorFilter.tint(particle.color),
-                    )
-                }
+                drawPath(
+                    path = heartPath,
+                    color = particle.color.copy(alpha = alpha),
+                )
             }
         }
 
@@ -430,51 +426,54 @@ fun MochyLikeHeartOverlay(modifier: Modifier = Modifier) {
             }
         }
 
-        // Draw the hero Mochy big rounded heart on top using exact Icons.Rounded.Favorite vector geometry.
+        // Draw the hero Mochy big rounded heart on top using pure GPU vector Path (zero bitmap-cache corruption).
         if (heroAlpha > 0.01f) {
-            val half = finalHeartPx * 0.5f
+            buildCenteredHeartPath(finalHeartPx, heartPath)
             withTransform({
-                translate(basePos.x - half, basePos.y - half)
+                translate(basePos.x, basePos.y)
             }) {
-                with(heartPainter) {
-                    draw(
-                        size = Size(finalHeartPx, finalHeartPx),
-                        alpha = heroAlpha,
-                        colorFilter = ColorFilter.tint(heroColor),
-                    )
-                }
+                drawPath(
+                    path = heartPath,
+                    color = heroColor.copy(alpha = heroAlpha),
+                )
             }
         }
     }
 }
 
-internal fun DrawScope.drawLikeBurst(p: Float, base: Color, bright: Color) {
+internal fun DrawScope.drawLikeBurst(p: Float, base: Color, bright: Color, reusablePath: Path? = null) {
     if (p >= 1f) return
     val t = segment(p, 0.05f, 0.55f)
     if (t > 0f && t < 1f) {
         val grow = FastOutSlowInEasing.transform(t)
-        val alpha = if (t < 0.45f) 1f else 1f - (t - 0.45f) / 0.55f
+        val alpha = (if (t < 0.35f) t / 0.35f else 1f - (t - 0.35f) / 0.65f).coerceIn(0f, 1f)
         val half = size.minDimension / 2f
-        val outer = half * (0.85f + 0.85f * grow)
-        val length = half * 0.36f * (1f - grow * 0.55f)
-        val stroke = size.minDimension * 0.085f
-        val color = lerp(base, bright, alpha * 0.5f).copy(alpha = alpha.coerceIn(0f, 1f))
-        for (i in 0 until 8) {
-            val angle = (i * 45f + 22.5f) * (PI / 180f).toFloat()
-            val reach = if (i % 2 == 0) outer else outer * 0.86f
-            val dir = Offset(cos(angle), sin(angle))
-            drawLine(
-                color = color,
-                start = center + dir * (reach - length),
-                end = center + dir * reach,
-                strokeWidth = stroke,
-                cap = StrokeCap.Round,
+        val ringR = half * (0.55f + 0.85f * grow)
+        val ringColor = lerp(base, bright, 0.55f).copy(alpha = alpha * 0.45f)
+        drawCircle(
+            color = ringColor,
+            radius = ringR,
+            center = center,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = (size.minDimension * 0.075f) * (1f - grow * 0.65f),
+            ),
+        )
+        // Soft glowing micro-dots instead of harsh radial lines.
+        val dotColor = lerp(base, bright, 0.7f).copy(alpha = alpha * 0.85f)
+        for (i in 0 until 6) {
+            val angle = (i * 60f + 15f) * (PI / 180f).toFloat()
+            val reach = half * (0.72f + 0.72f * grow) * (if (i % 2 == 0) 1f else 0.84f)
+            val dotR = size.minDimension * (if (i % 2 == 0) 0.065f else 0.048f) * (1f - grow * 0.45f)
+            drawCircle(
+                color = dotColor,
+                radius = dotR.coerceAtLeast(0.5f),
+                center = center + Offset(cos(angle) * reach, sin(angle) * reach),
             )
         }
     }
 
     val baseRadius = size.minDimension * 0.58f
-    val heartPath = Path()
+    val heartPath = reusablePath ?: Path()
     for (spec in FLOATING_HEARTS) {
         val localP = segment(p, spec.startAt, 1f)
         if (localP <= 0f || localP >= 1f) continue
@@ -520,10 +519,11 @@ fun LikeHeart(
     flash: Color = LikeRed,
     flashBright: Color = LikeRedBright,
 ) {
+    val burstPath = remember { Path() }
     Box(
         modifier = modifier
             .size(size)
-            .drawBehind { drawLikeBurst(animation.progress.value, flash, flashBright) },
+            .drawBehind { drawLikeBurst(animation.progress.value, flash, flashBright, burstPath) },
         contentAlignment = Alignment.Center,
     ) {
         val p = animation.progress.value

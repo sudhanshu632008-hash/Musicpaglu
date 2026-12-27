@@ -1,5 +1,6 @@
 package com.sudhanshu.musicpaglu.playback
 
+import com.sudhanshu.musicpaglu.BuildConfig
 import android.app.PendingIntent
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -1429,6 +1430,13 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.LITE_MODE) {
+            runCatching {
+                java.io.File(filesDir, com.sudhanshu.musicpaglu.playback.smart.BeatTracker.MODEL_ASSET).delete()
+                java.io.File(filesDir, com.sudhanshu.musicpaglu.playback.smart.BeatTracker.RETIRED_MODEL_ASSET).delete()
+                java.io.File(filesDir, com.sudhanshu.musicpaglu.playback.smart.VocalTracker.MODEL_ASSET).delete()
+            }
+        }
 
         // The widgets know the app is open from this (see MediaWidgetSnapshot.serviceRunning).
         MediaWidgetSnapshot.markService(this, true)
@@ -6551,7 +6559,7 @@ class PlaybackService : MediaLibraryService() {
                     /* bufferForPlaybackMs = */ START_PLAYBACK_MS,
                     /* bufferForPlaybackAfterRebufferMs = */ START_PLAYBACK_MS,
                 )
-                .setTargetBufferBytes(AUDITION_BUFFER_BYTES)
+                .setTargetBufferBytes(if (BuildConfig.LITE_MODE) LITE_AUDITION_BUFFER_BYTES else AUDITION_BUFFER_BYTES)
                 .build(),
         )
         .build()
@@ -7804,12 +7812,15 @@ class PlaybackService : MediaLibraryService() {
     private fun farBufferingLoadControl() = DefaultLoadControl.Builder()
         .setBufferDurationsMs(
             DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-            /* maxBufferMs = */ FAR_BUFFER_MS,
+            /* maxBufferMs = */ if (BuildConfig.LITE_MODE) LITE_FAR_BUFFER_MS else FAR_BUFFER_MS,
             /* bufferForPlaybackMs = */ START_PLAYBACK_MS,
             /* bufferForPlaybackAfterRebufferMs = */ RESUME_PLAYBACK_MS,
         )
-        .setTargetBufferBytes(FAR_BUFFER_BYTES)
-        .setBackBuffer(/* backBufferDurationMs = */ BACK_BUFFER_MS, /* retainBackBufferFromKeyframe = */ true)
+        .setTargetBufferBytes(if (BuildConfig.LITE_MODE) LITE_FAR_BUFFER_BYTES else FAR_BUFFER_BYTES)
+        .setBackBuffer(
+            /* backBufferDurationMs = */ if (BuildConfig.LITE_MODE) LITE_BACK_BUFFER_MS else BACK_BUFFER_MS,
+            /* retainBackBufferFromKeyframe = */ true,
+        )
         .build()
 
     /**
@@ -11063,15 +11074,19 @@ class PlaybackService : MediaLibraryService() {
 
         /** Past any song, so the byte ceiling is what stops loading. */
         const val FAR_BUFFER_MS = 15 * 60 * 1000
+        const val LITE_FAR_BUFFER_MS = 60 * 1000
 
         /** ~6 minutes at 160kbps: a whole track, for all but the longest. */
         const val FAR_BUFFER_BYTES = 16 * 1024 * 1024
+        const val LITE_FAR_BUFFER_BYTES = 6 * 1024 * 1024
+        const val LITE_AUDITION_BUFFER_BYTES = 6 * 1024 * 1024
 
         /**
          * A short nudge backwards, and no more: this shares the byte ceiling
          * above with the read-ahead it would otherwise starve.
          */
         const val BACK_BUFFER_MS = 30 * 1000
+        const val LITE_BACK_BUFFER_MS = 15 * 1000
 
         /** Enough to cover the decoder's own latency, not seconds of dead air. */
         const val START_PLAYBACK_MS = 200

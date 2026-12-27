@@ -93,6 +93,7 @@ object LocalMediaRepository {
                     MediaStore.Audio.Media.ALBUM_ID,
                     MediaStore.Audio.Media.DATE_ADDED,
                     MediaStore.Audio.Media.DATE_MODIFIED,
+                    MediaStore.Audio.Media.SIZE,
                 )
                 val activeRel = DownloadStore.activeRelativePath()
                 val selection = "(${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?)"
@@ -111,6 +112,7 @@ object LocalMediaRepository {
                     val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
                     val dateAddedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
                     val dateModifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
+                    val sizeCol = cursor.getColumnIndex(MediaStore.Audio.Media.SIZE)
                     val albumArtBaseUri = Uri.parse("content://media/external/audio/albumart")
 
                     while (cursor.moveToNext()) {
@@ -127,6 +129,7 @@ object LocalMediaRepository {
                             },
                             dateAddedSeconds = cursor.getLong(dateAddedCol),
                             dateModifiedSeconds = cursor.getLong(dateModifiedCol),
+                            fileSizeBytes = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol).takeIf { it > 0L } else null,
                         )
                         scanned[contentUri] = tags
                         if (contentUri !in knownUris && isAudioFileName(name)) {
@@ -155,7 +158,7 @@ object LocalMediaRepository {
                                         context,
                                         uriStr,
                                         file.name,
-                                        ScannedTags(null, null, modified, modified),
+                                        ScannedTags(null, null, modified, modified, file.length().takeIf { it > 0L }),
                                     ),
                                 )
                             }
@@ -172,6 +175,7 @@ object LocalMediaRepository {
                 albumName = song.albumName ?: tags.albumName,
                 localDateAddedSeconds = tags.dateAddedSeconds,
                 localDateModifiedSeconds = tags.dateModifiedSeconds,
+                localFileSizeBytes = tags.fileSizeBytes ?: song.localFileSizeBytes,
             )
         }
 
@@ -187,6 +191,7 @@ object LocalMediaRepository {
         val artworkUrl: String?,
         val dateAddedSeconds: Long?,
         val dateModifiedSeconds: Long?,
+        val fileSizeBytes: Long? = null,
     )
 
     /** What MediaStore writes into a column it has nothing for. */
@@ -285,6 +290,7 @@ object LocalMediaRepository {
         MediaStore.Audio.Media.DATA,
         MediaStore.Audio.Media.DATE_ADDED,
         MediaStore.Audio.Media.DATE_MODIFIED,
+        MediaStore.Audio.Media.SIZE,
         MediaStore.Audio.Media.TRACK,
     )
 
@@ -306,6 +312,7 @@ object LocalMediaRepository {
         val data = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
         val dateAdded = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
         val dateModified = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
+        val size = cursor.getColumnIndex(MediaStore.Audio.Media.SIZE)
         val track = cursor.getColumnIndex(MediaStore.Audio.Media.TRACK)
 
         fun song(cursor: Cursor, videoIdByUri: Map<String, String>): Song {
@@ -336,6 +343,7 @@ object LocalMediaRepository {
                 localPath = cursor.getString(data),
                 localDateAddedSeconds = cursor.getLong(dateAdded),
                 localDateModifiedSeconds = cursor.getLong(dateModified),
+                localFileSizeBytes = if (size >= 0 && !cursor.isNull(size)) cursor.getLong(size).takeIf { it > 0L } else null,
                 trackNumber = trackNumber,
             )))
         }
@@ -560,6 +568,7 @@ object LocalMediaRepository {
             localUri = uriStr,
             localDateAddedSeconds = scanned?.dateAddedSeconds,
             localDateModifiedSeconds = scanned?.dateModifiedSeconds,
+            localFileSizeBytes = scanned?.fileSizeBytes,
             trackNumber = trackNumber,
         ))
     }

@@ -378,9 +378,14 @@ class AddonClient(
      * to log as a fault.
      */
     private suspend fun body(url: String): String = withContext(Dispatchers.IO) {
+        val failFastCapMs = 4_000L
         var attempt = 0
         while (true) {
-            (quietUntilMs - System.currentTimeMillis()).takeIf { it > 0 }?.let { delay(it) }
+            val remainingQuiet = quietUntilMs - System.currentTimeMillis()
+            if (remainingQuiet > failFastCapMs) {
+                throw AddonUnavailable("This addon is rate limiting Music Paglu")
+            }
+            if (remainingQuiet > 0) delay(remainingQuiet)
 
             val request = Request.Builder().url(url)
                 .header("Accept", "application/json")
@@ -393,13 +398,6 @@ class AddonClient(
                         return@withContext response.body?.string()?.takeIf { it.isNotBlank() }
                             ?: throw AddonException("Empty response")
                     response.code == 404 -> throw AddonNotFound()
-                    // A 5xx is a server having a bad minute and will be tried
-                    // again on the next track; a 4xx is this app asking for
-                    // something it will never be given — a wrong URL, a token
-                    // that has expired — and no amount of retrying fixes it.
-                    // The sources screen renders the two differently, and
-                    // painting a transient outage as a configuration error
-                    // sends people to re-paste a URL that was always correct.
                     response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
                     response.code != 429 -> throw AddonException("HTTP ${response.code}")
                     attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting Music Paglu")
@@ -407,6 +405,9 @@ class AddonClient(
                 }
             }
             quietUntilMs = System.currentTimeMillis() + wait
+            if (wait > failFastCapMs) {
+                throw AddonUnavailable("This addon is rate limiting Music Paglu")
+            }
             attempt++
         }
         // Unreachable: every path out of the loop returns or throws.

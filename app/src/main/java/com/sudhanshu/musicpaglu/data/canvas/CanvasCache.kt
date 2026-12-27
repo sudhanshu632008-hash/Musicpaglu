@@ -1,6 +1,7 @@
 package com.sudhanshu.musicpaglu.data.canvas
 
 import android.content.Context
+import com.sudhanshu.musicpaglu.BuildConfig
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
@@ -38,7 +39,7 @@ object CanvasCache {
      * this only needs to outlive one player screen's worth of looping, not
      * a library. [SimpleCache]'s own evictor reclaims the rest.
      */
-    private const val CACHE_LIMIT_BYTES = 150L * 1024 * 1024
+    private val CACHE_LIMIT_BYTES: Long = if (BuildConfig.LITE_MODE) 32L * 1024 * 1024 else 150L * 1024 * 1024
 
     private lateinit var cache: SimpleCache
 

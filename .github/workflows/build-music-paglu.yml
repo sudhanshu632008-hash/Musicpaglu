@@ -183,7 +183,7 @@ jobs:
           path: build/release-assets/*.apk
 
       - name: Publish GitHub Release Automatically
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.prep_apk.outputs.tag }}

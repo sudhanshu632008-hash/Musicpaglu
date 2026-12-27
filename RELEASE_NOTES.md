@@ -2,6 +2,8 @@
 
 # Music Paglu v4.1.3
 
+> **Updating from v4.1.2?** If tapping **Install Now** inside the old v4.1.2 app does not open the installer on your phone, simply tap **Open in Browser** once to download and install **v4.1.3**. Starting with v4.1.3, in-app **Install Now** is fixed for all future updates.
+
 Faster playback, upgraded Automix, infinite-scroll Favorite Artists, full Local & Liked sorting, pixelated font customization, and smoother animations & thermals across all 9 themes.
 
 ## What's New

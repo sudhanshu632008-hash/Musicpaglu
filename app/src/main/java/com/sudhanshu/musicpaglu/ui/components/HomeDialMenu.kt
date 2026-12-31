@@ -60,8 +60,23 @@ fun HomeDialMenu(
     val pinIcon by CustomizationSettings.dialPinIcon.collectAsStateWithLifecycle()
     val labels by CustomizationSettings.dialLabels.collectAsStateWithLifecycle()
     val tileStyle by CustomizationSettings.dialTileStyle.collectAsStateWithLifecycle()
+    val offlineOn by AppSettings.offlineMode.collectAsStateWithLifecycle()
+    val menuContext = androidx.compose.ui.platform.LocalContext.current
     GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
         Column(Modifier.widthIn(min = 280.dp, max = 340.dp)) {
+            DialSwitch(
+                label = "Offline mode",
+                checked = offlineOn,
+                onChange = { next ->
+                    AppSettings.setOfflineMode(next)
+                    DialToast.makeText(
+                        menuContext,
+                        if (next) "Offline Mode ON — Downloaded & local songs only" else "Online Mode — Streaming enabled",
+                        android.widget.Toast.LENGTH_SHORT,
+                        if (next) ToastGlyph.WARNING else ToastGlyph.DONE,
+                    ).show()
+                },
+            )
             DialSwitch(stringResource(R.string.speed_dials_setting), speedDials, CustomizationSettings::setSpeedDials)
             // The rest only means anything while there are dials to set up.
             AnimatedVisibility(
@@ -221,7 +236,7 @@ fun spotifyDialSeedLabels(): List<String> = SpotifyDialSeeds.entries.map { seeds
 }
 
 @Composable
-private fun DialSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun DialSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

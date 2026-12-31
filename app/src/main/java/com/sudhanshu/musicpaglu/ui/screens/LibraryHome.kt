@@ -1195,6 +1195,23 @@ fun LibraryMenu(
                 onClick = { onSelect(source) },
             )
         }
+        run {
+            val offlineOn by com.sudhanshu.musicpaglu.data.settings.AppSettings.offlineMode.collectAsStateWithLifecycle()
+            val menuContext = androidx.compose.ui.platform.LocalContext.current
+            com.sudhanshu.musicpaglu.ui.components.DialSwitch(
+                label = "Offline mode",
+                checked = offlineOn,
+                onChange = { next ->
+                    com.sudhanshu.musicpaglu.data.settings.AppSettings.setOfflineMode(next)
+                    com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                        menuContext,
+                        if (next) "Offline Mode ON — Downloaded & local songs only" else "Online Mode — Streaming enabled",
+                        android.widget.Toast.LENGTH_SHORT,
+                        if (next) com.sudhanshu.musicpaglu.ui.components.ToastGlyph.WARNING else com.sudhanshu.musicpaglu.ui.components.ToastGlyph.DONE,
+                    ).show()
+                },
+            )
+        }
         // Grouped (the Google theme), the gap between groups is the break.
         if (com.sudhanshu.musicpaglu.ui.components.LocalSegmentGroups.current != null) {
             com.sudhanshu.musicpaglu.ui.components.IosMenuSeparator()

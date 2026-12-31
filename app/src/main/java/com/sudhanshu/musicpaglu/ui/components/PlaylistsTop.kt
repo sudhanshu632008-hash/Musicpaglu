@@ -3,6 +3,7 @@ package com.sudhanshu.musicpaglu.ui.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -153,37 +154,21 @@ fun PlaylistsPageSwitch(
     }
 }
 
-/** The buttons themselves: the filter left of the columns toggle. */
+/** Single organized menu button for Playlists (filter, grid size, offline mode). */
 @Composable
 fun PlaylistsTopActions() {
     val ink = MaterialTheme.colorScheme.onSurface
     val haptics = com.sudhanshu.musicpaglu.ui.haptics.rememberHaptics()
     val filtered = rememberPlaylistsFilter() != PlaylistsFilter.ALL
+    val offlineOn by AppSettings.offlineMode.collectAsStateWithLifecycle()
     IconButton(onClick = {
         haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Select)
         PlaylistsSource.menuOpen = true
     }) {
         Icon(
-            androidx.compose.material.icons.Icons.Rounded.FilterList,
+            androidx.compose.material.icons.Icons.Rounded.MoreHoriz,
             contentDescription = stringResource(R.string.choose_library),
-            // In the page's accent while only some of the playlists are on screen.
-            tint = if (filtered) pageAccent() else ink,
+            tint = if (filtered || offlineOn) pageAccent() else ink,
         )
-    }
-    val next = rememberPlaylistsGridSize().other
-    IconButton(onClick = {
-        haptics.play(com.sudhanshu.musicpaglu.ui.haptics.Haptic.Select)
-        CustomizationSettings.setPlaylistsGridColumns(next.columns)
-    }) {
-        // The layout a tap gives: four big squares for large, nine small ones for small.
-        Crossfade(targetState = next, label = "gridSize") { target ->
-            Icon(
-                if (target == GridSize.LARGE) BitChordIcons.GridView else androidx.compose.material.icons.Icons.Rounded.Apps,
-                contentDescription = stringResource(
-                    if (target == GridSize.LARGE) R.string.grid_show_large else R.string.grid_show_small,
-                ),
-                tint = ink,
-            )
-        }
     }
 }

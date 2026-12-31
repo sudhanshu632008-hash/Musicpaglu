@@ -179,17 +179,25 @@ internal fun SettingsBentoHub(
         onOpen = onOpen,
     )
     Spacer(Modifier.height(10.dp))
-    BentoHeroCard(
-        category = SettingsCategory.WIDGET,
-        title = stringResource(SettingsCategory.WIDGET.title),
-        subtitle = "Home screen widget layout & style",
-        icon = SettingsCategory.WIDGET.icon,
-        accent = bentoAccent(SettingsCategory.WIDGET),
-        selected = selected == SettingsCategory.WIDGET,
-        morphKey = SETTINGS_KEY_PREFIX + SettingsCategory.WIDGET.name,
-        motif = BentoMotif.WIDGET_FRAME,
-        compact = true,
-        onClick = { onOpen(SettingsCategory.WIDGET) },
+    BentoTwoColumnRow(
+        left = BentoTileSpec(
+            category = SettingsCategory.LOCK_SCREEN,
+            title = stringResource(SettingsCategory.LOCK_SCREEN.title),
+            subtitle = "Full-screen lock screen player",
+            icon = SettingsCategory.LOCK_SCREEN.icon,
+            accent = bentoAccent(SettingsCategory.LOCK_SCREEN),
+            motif = BentoMotif.RIPPLES,
+        ),
+        right = BentoTileSpec(
+            category = SettingsCategory.WIDGET,
+            title = stringResource(SettingsCategory.WIDGET.title),
+            subtitle = "Home screen widget & style",
+            icon = SettingsCategory.WIDGET.icon,
+            accent = bentoAccent(SettingsCategory.WIDGET),
+            motif = BentoMotif.WIDGET_FRAME,
+        ),
+        selected = selected,
+        onOpen = onOpen,
     )
 
     // 3. LISTENING & PLAYBACK
@@ -773,6 +781,7 @@ private fun bentoAccent(category: SettingsCategory): Color = when (category) {
     SettingsCategory.AUDIO_QUALITY -> Color(0xFF28C76F)
     SettingsCategory.APPEARANCE -> Color(0xFF4F6EF7)
     SettingsCategory.PLAYER -> Color(0xFFFF6B57)
+    SettingsCategory.LOCK_SCREEN -> Color(0xFF06B6D4)
     SettingsCategory.LAYOUT -> Color(0xFFF5A623)
     SettingsCategory.WIDGET -> Color(0xFF9B6BFF)
     SettingsCategory.PLAYBACK -> Color(0xFF10B981)

@@ -505,3 +505,7 @@ internal fun rememberPlayerVolume(): PlayerVolume {
     return volume
 }
 
+
+
+@Composable
+fun rememberCanvasArtwork(song: Song): CanvasArtwork? = rememberCanvasLookup(song).canvas

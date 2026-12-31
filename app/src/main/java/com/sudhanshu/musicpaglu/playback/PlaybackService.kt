@@ -1428,6 +1428,23 @@ class PlaybackService : MediaLibraryService() {
         ?.mediaItem
         ?.mediaId
 
+    /** Screen off, on and unlocked, for the lock screen player. */
+    private val lockScreenReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+            val playing = player?.let {
+                it.mediaItemCount > 0 && (it.playWhenReady || AppSettings.lockScreenWhenPaused.value)
+            } == true
+            when (intent.action) {
+                android.content.Intent.ACTION_SCREEN_OFF ->
+                    com.sudhanshu.musicpaglu.ui.lockscreen.LockScreenController.onScreenOff(context, playing)
+                android.content.Intent.ACTION_SCREEN_ON ->
+                    com.sudhanshu.musicpaglu.ui.lockscreen.LockScreenController.onScreenOn(context, playing)
+                android.content.Intent.ACTION_USER_PRESENT ->
+                    com.sudhanshu.musicpaglu.ui.lockscreen.LockScreenController.onUserPresent()
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.LITE_MODE) {
@@ -1441,6 +1458,18 @@ class PlaybackService : MediaLibraryService() {
         // The widgets know the app is open from this (see MediaWidgetSnapshot.serviceRunning).
         MediaWidgetSnapshot.markService(this, true)
         MediaWidget.refresh(this)
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(
+                this,
+                lockScreenReceiver,
+                android.content.IntentFilter().apply {
+                    addAction(android.content.Intent.ACTION_SCREEN_OFF)
+                    addAction(android.content.Intent.ACTION_SCREEN_ON)
+                    addAction(android.content.Intent.ACTION_USER_PRESENT)
+                },
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
 
         // No cookie is the placeholder account's whole point: leave it without one.
         if (com.sudhanshu.musicpaglu.data.innertube.Innertube.cookie == null &&
@@ -1998,16 +2027,19 @@ class PlaybackService : MediaLibraryService() {
 
     private var activeSessionPlayer: SessionPlayer? = null
 
-    private fun newSessionPlayer(player: Player, crossfade: CrossfadeController) = SessionPlayer(
-        player,
-        crossfade,
-        onUserIntent = { partySync?.onLocalIntent() },
-        deferPlayToParty = { partySync?.shouldDeferPlay() == true },
-        lockedTransport = { playing -> partySync?.onLockedTransport(playing) == true },
-        cast = castPlayback,
-        getSubtitle = { lastPublishedSubtitle },
-        getIsLiked = { isLiked(player.currentMediaItem) },
-    ).also { activeSessionPlayer = it }
+    private fun newSessionPlayer(player: Player, crossfade: CrossfadeController): SessionPlayer {
+        activeSessionPlayer?.releaseFade()
+        return SessionPlayer(
+            player,
+            crossfade,
+            onUserIntent = { partySync?.onLocalIntent() },
+            deferPlayToParty = { partySync?.shouldDeferPlay() == true },
+            lockedTransport = { playing -> partySync?.onLockedTransport(playing) == true },
+            cast = castPlayback,
+            getSubtitle = { lastPublishedSubtitle },
+            getIsLiked = { isLiked(player.currentMediaItem) },
+        ).also { activeSessionPlayer = it }
+    }
 
     /**
      * The stream a Cast receiver can open for [item], or null when there is none
@@ -6712,6 +6744,7 @@ class PlaybackService : MediaLibraryService() {
         videoId: String,
         target: TrackMatcher.Target,
     ): Resolved {
+        if (AppSettings.offlineMode.value) throw java.io.IOException("Offline Mode is ON — only downloaded and local songs can play")
         // A substitute already broke this track once — see
         // [StreamChoice.refuseSubstitutes]. Racing the modules again would find
         // the same catalogue holding the same unplayable URL, so there is
@@ -6864,6 +6897,7 @@ class PlaybackService : MediaLibraryService() {
      * short cut before the first note rather than a YouTube start and a seam.
      */
     private suspend fun resolveDirect(videoId: String, target: TrackMatcher.Target): Resolved {
+        if (AppSettings.offlineMode.value) throw java.io.IOException("Offline Mode is ON — only downloaded and local songs can play")
         val direct = runCatching { DirectSourceGate.lookup(videoId, target) }
             .onFailure { if (it is CancellationException) throw it }
             .getOrNull()
@@ -8922,6 +8956,7 @@ class PlaybackService : MediaLibraryService() {
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.
+        runCatching { unregisterReceiver(lockScreenReceiver) }
         CastController.detach(castPlayback)
         castPlayback.release()
         closeAudioEffectSession()
@@ -8994,14 +9029,18 @@ class PlaybackService : MediaLibraryService() {
         }
         originLyricsJob?.cancel()
         originLyricsJob = null
+        // MP-001 & MP-003: release crossfade and session fade handlers BEFORE cancelling scope
+        // so pending fade/crossfade callbacks cannot race with teardown or touch a released player.
+        QueueShuffle.isCrossfadeTransitioning = null
+        activeSessionPlayer?.releaseFade()
+        activeSessionPlayer = null
+        crossfade?.release()
+        crossfade = null
         scope.cancel()
         // Both hold this service: a callback and a data source factory made
         // here, in objects that outlive it.
         UsbDirectDevices.onChanged = null
         AudioCache.setUpstream(null)
-        QueueShuffle.isCrossfadeTransitioning = null
-        crossfade?.release()
-        crossfade = null
         mediaSession?.release()
         mediaSession = null
         player?.removeListener(playbackListener)
@@ -9606,6 +9645,17 @@ class PlaybackService : MediaLibraryService() {
 
         fun isFadeInProgress(): Boolean = fadingToPause || fadeRunnable != null
 
+        fun releaseFade() {
+            fadeRunnable?.let { fadeHandler.removeCallbacks(it) }
+            fadeRunnable = null
+            fadeHandler.removeCallbacksAndMessages(null)
+            fadingToPause = false
+            pausedAtZeroVolume = false
+            pauseHoldPositionMs = C.TIME_UNSET
+            pauseHoldMediaIndex = C.INDEX_UNSET
+            pauseHoldMediaId = null
+        }
+
         fun resetFadeAndRestoreVolume() {
             cancelPauseFade(restoreVolume = !crossfade.isTransitioning())
         }
@@ -10038,7 +10088,7 @@ class PlaybackService : MediaLibraryService() {
                 castPrevious()
                 return
             }
-            wrappedPlayer.seekToPrevious()
+            wrappedPlayer.seekToPreviousMediaItem()
         }
 
         override fun seekToNextMediaItem() {
@@ -10048,6 +10098,10 @@ class PlaybackService : MediaLibraryService() {
             }
             onUserIntent()
             crossfade.onSkipRequested()
+            if (cast.active) {
+                if (wrappedPlayer.hasNextMediaItem()) wrappedPlayer.seekToNextMediaItem()
+                return
+            }
             wrappedPlayer.seekToNextMediaItem()
         }
 
@@ -10058,6 +10112,10 @@ class PlaybackService : MediaLibraryService() {
             }
             onUserIntent()
             crossfade.onSkipRequested()
+            if (cast.active) {
+                if (wrappedPlayer.hasNextMediaItem()) wrappedPlayer.seekToNextMediaItem()
+                return
+            }
             wrappedPlayer.seekToNext()
         }
     }

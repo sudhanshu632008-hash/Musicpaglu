@@ -17,6 +17,10 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeOut
@@ -71,6 +75,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
@@ -197,6 +203,8 @@ import com.sudhanshu.musicpaglu.data.AudioOnlyVideos
 import com.sudhanshu.musicpaglu.data.EpisodeVideo
 import com.sudhanshu.musicpaglu.data.CanvasAudioFixes
 import com.sudhanshu.musicpaglu.data.VideoCanvases
+import com.sudhanshu.musicpaglu.data.BestPart
+import com.sudhanshu.musicpaglu.data.BestPartFinder
 import com.sudhanshu.musicpaglu.data.lyrics.LyricLine
 import com.sudhanshu.musicpaglu.data.lyrics.LyricsSource
 import com.sudhanshu.musicpaglu.data.settings.LastPlayerScreen
@@ -1487,7 +1495,7 @@ fun fullBleedArtworkAvailable(windowWidth: Dp): Boolean =
 /** The key a music video shown as the Canvas goes by — see [CanvasArtwork.musicVideoId]. */
 private const val MUSIC_VIDEO_CANVAS_SCHEME = "bitchord-music-video:"
 
-private fun playerFillsWindow(windowWidth: Dp): Boolean =
+internal fun playerFillsWindow(windowWidth: Dp): Boolean =
     windowWidth <= PLAYER_MAX_WIDTH + PLAYER_GUTTER * 2
 
 /**
@@ -6354,8 +6362,36 @@ fun NowPlayingScreen(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    // Stats for nerds are in the control deck now, where the
-                    // volume bar is.
+                    // Best Part pill (BitChord-style): jumps to YouTube Most Replayed peak,
+                    // synced lyrics chorus, or smart fallback. Automatically hides once
+                    // playback reaches/passes the Best Part timestamp, and reappears on rewind.
+                    val bestPartEnabled by PlayerSettings.showBestPart.collectAsStateWithLifecycle()
+                    var bestPart by remember(song.videoId) { mutableStateOf<BestPart?>(null) }
+                    LaunchedEffect(song.videoId, durationMs, lyrics?.size, bestPartEnabled) {
+                        if (!bestPartEnabled || song.isEpisode || durationMs in 1L..29_999L) {
+                            bestPart = null
+                        } else {
+                            bestPart = BestPartFinder.find(
+                                videoId = song.videoId,
+                                durationMs = durationMs,
+                                lyrics = lyrics.orEmpty(),
+                                offline = song.localUri != null && song.videoId.length != 11,
+                            )
+                        }
+                    }
+                    BestPartPillOverlay(
+                        bestPart = bestPart,
+                        enabled = bestPartEnabled && !queueOpen && !lyricsOpen && !videoMode && !song.isEpisode && p() < 0.25f && !docking(),
+                        position = position,
+                        onJump = { startMs ->
+                            haptics.play(Haptic.Tap)
+                            onSeek(startMs)
+                            if (!isPlaying) onPlayPause()
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 2.dp),
+                    )
                 }
 
                 // The music video, across the player's whole width — the
@@ -7405,4 +7441,74 @@ object PlayerSubviews {
     val controlsAway: Boolean get() = uprightAway || sidewaysAway
     var uprightAway by androidx.compose.runtime.mutableStateOf(false)
     var sidewaysAway by androidx.compose.runtime.mutableStateOf(false)
+}
+
+@Composable
+private fun BestPartPillOverlay(
+    bestPart: BestPart?,
+    enabled: Boolean,
+    position: PlaybackPosition,
+    onJump: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val targetMs = bestPart?.startMs ?: -1L
+    // Read position.positionMs inside derivedStateOf in this isolated composable so
+    // playhead ticks NEVER recompose NowPlayingScreen; only flips on crossing targetMs.
+    val beforeBestPart by remember(targetMs) {
+        derivedStateOf { targetMs > 0L && position.positionMs < (targetMs - 1_500L) }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = enabled && bestPart != null && beforeBestPart,
+        enter = fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.92f),
+        exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.94f),
+        modifier = modifier,
+    ) {
+        bestPart?.let { part ->
+            val nbBest = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistTheme()
+            val nbBestP = com.sudhanshu.musicpaglu.ui.theme.neoBrutalistPalette()
+            val bestGlass = LocalPlayerGlass.current
+            val bestInkDark = LocalPlayerInkDark.current
+            val pillShape = if (nbBest) RoundedCornerShape(8.dp) else RoundedCornerShape(999.dp)
+            val pillInk = if (nbBest) nbBestP.ink else playerInk(alpha = 0.96f)
+            val pillSurfaceModifier = when {
+                nbBest -> Modifier
+                    .clip(pillShape)
+                    .background(nbBestP.accentYellow)
+                    .border(2.dp, nbBestP.ink, pillShape)
+                bestGlass != null -> bestGlass
+                    .surface(Modifier, pillShape, darkGround = !bestInkDark, button = true)
+                    .border(0.75.dp, playerInk(alpha = 0.28f), pillShape)
+                else -> Modifier
+                    .clip(pillShape)
+                    .background(
+                        if (bestInkDark) Color.Black.copy(alpha = 0.10f)
+                        else Color.White.copy(alpha = 0.18f),
+                    )
+                    .border(1.dp, playerInk(alpha = 0.30f), pillShape)
+            }
+            Row(
+                modifier = pillSurfaceModifier
+                    .clickable { onJump(part.startMs) }
+                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.MusicNote,
+                    contentDescription = "Best Part",
+                    tint = pillInk,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = "Best Part",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        fontWeight = if (nbBest) FontWeight.Bold else FontWeight.SemiBold,
+                        letterSpacing = 0.1.sp,
+                    ),
+                    color = pillInk,
+                )
+            }
+        }
+    }
 }

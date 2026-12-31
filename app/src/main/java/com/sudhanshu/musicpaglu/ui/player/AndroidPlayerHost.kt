@@ -92,6 +92,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val canvasCoverThumbnail get() = AppSettings.canvasCoverThumbnail
         override val uiFlip get() = AppSettings.uiFlip
         override val lyricsLine get() = AppSettings.lyricsLine
+        override val showBestPart get() = AppSettings.showBestPart
         override val canvasControls get() = AppSettings.canvasControls
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder

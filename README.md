@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="./docs/readme/svg/hero-marquee.svg" alt="Music Paglu v4.1.3 — Animated Neo-Brutalist Header" width="100%" />
+<img src="./docs/readme/svg/hero-marquee.svg" alt="Music Paglu v4.1.4 — Animated Neo-Brutalist Header" width="100%" />
 
 <br />
 
-<img src="./Banner.png" alt="Music Paglu v4.1.3 — Open Source Android Music Player" width="100%" />
+<img src="./Banner.png" alt="Music Paglu v4.1.4 — Open Source Android Music Player" width="100%" />
 
 <br />
 <br />
 
 <p>
   <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">
-    <img src="https://img.shields.io/badge/RELEASE-v4.1.3-E8B931?style=for-the-badge&labelColor=161618&logo=github&logoColor=E8B931" alt="Release v4.1.3" />
+    <img src="https://img.shields.io/badge/RELEASE-v4.1.4-E8B931?style=for-the-badge&labelColor=161618&logo=github&logoColor=E8B931" alt="Release v4.1.4" />
   </a>
   <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">
     <img src="https://img.shields.io/badge/ANDROID-8.0%2B%20ARM64-E06D53?style=for-the-badge&labelColor=161618&logo=android&logoColor=E06D53" alt="Android 8.0+ ARM64" />
@@ -40,7 +40,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"><b>Download v4.1.3</b></a>
+  <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest"><b>Download v4.1.4</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="#02--visual-showcase"><b>Showcase</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -68,10 +68,10 @@
 
 ## 01 // NEO-BRUTALIST 3D DESIGN
 
-Version **4.1.3** unifies every screen, sheet, popup menu, and player layout under a refined Neo-Brutalist visual system paired with custom **`P` soundwave branding**:
+Version **4.1.4** unifies every screen, sheet, popup menu, and player layout under a refined Neo-Brutalist visual system paired with custom **`P` soundwave branding**:
 
 <p align="center">
-  <img src="./docs/readme/svg/palette-cards.svg" alt="Music Paglu v4.1.3 — Refined Neo-Brutalist Color System" width="100%" />
+  <img src="./docs/readme/svg/palette-cards.svg" alt="Music Paglu v4.1.4 — Refined Neo-Brutalist Color System" width="100%" />
 </p>
 
 | Accent | Role Across the Interface |
@@ -93,6 +93,13 @@ Version **4.1.3** unifies every screen, sheet, popup menu, and player layout und
 ## 02 // VISUAL SHOWCASE
 
 <div align="center">
+
+<p>
+  <img src="./docs/readme/v414-showcase-1.png" alt="Music Paglu v4.1.4 — Library, Redesigned Settings & Smart Queue" width="100%" />
+</p>
+<p>
+  <img src="./docs/readme/v414-showcase-2.png" alt="Music Paglu v4.1.4 — Personalized Discovery, Quick Themes & 2 Inbuilt Addons" width="100%" />
+</p>
 
 <table>
   <tr>
@@ -179,9 +186,9 @@ Download the build tailored to your device from [**GitHub Releases**](https://gi
 
 | Edition | Release APK | Package Name | Target Devices |
 | :--- | :--- | :--- | :--- |
-| **Universal** | `MusicPaglu-v4.1.3-arm64-v8a.apk` | `com.sudhanshu.musicpaglu` | All Android 8.0+ smartphones & tablets |
-| **Vivo / iQOO OriginOS** | `MusicPaglu-v4.1.3-vivo-origin-arm64-v8a.apk` | `com.tencent.qqmusic` | Vivo & iQOO devices on **OriginOS / Funtouch OS** |
-| **Lite (Low-End)** | `MusicPaglu-v4.1.3-lite-arm64-v8a.apk` | `com.sudhanshu.musicpaglu.lite` | Low-RAM & entry-level devices (~33 MB ultra-light APK, low storage/RAM, lite animations, lighter Liquid Glass & elasticity off) |
+| **Universal** | `MusicPaglu-v4.1.4-arm64-v8a.apk` | `com.sudhanshu.musicpaglu` | All Android 8.0+ smartphones & tablets |
+| **Vivo / iQOO OriginOS** | `MusicPaglu-v4.1.4-vivo-origin-arm64-v8a.apk` | `com.tencent.qqmusic` | Vivo & iQOO devices on **OriginOS / Funtouch OS** |
+| **Lite (Low-End)** | `MusicPaglu-v4.1.4-lite-arm64-v8a.apk` | `com.sudhanshu.musicpaglu.lite` | Low-RAM & entry-level devices (~33 MB ultra-light APK, low storage/RAM, lite animations, lighter Liquid Glass & elasticity off) |
 
 > **OriginOS Note:** The Vivo / iQOO edition uses `com.tencent.qqmusic` so OriginOS natively enables the system **Origin Island** live media capsule and status-bar lyrics. Uninstall QQ Music first if present, or install the Universal edition (`com.sudhanshu.musicpaglu`).
 
@@ -234,9 +241,9 @@ Musicpaglu/
 │   ├── addons-v4.jpg               # Sources & Add-ons showcase
 │   ├── origin-island-v4.jpg        # Vivo / iQOO Origin Island showcase
 │   └── upi-qr.jpg                  # UPI support QR code
-├── Banner.png                      # v4.1.3 hero banner
+├── Banner.png                      # v4.1.4 hero banner
 ├── README.md                       # Project documentation
-├── RELEASE_NOTES.md                # Release changelog (v4.1.3)
+├── RELEASE_NOTES.md                # Release changelog (v4.1.4)
 └── LICENSE                         # GNU General Public License v3.0
 ```
 
@@ -307,7 +314,7 @@ Music Paglu is a free, open-source, non-commercial project licensed under the [*
 <br />
 
 <div align="center">
-  <img src="./docs/readme/svg/footer-banner.svg" alt="Music Paglu v4.1.3 — Tactile 3D Physics, 120FPS ThermalGuard & Bit-Perfect Audio" width="100%" />
+  <img src="./docs/readme/svg/footer-banner.svg" alt="Music Paglu v4.1.4 — Tactile 3D Physics, 120FPS ThermalGuard & Bit-Perfect Audio" width="100%" />
   <br />
-  <sub><b>MUSIC PAGLU v4.1.3</b> · Built by <a href="https://github.com/sudhanshu632008-hash">Sudhanshu Singh</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu">Repository</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">Releases</a> · <a href="./LICENSE">GPL-3.0</a></sub>
+  <sub><b>MUSIC PAGLU v4.1.4</b> · Built by <a href="https://github.com/sudhanshu632008-hash">Sudhanshu Singh</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu">Repository</a> · <a href="https://github.com/sudhanshu632008-hash/Musicpaglu/releases/latest">Releases</a> · <a href="./LICENSE">GPL-3.0</a></sub>
 </div>

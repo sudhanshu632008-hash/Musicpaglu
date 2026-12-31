@@ -12,6 +12,7 @@ import com.sudhanshu.musicpaglu.data.model.DetailPage
 import com.sudhanshu.musicpaglu.data.model.HomeShelf
 import com.sudhanshu.musicpaglu.data.model.LibraryPage
 import com.sudhanshu.musicpaglu.data.model.ShelfItem
+import com.sudhanshu.musicpaglu.data.model.Song
 import com.sudhanshu.musicpaglu.data.model.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,10 +68,35 @@ object CustomCovers {
      * The same playlist reaches the app as `VLPL…` from a page or a library
      * card and as `PL…` from some feed cards, so both spell one key.
      */
-    fun keyOf(browseId: String): String = browseId.removePrefix("VL")
+    private const val SONG_KEY_PREFIX = "song:"
+
+    fun keyOf(browseId: String): String =
+        if (browseId.startsWith(SONG_KEY_PREFIX)) browseId else browseId.removePrefix("VL")
+
+    /**
+     * Independent per-song key. Always keyed strictly to the individual song's
+     * videoId (or localUri/localPath for local files) — never shared across an
+     * album or Unknown Album.
+     */
+    fun songKeyOf(song: Song): String? {
+        val id = song.videoId.takeIf { it.isNotBlank() }
+            ?: song.localUri?.takeIf { it.isNotBlank() }
+            ?: song.localPath?.takeIf { it.isNotBlank() }
+            ?: return null
+        return "$SONG_KEY_PREFIX$id"
+    }
+
+    fun songKeyOfVideoId(videoId: String?): String? =
+        videoId?.takeIf { it.isNotBlank() }?.let { "$SONG_KEY_PREFIX$it" }
 
     fun coverFor(browseId: String?, covers: Map<String, String> = _covers.value): String? =
         browseId?.let { covers[keyOf(it)] }
+
+    fun coverForSong(song: Song?, covers: Map<String, String> = _covers.value): String? =
+        song?.let { songKeyOf(it) }?.let { covers[it] }
+
+    fun coverForVideoId(videoId: String?, covers: Map<String, String> = _covers.value): String? =
+        songKeyOfVideoId(videoId)?.let { covers[it] }
 
     /**
      * Crops [source] square, scales it down to [MAX_PX] and saves it as
@@ -114,8 +140,17 @@ object CustomCovers {
             val scaled = if (side > MAX_PX) Bitmap.createScaledBitmap(cropped, MAX_PX, MAX_PX, true) else cropped
             folder.mkdirs()
             val key = keyOf(browseId)
-            val file = File(folder, "cover_${key.hashCode().toUInt()}_${System.currentTimeMillis()}.jpg")
-            file.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+            val mime = context.contentResolver.getType(source) ?: bounds.outMimeType
+            val keepPng = mime.equals("image/png", ignoreCase = true) || scaled.hasAlpha()
+            val ext = if (keepPng) "png" else "jpg"
+            val file = File(folder, "cover_${key.hashCode().toUInt()}_${System.currentTimeMillis()}.$ext")
+            file.outputStream().use { out ->
+                if (keepPng) {
+                    scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
+                } else {
+                    scaled.compress(Bitmap.CompressFormat.JPEG, 92, out)
+                }
+            }
             if (scaled !== decoded) decoded.recycle()
             if (cropped !== scaled && cropped !== decoded) cropped.recycle()
             scaled.recycle()
@@ -146,6 +181,11 @@ object CustomCovers {
         val previous = _covers.value[key] ?: return
         update(_covers.value - key)
         deleteFile(previous)
+    }
+
+    fun removeForSong(song: Song) {
+        val key = songKeyOf(song) ?: return
+        remove(key)
     }
 
     /** Each cover's image, base64, by playlist key: what a backup carries of them. */
@@ -185,8 +225,16 @@ object CustomCovers {
     }
 }
 
-fun ShelfItem.withCustomCover(covers: Map<String, String>): ShelfItem =
-    CustomCovers.coverFor(browseId, covers)?.let { copy(thumbnailUrl = it) } ?: this
+fun Song.withCustomCover(covers: Map<String, String>): Song =
+    CustomCovers.coverForSong(this, covers)?.let { copy(thumbnailUrl = it) } ?: this
+
+fun List<Song>.withCustomSongCovers(covers: Map<String, String>): List<Song> =
+    if (covers.isEmpty()) this else map { it.withCustomCover(covers) }
+
+fun ShelfItem.withCustomCover(covers: Map<String, String>): ShelfItem {
+    val cover = CustomCovers.coverFor(browseId, covers) ?: CustomCovers.coverForVideoId(videoId, covers)
+    return cover?.let { copy(thumbnailUrl = it) } ?: this
+}
 
 fun List<ShelfItem>.withCustomCovers(covers: Map<String, String>): List<ShelfItem> =
     if (covers.isEmpty()) this else map { it.withCustomCover(covers) }
@@ -194,8 +242,22 @@ fun List<ShelfItem>.withCustomCovers(covers: Map<String, String>): List<ShelfIte
 fun HomeShelf.withCustomCovers(covers: Map<String, String>): HomeShelf =
     if (covers.isEmpty()) this else copy(items = items.withCustomCovers(covers))
 
-fun DetailPage.withCustomCover(covers: Map<String, String>): DetailPage =
-    CustomCovers.coverFor(browseId, covers)?.let { copy(thumbnailUrl = it) } ?: this
+fun DetailPage.withCustomCover(covers: Map<String, String>): DetailPage {
+    if (covers.isEmpty()) return this
+    val updatedThumb = CustomCovers.coverFor(browseId, covers) ?: thumbnailUrl
+    val updatedSongs = when (val s = songs) {
+        is UiState.Success -> UiState.Success(s.data.withCustomSongCovers(covers))
+        else -> s
+    }
+    val updatedSections = if (sections.isEmpty()) sections else sections.map { it.withCustomCovers(covers) }
+    val updatedSuggested = suggestedSongs.withCustomSongCovers(covers)
+    return copy(
+        thumbnailUrl = updatedThumb,
+        songs = updatedSongs,
+        sections = updatedSections,
+        suggestedSongs = updatedSuggested,
+    )
+}
 
 @JvmName("homeWithCustomCovers")
 fun UiState<List<HomeShelf>>.withCustomCovers(covers: Map<String, String>): UiState<List<HomeShelf>> =

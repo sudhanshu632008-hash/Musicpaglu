@@ -62,8 +62,22 @@ fun LosslessVerifyDialog(provider: LosslessProvider, onDone: () -> Unit) {
             .onFailure { fail(it.message) }
     }
 
+    fun isAllowedNavigation(target: String, initialUrl: String?): Boolean {
+        val uri = runCatching { android.net.Uri.parse(target) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "https") return false
+        val host = uri.host?.lowercase() ?: return false
+        val initialHost = initialUrl?.let { runCatching { android.net.Uri.parse(it).host?.lowercase() }.getOrNull() }
+        if (initialHost != null && (host == initialHost || host.endsWith(".$initialHost"))) return true
+        // Allow standard challenge / auth sub-providers used by verification flows
+        return host.endsWith(".cloudflare.com") || host == "challenges.cloudflare.com" ||
+            host.endsWith(".hcaptcha.com") || host.endsWith(".recaptcha.net")
+    }
+
     fun intercept(target: String): Boolean {
-        if (target.startsWith("http://") || target.startsWith("https://")) return false
+        if (target.startsWith("http://") || target.startsWith("https://")) {
+            return !isAllowedNavigation(target, url)
+        }
         val grant = ZarzSession.grantFrom(target) ?: target.takeIf { it.startsWith("gr_") }
         if (grant != null && !finishing) {
             finishing = true
@@ -117,7 +131,12 @@ fun LosslessVerifyDialog(provider: LosslessProvider, onDone: () -> Unit) {
                                     object {
                                         @JavascriptInterface
                                         fun postMessage(message: String) {
-                                            post { intercept(message) }
+                                            post {
+                                                val currentPage = getUrl()
+                                                if (currentPage != null && isAllowedNavigation(currentPage, url)) {
+                                                    intercept(message)
+                                                }
+                                            }
                                         }
                                     },
                                     "MornyeGrant",

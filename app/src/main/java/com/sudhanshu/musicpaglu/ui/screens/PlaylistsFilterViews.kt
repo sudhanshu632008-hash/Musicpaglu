@@ -57,7 +57,38 @@ fun PlaylistsFilterMenu(signedIn: Boolean, hazeState: HazeState) {
     val plex by PlexStore.choice.collectAsStateWithLifecycle()
     val jellyfin by JellyfinStore.choice.collectAsStateWithLifecycle()
     val accent = pageAccent()
+    val gridSize = com.sudhanshu.musicpaglu.data.settings.rememberPlaylistsGridSize()
+    val offlineOn by com.sudhanshu.musicpaglu.data.settings.AppSettings.offlineMode.collectAsStateWithLifecycle()
+    val menuContext = androidx.compose.ui.platform.LocalContext.current
     GlassMenuPanel(visible = PlaylistsSource.menuOpen, hazeState = hazeState, onDismiss = { PlaylistsSource.menuOpen = false }) {
+        MenuHeading("Layout")
+        SegmentedControl(
+            options = listOf("2 × Grid", "3 × Grid"),
+            selectedIndex = if (gridSize == com.sudhanshu.musicpaglu.data.settings.GridSize.LARGE) 0 else 1,
+            onSelect = { idx ->
+                val target = if (idx == 0) {
+                    com.sudhanshu.musicpaglu.data.settings.GridSize.LARGE
+                } else {
+                    com.sudhanshu.musicpaglu.data.settings.GridSize.SMALL
+                }
+                com.sudhanshu.musicpaglu.data.settings.CustomizationSettings.setPlaylistsGridColumns(target.columns)
+            },
+            glass = true,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+        )
+        com.sudhanshu.musicpaglu.ui.components.DialSwitch(
+            label = "Offline mode",
+            checked = offlineOn,
+            onChange = { next ->
+                com.sudhanshu.musicpaglu.data.settings.AppSettings.setOfflineMode(next)
+                com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                    menuContext,
+                    if (next) "Offline Mode ON — Downloaded & local songs only" else "Online Mode — Streaming enabled",
+                    android.widget.Toast.LENGTH_SHORT,
+                    if (next) com.sudhanshu.musicpaglu.ui.components.ToastGlyph.WARNING else com.sudhanshu.musicpaglu.ui.components.ToastGlyph.DONE,
+                ).show()
+            },
+        )
         MenuHeading(stringResource(R.string.choose_library))
         choices.forEach { filter ->
             val tint = if (filter == selected) accent else LocalContentColor.current

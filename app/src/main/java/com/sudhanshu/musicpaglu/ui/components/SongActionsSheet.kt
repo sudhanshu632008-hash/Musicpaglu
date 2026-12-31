@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryAddCheck
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
@@ -279,6 +280,8 @@ fun SongActionsSheet(
      * [com.sudhanshu.musicpaglu.data.AlbumArtChoices]. Null hides the row.
      */
     onChangeAlbumArt: (() -> Unit)? = null,
+    onSetSongCover: (() -> Unit)? = null,
+    onRemoveSongCover: (() -> Unit)? = null,
     /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
@@ -819,6 +822,12 @@ fun SongActionsSheet(
         }
         onChangeAlbumArt?.let {
             ActionRow(Icons.Rounded.Image, stringResource(R.string.change_album_art), accent = palette.accent, onClick = it)
+        }
+        onSetSongCover?.let {
+            ActionRow(Icons.Rounded.Image, "Change song cover", accent = palette.accent, onClick = it)
+        }
+        onRemoveSongCover?.let {
+            ActionRow(Icons.Rounded.DeleteOutline, "Remove custom cover", accent = palette.accent, onClick = it)
         }
         if (hasSongIdentity && !menu) {
             onShare?.let {

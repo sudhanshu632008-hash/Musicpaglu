@@ -1534,6 +1534,25 @@ private fun BitChordApp(
     // doesn't bring it back — only a fresh launch does.
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var ny2027Phase by remember { mutableStateOf(com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027.phaseAt()) }
+    var showNy2027Overlay by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val currentPhase = com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027.phaseAt()
+            if (currentPhase != ny2027Phase) {
+                ny2027Phase = currentPhase
+            }
+            if (currentPhase != com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027Phase.NONE &&
+                com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027.shouldAutoShowOpenCelebration(context, currentPhase)
+            ) {
+                kotlinx.coroutines.delay(550L)
+                com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027.markOpenCelebrationShown(context, currentPhase)
+                showNy2027Overlay = true
+            }
+            if (currentPhase == com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027Phase.NONE) break
+            kotlinx.coroutines.delay(30_000L)
+        }
+    }
     val updateAvailable by viewModel.updateAvailable.collectAsStateWithLifecycle()
 
     /**
@@ -1810,6 +1829,7 @@ private fun BitChordApp(
     // stale counts and a missing row in three places rather than one. So it is
     // taken again whenever the record of what's on disk changes.
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
+    val offlineModeOn by AppSettings.offlineMode.collectAsStateWithLifecycle()
     val activeDownloads by Downloads.active.collectAsStateWithLifecycle()
     val localMusicFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
@@ -2504,9 +2524,41 @@ private fun BitChordApp(
     ) {
         // A Spotify page lists songs it has not found on YouTube Music yet (or
         // never will); those can't be queued, so play the rest in their order.
+        fun isPlayableOffline(song: Song): Boolean =
+            !song.localUri.isNullOrBlank() ||
+                !song.localPath.isNullOrBlank() ||
+                song.videoId.startsWith("content://") ||
+                song.videoId.startsWith("file://") ||
+                song.videoId.startsWith("/") ||
+                com.sudhanshu.musicpaglu.download.Downloads.verifiedSavedUri(song.videoId) != null
+
         if (allSongs.getOrNull(allIndex)?.isUnresolvedSpotify == true) return
-        val songs = allSongs.filterNot { it.isUnresolvedSpotify }
-        val index = songs.indexOf(allSongs.getOrNull(allIndex)).coerceAtLeast(0)
+        val tappedSong = allSongs.getOrNull(allIndex)
+        val filteredSongs = allSongs.filterNot { it.isUnresolvedSpotify }.let { list ->
+            if (AppSettings.offlineMode.value) list.filter(::isPlayableOffline) else list
+        }
+        if (AppSettings.offlineMode.value) {
+            if (tappedSong != null && !isPlayableOffline(tappedSong)) {
+                com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                    context,
+                    "Offline Mode is ON — only downloaded & local songs can play",
+                    Toast.LENGTH_SHORT,
+                    ToastGlyph.WARNING,
+                ).show()
+                return
+            }
+            if (filteredSongs.isEmpty()) {
+                com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                    context,
+                    "Offline Mode is ON — no downloaded songs in this list",
+                    Toast.LENGTH_SHORT,
+                    ToastGlyph.WARNING,
+                ).show()
+                return
+            }
+        }
+        val songs = filteredSongs
+        val index = songs.indexOf(tappedSong).coerceAtLeast(0)
         // The page's own cover and line, for the dial to show it by once played.
         if (source.type == PlaybackSourceType.BROWSE) {
             viewModel.detailStack.value.lastOrNull { it.browseId == source.id }?.let { page ->
@@ -2635,22 +2687,37 @@ private fun BitChordApp(
      * where the surrounding list *is* the thing the user asked for.
      */
     val playRadio: (Song, QueueSource) -> Unit = { song, source ->
-        playRequestGeneration++
-        activeRadioSeed = null
-        scope.launch {
-            if (refusedByHost()) return@launch
-            val c = controller ?: return@launch
-            val currentTimeline = player.queue.takeIf { it.size == c.mediaItemCount }
-                ?: (0 until c.mediaItemCount).map { c.getMediaItemAt(it).toSong() }
-            val currentIndex = c.currentMediaItemIndex
-            val oneOffQueue = QueueCoordinator.buildOneOffQueue(
-                currentTimeline = currentTimeline,
-                currentIndex = currentIndex,
-                tappedSong = song,
-                source = source,
-            )
-            c.playSongs(oneOffQueue, 0)
-            // Start radio in the mini-player; the user opens the full view by tapping it.
+        val playableOffline = !song.localUri.isNullOrBlank() ||
+            !song.localPath.isNullOrBlank() ||
+            song.videoId.startsWith("content://") ||
+            song.videoId.startsWith("file://") ||
+            song.videoId.startsWith("/") ||
+            com.sudhanshu.musicpaglu.download.Downloads.verifiedSavedUri(song.videoId) != null
+        if (AppSettings.offlineMode.value && !playableOffline) {
+            com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                context,
+                "Offline Mode is ON — only downloaded & local songs can play",
+                Toast.LENGTH_SHORT,
+                ToastGlyph.WARNING,
+            ).show()
+        } else {
+            playRequestGeneration++
+            activeRadioSeed = null
+            scope.launch {
+                if (refusedByHost()) return@launch
+                val c = controller ?: return@launch
+                val currentTimeline = player.queue.takeIf { it.size == c.mediaItemCount }
+                    ?: (0 until c.mediaItemCount).map { c.getMediaItemAt(it).toSong() }
+                val currentIndex = c.currentMediaItemIndex
+                val oneOffQueue = QueueCoordinator.buildOneOffQueue(
+                    currentTimeline = currentTimeline,
+                    currentIndex = currentIndex,
+                    tappedSong = song,
+                    source = source,
+                )
+                c.playSongs(oneOffQueue, 0)
+                // Start radio in the mini-player; the user opens the full view by tapping it.
+            }
         }
     }
 
@@ -2898,7 +2965,27 @@ private fun BitChordApp(
      * shut, the current track carries on — so the count is said out loud, the
      * same way a batch download is.
      */
-    val queueSongs: (List<Song>, Boolean) -> Unit = { songs, next ->
+    val queueSongs: (List<Song>, Boolean) -> Unit = { rawSongs, next ->
+        val songs = if (AppSettings.offlineMode.value) {
+            rawSongs.filter { s ->
+                !s.localUri.isNullOrBlank() ||
+                    !s.localPath.isNullOrBlank() ||
+                    s.videoId.startsWith("content://") ||
+                    s.videoId.startsWith("file://") ||
+                    s.videoId.startsWith("/") ||
+                    com.sudhanshu.musicpaglu.download.Downloads.verifiedSavedUri(s.videoId) != null
+            }
+        } else {
+            rawSongs
+        }
+        if (AppSettings.offlineMode.value && songs.isEmpty() && rawSongs.isNotEmpty()) {
+            com.sudhanshu.musicpaglu.ui.components.DialToast.makeText(
+                context,
+                "Offline Mode is ON — only downloaded & local songs can be queued",
+                Toast.LENGTH_SHORT,
+                ToastGlyph.WARNING,
+            ).show()
+        }
         if (songs.isNotEmpty()) {
             scope.launch {
                 if (refusedByHost()) return@launch
@@ -3667,7 +3754,7 @@ private fun BitChordApp(
             it.videoId == YtMusicRepository.cachedAudioVersion(song.videoId)?.videoId ||
             it.videoId == YtMusicRepository.cachedVideoVersion(song.videoId)?.videoId
         } ?: shownTrack?.song?.takeIf { song.videoId == playerSong?.videoId } ?: song
-        val displayedSong = activeRadioSeed
+        val displayedSong = (activeRadioSeed
             ?.takeIf { (videoId, _) -> effectiveSong.radioName == null && videoId == effectiveSong.videoId }
             ?.let { (videoId, name) ->
                 effectiveSong.copy(
@@ -3677,7 +3764,7 @@ private fun BitChordApp(
                     playbackSourceId = videoId,
                 )
             }
-            ?: effectiveSong
+            ?: effectiveSong).withCustomCover(customCovers)
         val playedBy = partyState
             .takeIf {
                 it.inParty && it.playback.track?.videoId == displayedSong.videoId
@@ -5047,6 +5134,43 @@ private fun BitChordApp(
                 // `shown`: in its place among the pages, not off stage.
                 val homeBody: @Composable (Boolean) -> Unit = { shown ->
                     KeptPageLocals(HOME_PAGE_KEY, cardLaunch = !reduceAnimationSetting) {
+                        if (offlineModeOn) {
+                            com.sudhanshu.musicpaglu.ui.screens.OfflineHomeScreen(
+                                savedDownloads = savedDownloads,
+                                downloadedReleases = downloadedReleases,
+                                offlinePlaylists = offlinePlaylists,
+                                currentSong = player.song,
+                                isPlaying = player.isPlaying && shown,
+                                listState = homeListState,
+                                contentPadding = listPadding,
+                                onPlaySongs = { songs, index ->
+                                    playFrom(songs, index, QueueSource("Offline Music", PlaybackSourceType.BROWSE))
+                                },
+                                onShuffleSongs = { songs ->
+                                    if (songs.isNotEmpty()) {
+                                        playFrom(songs.shuffled(), 0, QueueSource("Offline Music", PlaybackSourceType.BROWSE))
+                                    }
+                                },
+                                onSongMenu = openSongMenu,
+                                onOpenCollection = { browseId, title, subtitle, thumbnailUrl ->
+                                    viewModel.openDetail(
+                                        browseId = browseId,
+                                        title = title,
+                                        subtitle = subtitle,
+                                        thumbnailUrl = thumbnailUrl,
+                                    )
+                                },
+                                onOpenLocalFiles = {
+                                    viewModel.openDetail(
+                                        browseId = "local:all",
+                                        title = context.getString(R.string.local_music),
+                                        subtitle = "",
+                                        thumbnailUrl = null,
+                                    )
+                                },
+                                onGoOnline = { AppSettings.setOfflineMode(false) },
+                            )
+                        } else {
                         // In a split window the dial fills the height Home has
                         // (no mini player to keep room for), finishing its last
                         // column with the spare picks: see SpeedDialShelf.
@@ -5055,6 +5179,7 @@ private fun BitChordApp(
                             com.sudhanshu.musicpaglu.ui.screens.LocalSpeedDialSpares provides homeFeed.speedDialSpares,
                         ) {
                         HomeScreen(
+                            festiveBanner = null,
                             // Remembered: with a custom cover set, this is a new
                             // list each time it is asked for, and Home redrew with
                             // every state the app above it read.
@@ -5242,6 +5367,7 @@ private fun BitChordApp(
                             },
                         )
                         }
+                        }
                     }
                 }
                 // The page itself is made once; what it draws is this composition's.
@@ -5381,10 +5507,38 @@ private fun BitChordApp(
                                 }
                             }
                             from != null && to != null && from != to -> {
-                                val forward = to > from
-                                val slide = tween<IntOffset>(PAGE_SLIDE_MS, easing = FastOutSlowInEasing)
-                                slideInHorizontally(slide) { if (forward) it else -it } togetherWith
-                                    slideOutHorizontally(slide) { if (forward) -it else it }
+                                if (reduceAnimationSetting) {
+                                    fadeIn(tween(140)) togetherWith fadeOut(tween(140))
+                                } else {
+                                    val forward = to > from
+                                    val dur = if (BuildConfig.LITE_MODE) 210 else PAGE_SLIDE_MS
+                                    val ease = com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.OpenEasing
+                                    val slide = tween<IntOffset>(dur, easing = ease)
+                                    val fade = tween<Float>(dur, easing = ease)
+                                    if (forward) {
+                                        (
+                                            slideInHorizontally(slide) { it } +
+                                                scaleIn(fade, initialScale = 0.965f) +
+                                                fadeIn(tween(dur * 4 / 5, easing = LinearOutSlowInEasing))
+                                            ) togetherWith (
+                                            slideOutHorizontally(slide) { -(it / 4) } +
+                                                scaleOut(fade, targetScale = 0.95f) +
+                                                fadeOut(tween(dur * 3 / 4, easing = FastOutLinearInEasing))
+                                            )
+                                    } else {
+                                        (
+                                            (
+                                                slideInHorizontally(slide) { -(it / 4) } +
+                                                    scaleIn(fade, initialScale = 0.95f) +
+                                                    fadeIn(tween(dur * 4 / 5, easing = LinearOutSlowInEasing))
+                                                ) togetherWith (
+                                                slideOutHorizontally(slide) { it } +
+                                                    scaleOut(fade, targetScale = 0.965f) +
+                                                    fadeOut(tween(dur * 3 / 4, easing = FastOutLinearInEasing))
+                                                )
+                                            ).apply { targetContentZIndex = -1f }
+                                    }
+                                }
                             }
                             tabSwap -> {
                                 PageMark.tabSwap = true
@@ -5395,6 +5549,33 @@ private fun BitChordApp(
                                             initialScale = TAB_FADE_IN_SCALE,
                                         )
                                     ) togetherWith fadeOut(tween(TAB_FADE_OUT_MS, easing = FastOutLinearInEasing))
+                            }
+                            !reduceAnimationSetting && (
+                                (initialState.startsWith(TAB_KEY) && !targetState.startsWith(TAB_KEY)) ||
+                                    (!initialState.startsWith(TAB_KEY) && targetState.startsWith(TAB_KEY))
+                                ) -> {
+                                val opening = initialState.startsWith(TAB_KEY) && !targetState.startsWith(TAB_KEY)
+                                val dur = if (BuildConfig.LITE_MODE) 190 else 250
+                                val ease = com.sudhanshu.musicpaglu.ui.screens.SettingsMorph.OpenEasing
+                                if (opening) {
+                                    (
+                                        fadeIn(tween(dur, easing = LinearOutSlowInEasing)) +
+                                            scaleIn(tween(dur, easing = ease), initialScale = 0.945f)
+                                        ) togetherWith (
+                                        fadeOut(tween(dur * 3 / 4, easing = FastOutLinearInEasing)) +
+                                            scaleOut(tween(dur, easing = ease), targetScale = 0.965f)
+                                        )
+                                } else {
+                                    (
+                                        (
+                                            fadeIn(tween(dur, easing = LinearOutSlowInEasing)) +
+                                                scaleIn(tween(dur, easing = ease), initialScale = 0.965f)
+                                            ) togetherWith (
+                                            fadeOut(tween(dur * 3 / 4, easing = FastOutLinearInEasing)) +
+                                                scaleOut(tween(dur, easing = ease), targetScale = 0.945f)
+                                            )
+                                        ).apply { targetContentZIndex = -1f }
+                                }
                             }
                             else -> fadeIn(tween(180)) togetherWith fadeOut(tween(180))
                         }
@@ -7533,6 +7714,37 @@ private fun BitChordApp(
                 }
                 }
 
+                // Seasonal 2027 micro-badge neatly placed in Home's top-left beside/above the logo
+                // (aligned with the top-right action pill; never collides with mood chips).
+                val ny2027BadgeAtRest by remember(homeListState) {
+                    derivedStateOf {
+                        homeListState.firstVisibleItemIndex == 0 && homeListState.firstVisibleItemScrollOffset < 80
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = homeRoot && !offlineModeOn && homePage != HomePage.ARTISTS && ny2027BadgeAtRest &&
+                        ny2027Phase != com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027Phase.NONE,
+                    enter = fadeIn(tween(240)),
+                    exit = fadeOut(tween(180)),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(
+                            start = com.sudhanshu.musicpaglu.ui.components.PAGE_GUTTER,
+                            top = androidx.compose.foundation.layout.WindowInsets.statusBars
+                                .asPaddingValues().calculateTopPadding() + 12.dp,
+                        )
+                        .graphicsLayer {
+                            alpha = HomeMark.alpha
+                            scaleX = HomeMark.scale
+                            scaleY = HomeMark.scale
+                        },
+                ) {
+                    com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027LogoBadge(
+                        phase = ny2027Phase,
+                        onClick = { showNy2027Overlay = true },
+                    )
+                }
+
                 // Scrolled down into Home's feed, the category chips are held
                 // under the top bar, over the pages as the mark is.
                 Box(
@@ -7550,7 +7762,7 @@ private fun BitChordApp(
                         lift = { homeTitleLift.value },
                         // Over the Artists page too, in the room under its
                         // title, as over the feed.
-                        visible = homeRoot &&
+                        visible = homeRoot && !offlineModeOn &&
                             com.sudhanshu.musicpaglu.data.settings.HomeSection.CATEGORIES !in hiddenHomeSections,
                         listState = homeListState,
                         top = topBarContentPadding(),
@@ -7876,7 +8088,7 @@ private fun BitChordApp(
                         Column {
                         MiniPlayer(
                             // A music video's song version when it is known — see [shownTrack].
-                            song = shownTrack?.song ?: song,
+                            song = (shownTrack?.song ?: song).withCustomCover(customCovers),
                             songVersionPending = shownTrack?.versionPending == true,
                             isPlaying = player.isPlaying,
                             isLoading = playPauseBusy,
@@ -8303,8 +8515,26 @@ private fun BitChordApp(
                 val undo = fixes.lastOrNull()?.takeIf { it.label == context.getString(R.string.canvas_fix_reset) }
                 (fixes - listOfNotNull(undo).toSet()) + searches + listOfNotNull(undo)
             }
+            val songCoverKey = com.sudhanshu.musicpaglu.data.CustomCovers.songKeyOf(song)
+            val hasCustomSongCover = songCoverKey != null && songCoverKey in customCovers
             SongActionsSheet(
-                song = song,
+                song = song.withCustomCover(customCovers),
+                onSetSongCover = songCoverKey?.let { key ->
+                    {
+                        songActions = null
+                        coverPickFor = key
+                        coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                },
+                onRemoveSongCover = if (hasCustomSongCover && songCoverKey != null) {
+                    {
+                        songActions = null
+                        com.sudhanshu.musicpaglu.data.CustomCovers.remove(songCoverKey)
+                        showQueueNotice(ToastGlyph.REMOVED, "Custom cover removed")
+                    }
+                } else {
+                    null
+                },
                 presentation = presentation,
                 signedIn = signedIn,
                 likeStatus = likeStatusOf(song),
@@ -10032,6 +10262,13 @@ private fun BitChordApp(
         }
 
         // ---- Update available (once per launch) ----
+        com.sudhanshu.musicpaglu.ui.seasonal.NewYear2027Overlay(
+            visible = showNy2027Overlay,
+            phase = ny2027Phase,
+            reduceAnimation = reduceAnimationSetting,
+            liteMode = BuildConfig.LITE_MODE,
+            onDismiss = { showNy2027Overlay = false },
+        )
         if (showUpdateDialog) {
             updateNotice?.let { update ->
                 UpdateAvailableDialog(

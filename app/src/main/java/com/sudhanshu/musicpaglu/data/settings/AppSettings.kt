@@ -275,6 +275,7 @@ enum class SongSort {
  * same flows and applies changes to the live ExoPlayer instance immediately —
  * no restart, no rebinding.
  */
+
 object AppSettings {
 
     private lateinit var prefs: SharedPreferences
@@ -786,6 +787,29 @@ object AppSettings {
 
     /** Automatically prefer the official audio/music version instead of playing music videos. */
     val preferMusicVersionOnly = MutableStateFlow(true)
+    /** Restricts playback strictly to downloaded and local device songs (zero online streaming). */
+    val offlineMode = MutableStateFlow(false)
+
+    /** Stand the full-screen lock screen player over the keyguard when the screen goes off while music plays. */
+    val lockScreenPlayer = MutableStateFlow(false)
+
+    /** Bring the lock screen player up for a paused track too, not only one that is playing. */
+    val lockScreenWhenPaused = MutableStateFlow(false)
+
+    /** The lock screen player's clock: one compact line, or the large stacked liquid-glass clock. */
+    val lockScreenLargeClock = MutableStateFlow(true)
+
+    /** Play a track's Canvas or motion cover on the lock screen when it has one. */
+    val lockScreenAnimatedArtwork = MutableStateFlow(true)
+
+    /** Crop a still cover to a tall 3:4 on the lock screen rather than showing it square. */
+    val lockScreenTallArtwork = MutableStateFlow(true)
+
+    /** The flashlight and open-app buttons under the lock screen player's card. */
+    val lockScreenQuickActions = MutableStateFlow(true)
+
+    /** Keep the screen on for as long as the lock screen player shows. */
+    val lockScreenKeepAwake = MutableStateFlow(false)
 
     /** Drops haze blur (status bar, mini player, bottom fade, lyrics focus) for a solid-fill look. */
     val reduceDynamicBlur = MutableStateFlow(false)
@@ -816,6 +840,7 @@ object AppSettings {
 
     /** The one line of lyrics on the player's main page. */
     val lyricsLine = MutableStateFlow(true)
+    val showBestPart = MutableStateFlow(true)
 
     /**
      * How long the video and the lyrics wait for the sound on Bluetooth, in
@@ -1481,6 +1506,14 @@ object AppSettings {
         dontRepeatSuggestions.value = prefs.getBoolean(KEY_DONT_REPEAT_SUGGESTIONS, false)
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
         preferMusicVersionOnly.value = prefs.getBoolean(KEY_PREFER_MUSIC_VERSION_ONLY, true)
+        offlineMode.value = prefs.getBoolean(KEY_OFFLINE_MODE, false)
+        lockScreenPlayer.value = prefs.getBoolean(KEY_LOCK_SCREEN_PLAYER, false)
+        lockScreenWhenPaused.value = prefs.getBoolean(KEY_LOCK_SCREEN_WHEN_PAUSED, false)
+        lockScreenLargeClock.value = prefs.getBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, true)
+        lockScreenAnimatedArtwork.value = prefs.getBoolean(KEY_LOCK_SCREEN_ANIMATED_ARTWORK, true)
+        lockScreenTallArtwork.value = prefs.getBoolean(KEY_LOCK_SCREEN_TALL_ARTWORK, true)
+        lockScreenQuickActions.value = prefs.getBoolean(KEY_LOCK_SCREEN_QUICK_ACTIONS, true)
+        lockScreenKeepAwake.value = prefs.getBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, false)
         com.sudhanshu.musicpaglu.data.EpisodeVideo.load(prefs.getBoolean(KEY_EPISODE_VIDEO, true)) { on ->
             prefs.edit().putBoolean(KEY_EPISODE_VIDEO, on).apply()
         }
@@ -1499,6 +1532,7 @@ object AppSettings {
         canvasCoverThumbnail.value = prefs.getBoolean(KEY_CANVAS_COVER_THUMBNAIL, !BuildConfig.LITE_MODE)
         uiFlip.value = prefs.getBoolean(KEY_UI_FLIP, false)
         lyricsLine.value = prefs.getBoolean(KEY_LYRICS_LINE, true)
+        showBestPart.value = prefs.getBoolean(KEY_SHOW_BEST_PART, true)
         bluetoothDelayMs.value = prefs.getInt(KEY_BLUETOOTH_DELAY, 0)
         canvasControls.value = prefs.getBoolean(KEY_CANVAS_CONTROLS, false)
         // The lyrics' baseline moved 350 ms forward (LYRICS_BASELINE_OFFSET_MS).
@@ -2170,6 +2204,46 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_PREFER_MUSIC_VERSION_ONLY, value).apply()
     }
 
+    fun setOfflineMode(value: Boolean) {
+        offlineMode.value = value
+        prefs.edit().putBoolean(KEY_OFFLINE_MODE, value).apply()
+    }
+
+    fun setLockScreenPlayer(value: Boolean) {
+        lockScreenPlayer.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_PLAYER, value).apply()
+    }
+
+    fun setLockScreenWhenPaused(value: Boolean) {
+        lockScreenWhenPaused.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_WHEN_PAUSED, value).apply()
+    }
+
+    fun setLockScreenLargeClock(value: Boolean) {
+        lockScreenLargeClock.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, value).apply()
+    }
+
+    fun setLockScreenAnimatedArtwork(value: Boolean) {
+        lockScreenAnimatedArtwork.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_ANIMATED_ARTWORK, value).apply()
+    }
+
+    fun setLockScreenTallArtwork(value: Boolean) {
+        lockScreenTallArtwork.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_TALL_ARTWORK, value).apply()
+    }
+
+    fun setLockScreenQuickActions(value: Boolean) {
+        lockScreenQuickActions.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_QUICK_ACTIONS, value).apply()
+    }
+
+    fun setLockScreenKeepAwake(value: Boolean) {
+        lockScreenKeepAwake.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, value).apply()
+    }
+
     fun setReduceDynamicBlur(value: Boolean) {
         reduceDynamicBlur.value = value
         prefs.edit().putBoolean(KEY_REDUCE_BLUR, value).apply()
@@ -2323,6 +2397,11 @@ object AppSettings {
     fun setLyricsLine(value: Boolean) {
         lyricsLine.value = value
         prefs.edit().putBoolean(KEY_LYRICS_LINE, value).apply()
+    }
+
+    fun setShowBestPart(value: Boolean) {
+        showBestPart.value = value
+        prefs.edit().putBoolean(KEY_SHOW_BEST_PART, value).apply()
     }
 
     fun setCanvasControls(value: Boolean) {
@@ -3289,6 +3368,14 @@ object AppSettings {
     private const val KEY_DONT_REPEAT_SUGGESTIONS = "dont_repeat_suggestions"
     private const val KEY_SMART_VERSION_ALIGNMENT = "smart_version_alignment"
     private const val KEY_PREFER_MUSIC_VERSION_ONLY = "prefer_music_version_only"
+    private const val KEY_OFFLINE_MODE = "offline_mode"
+    private const val KEY_LOCK_SCREEN_PLAYER = "lock_screen_player"
+    private const val KEY_LOCK_SCREEN_WHEN_PAUSED = "lock_screen_when_paused"
+    private const val KEY_LOCK_SCREEN_LARGE_CLOCK = "lock_screen_large_clock"
+    private const val KEY_LOCK_SCREEN_ANIMATED_ARTWORK = "lock_screen_animated_artwork"
+    private const val KEY_LOCK_SCREEN_TALL_ARTWORK = "lock_screen_tall_artwork"
+    private const val KEY_LOCK_SCREEN_QUICK_ACTIONS = "lock_screen_quick_actions"
+    private const val KEY_LOCK_SCREEN_KEEP_AWAKE = "lock_screen_keep_awake"
     private const val KEY_EPISODE_VIDEO = "episode_video"
     private const val KEY_REDUCE_BLUR = "reduce_dynamic_blur"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
@@ -3298,6 +3385,7 @@ object AppSettings {
     private const val KEY_CANVAS_COVER_THUMBNAIL = "canvas_cover_thumbnail"
     private const val KEY_UI_FLIP = "ui_flip"
     private const val KEY_LYRICS_LINE = "lyrics_line"
+    private const val KEY_SHOW_BEST_PART = "show_best_part"
     private const val KEY_BLUETOOTH_DELAY = "bluetooth_delay_ms"
     private const val KEY_CANVAS_CONTROLS = "canvas_controls"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"

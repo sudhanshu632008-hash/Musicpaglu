@@ -289,6 +289,7 @@ interface PlayerSettingsSource {
 
     /** The one line of lyrics on the main page. On by default. */
     val lyricsLine: StateFlow<Boolean> get() = CanvasCoverThumbnailOn
+    val showBestPart: StateFlow<Boolean> get() = CanvasCoverThumbnailOn
 
     /** Previous, play and next stay while the controls stand down over a Canvas. Off by default. */
     val canvasControls: StateFlow<Boolean> get() = SettingOff

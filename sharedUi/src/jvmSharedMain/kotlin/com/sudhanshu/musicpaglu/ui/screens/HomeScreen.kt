@@ -245,6 +245,7 @@ fun HomeScreen(
      * It scrolls away with the list, as the dials do.
      */
     logoRowContent: (@Composable () -> Unit)? = null,
+    festiveBanner: (@Composable () -> Unit)? = null,
     /**
      * Room in px that something held under the top bar takes over the feed
      * (Home's category chips, once the list is scrolled past the dials), or 0.
@@ -434,6 +435,13 @@ fun HomeScreen(
                         ) {
                             logoRowContent()
                         }
+                    }
+                }
+            }
+            if (festiveBanner != null) {
+                item(key = "home-festive-banner") {
+                    Box(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                        festiveBanner()
                     }
                 }
             }

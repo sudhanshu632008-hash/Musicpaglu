@@ -2417,6 +2417,7 @@ internal fun LyricsPanel(
     onPickLine: (Int) -> Unit = {},
     /** Tap while picking: add or drop that line. */
     onTogglePick: (Int) -> Unit = {},
+    focusTop: Dp? = null,
     modifier: Modifier = Modifier,
 ) {
     val lyricsStyle by PlayerSettings.lyricsStyle.collectAsStateWithLifecycle()
@@ -2679,7 +2680,7 @@ internal fun LyricsPanel(
         // list hands that much back — otherwise the lines would sit a glow's
         // width further apart and further in than they used to.
         contentPadding = PaddingValues(
-            top = (if (lyricsStyle == LyricsStyle.HALO) 104.dp else 40.dp) - GLOW_ROOM,
+            top = (focusTop ?: if (lyricsStyle == LyricsStyle.HALO) 104.dp else 40.dp) - GLOW_ROOM,
             bottom = with(LocalDensity.current) { viewportHeight.toDp() } * 0.8f,
             start = PLAYER_GUTTER - GLOW_ROOM,
             end = PLAYER_GUTTER - GLOW_ROOM,

@@ -586,6 +586,7 @@ object AudioCache {
      * and deciding whether a failed read means the bytes on disk are bad.
      */
     fun isOffline(): Boolean {
+        if (AppSettings.offlineMode.value) return true
         if (!::appContext.isInitialized) return false
         val connectivity = appContext.getSystemService(ConnectivityManager::class.java) ?: return false
         val capabilities = runCatching { connectivity.getNetworkCapabilities(connectivity.activeNetwork) }

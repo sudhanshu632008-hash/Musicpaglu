@@ -23,4 +23,10 @@
     <exclude domain="sharedpref" path="dial_sync_journal.xml" />
     <exclude domain="sharedpref" path="dial_sync_secrets.xml" />
     <exclude domain="sharedpref" path="dial_sync_secrets_plain.xml" />
+    <exclude domain="sharedpref" path="bitchord_monochrome.xml" />
+    <exclude domain="sharedpref" path="bitchord_monochrome_plain.xml" />
+    <exclude domain="sharedpref" path="musicpaglu_lossless.xml" />
+    <exclude domain="sharedpref" path="musicpaglu_lossless_plain.xml" />
+    <exclude domain="sharedpref" path="bitchord_lossless.xml" />
+    <exclude domain="sharedpref" path="bitchord_lossless_plain.xml" />
 </full-backup-content>

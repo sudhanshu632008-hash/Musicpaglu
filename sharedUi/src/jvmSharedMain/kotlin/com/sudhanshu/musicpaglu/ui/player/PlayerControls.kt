@@ -907,7 +907,7 @@ internal fun LikeCircleGlyph(
  * glyphs like fast-forward and the queue list.
  */
 @Composable
-private fun TransportGlyph(
+internal fun TransportGlyph(
     /** Null draws [PlayPauseGlyph] instead, folding between the two by [playing]. */
     icon: DrawableResource?,
     contentDescription: String,
@@ -989,14 +989,14 @@ private fun TransportGlyph(
 }
 
 /** The skip glyphs' width, and their touch box, beside the larger play button. */
-private val PLAYER_SKIP_ICON_SIZE = 53.dp
+internal val PLAYER_SKIP_ICON_SIZE = 53.dp
 private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
 
 /**
  * The skip glyphs are drawn a little flatter than they are wide, so the pair
  * reads lower and longer next to the play button without losing any width.
  */
-private const val PLAYER_SKIP_HEIGHT_SCALE = 0.85f
+internal const val PLAYER_SKIP_HEIGHT_SCALE = 0.85f
 
 private val BOTTOM_ACTION_SIZE = 44.dp
 
@@ -1580,13 +1580,15 @@ private fun rememberPartyBadge(): PartyBadge {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BottomGlyph(
+internal fun BottomGlyph(
     icon: ImageVector?,
     contentDescription: String,
     onClick: () -> Unit,
     highlighted: Boolean = false,
     haptic: Haptic = Haptic.Tap,
     label: String? = null,
+    iconSize: androidx.compose.ui.unit.Dp? = null,
+    vibrant: Boolean = false,
     /**
      * Shortest gap between taps that both reach [onClick]. A tap inside the
      * window of the last one is dropped whole — haptic included, so a swallowed
@@ -1646,9 +1648,11 @@ private fun BottomGlyph(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
+        val chromeBlend = vibrant && LocalPlayerChrome.current && !highlighted && nbP == null
         val tint = when {
             nbP != null && highlighted -> nbP.onAccentCobalt
             nbP != null -> nbP.ink
+            chromeBlend -> brightRowInk()
             else -> playerInk(alpha = if (highlighted) 1f else 0.75f)
         }
         if (icon != null) {
@@ -1656,7 +1660,9 @@ private fun BottomGlyph(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(if (nbP != null) 22.dp else 26.dp),
+                modifier = Modifier
+                    .size(iconSize ?: if (nbP != null) 22.dp else 26.dp)
+                    .brightRowChrome(chromeBlend),
             )
         } else if (label != null) {
             Text(

@@ -135,6 +135,24 @@ object DevicePlays {
     fun song(videoId: String?): Song? = videoId?.let { songs[it] }
 
     /**
+     * Most recently played tracks on this device that are playable offline
+     * (either present in [downloadedById] or saved as local-file plays in [songs]),
+     * ordered newest first.
+     */
+    @Synchronized
+    fun recentOfflineSongs(downloadedById: Map<String, Song>, limit: Int = 12): List<Song> {
+        val result = ArrayList<Song>(limit)
+        val seen = HashSet<String>(limit * 2)
+        for (id in times.keys.toList().asReversed()) {
+            if (result.size >= limit) break
+            if (!seen.add(id)) continue
+            val match = downloadedById[id] ?: songs[id]?.takeIf { !it.localUri.isNullOrBlank() || !it.localPath.isNullOrBlank() }
+            if (match != null) result += match
+        }
+        return result
+    }
+
+    /**
      * YouTube's Recently played with this device's own plays slotted in by
      * when they were played. A YouTube row this device never played
      * (from another phone, or from before these were kept) takes the time of

@@ -292,6 +292,7 @@ internal object QuickJsExecutor {
                 TrackLog.d(TAG, "  callExport result (${rawResult.length} chars): ${rawResult.take(500)}")
                 rawResult
             }.onFailure {
+                if (it is kotlinx.coroutines.CancellationException) throw it
                 TrackLog.e(TAG, "  ✗ callExport FAILED for $moduleId.$functionName: ${it.message}", it)
             }
         }
@@ -477,12 +478,54 @@ internal object QuickJsExecutor {
         }
     }
 
+    private fun validatePublicHttpUrl(url: String) {
+        val parsed = runCatching { java.net.URI(url) }.getOrNull()
+            ?: throw SecurityException("Invalid URL")
+        val scheme = parsed.scheme?.lowercase(Locale.ROOT)
+        if (scheme != "http" && scheme != "https") {
+            throw SecurityException("Unsupported URL scheme: $scheme")
+        }
+        val host = parsed.host?.lowercase(Locale.ROOT)?.trimEnd('.')
+            ?: throw SecurityException("Missing host")
+        if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) {
+            throw SecurityException("Blocked local host: $host")
+        }
+        val addresses = runCatching { java.net.InetAddress.getAllByName(host) }.getOrNull()
+            ?: throw SecurityException("Unable to resolve host: $host")
+        for (addr in addresses) {
+            if (addr.isAnyLocalAddress ||
+                addr.isLoopbackAddress ||
+                addr.isLinkLocalAddress ||
+                addr.isSiteLocalAddress ||
+                addr.isMulticastAddress
+            ) {
+                throw SecurityException("Blocked private/loopback address for host: $host")
+            }
+            val bytes = addr.address
+            if (bytes.size == 4) {
+                val b0 = bytes[0].toInt() and 0xFF
+                val b1 = bytes[1].toInt() and 0xFF
+                // Block 100.64.0.0/10 (CGNAT) and 0.0.0.0/8
+                if (b0 == 0 || (b0 == 100 && b1 in 64..127)) {
+                    throw SecurityException("Blocked reserved IPv4 address for host: $host")
+                }
+            } else if (bytes.size == 16) {
+                val b0 = bytes[0].toInt() and 0xFF
+                // Block fc00::/7 (IPv6 ULA)
+                if ((b0 and 0xFE) == 0xFC) {
+                    throw SecurityException("Blocked private IPv6 ULA address for host: $host")
+                }
+            }
+        }
+    }
+
     private fun fetchUrlSync(
         url: String,
         method: String,
         headersJson: String,
         body: String?,
     ): Pair<Int, String> {
+        validatePublicHttpUrl(url)
         val builder = Request.Builder().url(url)
 
         var hasUserAgent = false

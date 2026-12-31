@@ -150,11 +150,16 @@ private fun ShelfRowForPreviews(
     title: String,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
-    com.sudhanshu.musicpaglu.ui.components.ShelfRow(
-        contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        content = content,
-    )
+    val state = rememberLaunchRowState(title)
+    val row = remember(title, state) { LaunchRow(title, state) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalLaunchRow provides row) {
+        com.sudhanshu.musicpaglu.ui.components.ShelfRow(
+            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            state = state,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -191,6 +196,8 @@ private fun PlaylistPreviewCard(
         label = "playlistCardFill",
     )
     val shape = RoundedCornerShape(16.dp)
+    val launch = rememberCardLaunch(item.launchKey(), item.thumbnailUrl, 6.dp)
+    val openCard = launching(launch, onClick)
     Column(
         modifier = modifier
             // In the app's style (Glass, Frost or Solid), tinted with the
@@ -200,7 +207,7 @@ private fun PlaylistPreviewCard(
                     ?: Modifier.clip(shape).background(fill).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.04f)),
             )
             .clip(shape)
-            .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
+            .longPressMenuClickable(onClick = openCard, onLongClick = onLongPress)
             .contextClick(onLongPress)
             .padding(bottom = 10.dp),
     ) {
@@ -209,9 +216,11 @@ private fun PlaylistPreviewCard(
                 model = item.thumbnailUrl.artworkAt(CARD_ART_PX),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onState = { launch?.shows(it) },
                 modifier = Modifier
                     .fillMaxWidth(0.43f)
                     .aspectRatio(1f)
+                    .launchArt(launch)
                     .clip(RoundedCornerShape(6.dp))
                     .thumbnailBorder(RoundedCornerShape(6.dp))
                     .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),

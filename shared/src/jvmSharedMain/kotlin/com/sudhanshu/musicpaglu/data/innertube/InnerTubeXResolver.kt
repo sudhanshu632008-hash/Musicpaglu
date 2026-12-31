@@ -33,6 +33,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -103,9 +105,7 @@ object InnerTubeXResolver {
             delay(delayMs)
             val start = MonotonicClock.nowMs()
             runCatching {
-                innerTube.cookie = Innertube.cookie
-                innerTube.visitorData = Innertube.ensureVisitorData()
-                innerTube.locale = YouTubeLocale(gl = Innertube.automaticRegion, hl = Innertube.currentLanguage)
+                syncInnerTubeSession()
                 extractor.prewarm()
             }.onFailure { if (it is CancellationException) throw it }
                 .onFailure { TrackLog.w(TAG, "InnerTubeX warm-up failed: ${it.message}") }
@@ -188,6 +188,18 @@ object InnerTubeXResolver {
     }
 
     private val innerTube = InnerTube(http, logger = logger)
+    private val innerTubeMutex = Mutex()
+
+    private suspend fun syncInnerTubeSession() {
+        val cookie = Innertube.cookie
+        val visitor = Innertube.ensureVisitorData()
+        val locale = YouTubeLocale(gl = Innertube.automaticRegion, hl = Innertube.currentLanguage)
+        innerTubeMutex.withLock {
+            innerTube.cookie = cookie
+            innerTube.visitorData = visitor
+            innerTube.locale = locale
+        }
+    }
     private val remoteStore = RemotePlayerConfigStore(http, repository, logger)
     private val cipherService = YouTubeCipherService(http, remoteStore, logger)
     private val extractor = InnerTubeExtractor(
@@ -236,9 +248,7 @@ object InnerTubeXResolver {
         uploaded: Boolean = false,
         premium: Boolean = false,
     ): Extracted? {
-        innerTube.cookie = Innertube.cookie
-        innerTube.visitorData = Innertube.ensureVisitorData()
-        innerTube.locale = YouTubeLocale(gl = Innertube.automaticRegion, hl = Innertube.currentLanguage)
+        syncInnerTubeSession()
         // Premium's rung is ~256kbps; a ceiling under that couldn't keep it.
         val premiumOpus = premium && !requireM4a && maxKbps >= PREMIUM_OPUS_KBPS
         suspend fun ask(also: Set<String>) = extractor.extract(
@@ -308,9 +318,7 @@ object InnerTubeXResolver {
      *   catalogue track (a still image as its "video") is the normal answer.
      */
     suspend fun extractVideo(videoId: String, maxHeight: Int): VideoStream? {
-        innerTube.cookie = Innertube.cookie
-        innerTube.visitorData = Innertube.ensureVisitorData()
-        innerTube.locale = YouTubeLocale(gl = Innertube.automaticRegion, hl = Innertube.currentLanguage)
+        syncInnerTubeSession()
         val stream = extractor.extract(
             videoId = videoId,
             hints = ContentHints(wantVideo = true, maxVideoHeight = maxHeight)
